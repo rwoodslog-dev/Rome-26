@@ -1,0 +1,1005 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#111111">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>ROME TRIP 2026</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-title" content="Rome 2026">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<meta name="mobile-web-app-capable" content="yes">
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<style>
+:root{--bg:#f5efe6;--card:#fff;--ink:#141414;--mut:#6b645c;--red:#c8102e;--red2:#9e0c24;--blue:#1d4ed8;--vio:#7c3aed;--ora:#f97316;--grn:#15803d;--line:#e7ddd0;--r:18px;--sh:0 6px 24px rgba(20,20,20,.08);--nav:64px}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;background:var(--bg);color:var(--ink);-webkit-font-smoothing:antialiased;padding-bottom:calc(var(--nav) + env(safe-area-inset-bottom))}
+h1,h2,h3,.serif{font-family:"Didot","Bodoni MT","Playfair Display",Georgia,serif;letter-spacing:.01em}
+a{color:inherit}
+button{font:inherit;cursor:pointer;border:0;background:none;color:inherit}
+input,select{font:inherit}
+.wrap{max-width:1100px;margin:0 auto;padding:16px}
+/* header */
+header.top{position:sticky;top:0;z-index:900;background:rgba(17,17,17,.96);color:#fff;backdrop-filter:blur(8px)}
+header.top .in{max-width:1100px;margin:0 auto;display:flex;align-items:center;gap:12px;padding:10px 16px}
+.logo{font-family:Georgia,serif;font-weight:700;letter-spacing:.18em;font-size:15px;white-space:nowrap}
+.logo b{color:var(--red)}
+.dnav{display:none;gap:4px;margin-left:auto}
+.dnav a,.hbtn{padding:8px 12px;border-radius:999px;text-decoration:none;font-size:14px;opacity:.8}
+.dnav a.on{background:var(--red);opacity:1}
+.hbtns{margin-left:auto;display:flex;gap:4px}
+.hbtn{background:rgba(255,255,255,.1);opacity:1;font-size:13px}
+.net{width:8px;height:8px;border-radius:50%;background:#22c55e;display:inline-block}
+.net.off{background:#ef4444}
+/* bottom nav */
+nav.bnav{position:fixed;bottom:0;left:0;right:0;z-index:950;background:#111;display:flex;padding-bottom:env(safe-area-inset-bottom);border-top:1px solid #222}
+nav.bnav a{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;height:var(--nav);color:#aaa;text-decoration:none;font-size:11px;gap:3px}
+nav.bnav a svg{width:22px;height:22px}
+nav.bnav a.on{color:#fff}
+nav.bnav a.on svg{color:var(--red)}
+@media(min-width:900px){.dnav{display:flex}.hbtns{margin-left:8px}nav.bnav{display:none}body{padding-bottom:0}}
+/* pages */
+.page{display:none}.page.on{display:block;animation:f .25s}
+@keyframes f{from{opacity:0;transform:translateY(6px)}to{opacity:1}}
+/* hero */
+.hero{position:relative;border-radius:0 0 28px 28px;overflow:hidden;color:#fff;min-height:330px;display:flex;align-items:flex-end;background:#2a1a12 linear-gradient(135deg,#3b2618,#7a1d1d)}
+.hero img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.hero:after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.05),rgba(0,0,0,.75))}
+.hero .tx{position:relative;z-index:2;padding:24px;max-width:1100px;width:100%;margin:0 auto}
+.hero h1{font-size:44px;line-height:1;letter-spacing:.06em}
+.hero h1 span{color:var(--red)}
+.hero p{opacity:.9;margin-top:8px}
+.chip{display:inline-flex;align-items:center;gap:6px;padding:6px 12px;border-radius:999px;background:rgba(255,255,255,.16);font-size:13px;margin:10px 6px 0 0;backdrop-filter:blur(6px)}
+/* cards */
+.grid{display:grid;gap:14px}
+@media(min-width:700px){.g2{grid-template-columns:1fr 1fr}.g3{grid-template-columns:repeat(3,1fr)}}
+.card{background:var(--card);border-radius:var(--r);box-shadow:var(--sh);padding:16px;border:1px solid var(--line)}
+.card h3{font-size:19px;margin-bottom:6px}
+.sec{margin:22px 0 10px;display:flex;align-items:center;gap:10px}
+.sec h2{font-size:24px}
+.sec .bar{flex:1;height:1px;background:var(--line)}
+.mut{color:var(--mut);font-size:14px}
+.sm{font-size:13px}
+.tag{display:inline-block;font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;padding:3px 8px;border-radius:6px;background:#f1e9de;color:#5b4a3a}
+.tag.r{background:#fde2e6;color:var(--red2)}.tag.b{background:#dbe5ff;color:var(--blue)}.tag.v{background:#ede4ff;color:var(--vio)}.tag.o{background:#ffe8d6;color:#b45309}.tag.w{background:#fff3c4;color:#8a6100}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:11px 14px;border-radius:12px;font-weight:700;font-size:13px;letter-spacing:.03em;background:#111;color:#fff;text-decoration:none;min-height:44px}
+.btn.red{background:var(--red)}.btn.lt{background:#f1e9de;color:#111}.btn.ok{background:var(--grn)}.btn.out{background:#fff;border:1.5px solid #111;color:#111}
+.btn.blk{width:100%}
+.btns{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}
+.tile{display:flex;flex-direction:column;gap:6px;text-decoration:none;color:inherit}
+.tile .ic{font-size:26px}
+.daycard{position:relative;overflow:hidden;border-radius:var(--r);min-height:170px;color:#fff;display:flex;align-items:flex-end;text-decoration:none;box-shadow:var(--sh);background:#333}
+.daycard img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.daycard:after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,transparent 30%,rgba(0,0,0,.8))}
+.daycard .tx{position:relative;z-index:2;padding:16px;width:100%}
+.daycard h3{font-size:22px}
+.prog{height:8px;background:rgba(255,255,255,.25);border-radius:9px;overflow:hidden;margin-top:8px}
+.prog i{display:block;height:100%;background:#fff;width:0;transition:width .3s}
+.prog.dk{background:#eee}.prog.dk i{background:var(--red)}
+/* map */
+#mapWrap{position:relative;height:calc(100vh - 56px - var(--nav) - env(safe-area-inset-bottom));min-height:420px;background:#ddd}
+@media(min-width:900px){#mapWrap{height:calc(100vh - 56px)}}
+#mapWrap.fs{position:fixed;inset:0;z-index:2000;height:100%}
+#map{position:absolute;inset:0}
+.mfilters{position:absolute;top:10px;left:10px;right:10px;z-index:500;display:flex;gap:6px;overflow-x:auto;padding-bottom:4px;scrollbar-width:none}
+.mfilters::-webkit-scrollbar{display:none}
+.mfilters button{flex:0 0 auto;background:#fff;border-radius:999px;padding:8px 13px;font-size:13px;font-weight:600;box-shadow:0 2px 8px rgba(0,0,0,.15)}
+.mfilters button.on{background:#111;color:#fff}
+.mtools{position:absolute;right:10px;bottom:24px;z-index:500;display:flex;flex-direction:column;gap:8px}
+.mtools button{width:46px;height:46px;border-radius:14px;background:#fff;box-shadow:0 2px 10px rgba(0,0,0,.2);font-size:19px;display:flex;align-items:center;justify-content:center}
+.mtools button.on{background:var(--blue);color:#fff}
+.legend{position:absolute;left:10px;bottom:24px;z-index:500;background:#fff;border-radius:14px;box-shadow:0 2px 10px rgba(0,0,0,.2);font-size:12px;max-width:190px}
+.legend summary{padding:10px 12px;font-weight:700;cursor:pointer;list-style:none}
+.legend summary::-webkit-details-marker{display:none}
+.legend ul{list-style:none;padding:0 12px 10px;display:grid;gap:5px}
+.legend li{display:flex;align-items:center;gap:7px}
+.lg{width:18px;height:18px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;color:#fff;font-size:10px;font-weight:700;flex:0 0 18px}
+.ln{width:22px;height:4px;border-radius:2px;display:inline-block}
+.mapmsg{position:absolute;inset:0;display:none;align-items:center;justify-content:center;text-align:center;padding:30px;z-index:400;background:#efe7dc}
+.mk{display:flex;align-items:center;justify-content:center;border-radius:50%;color:#fff;font-weight:800;font-size:13px;border:2.5px solid #fff;box-shadow:0 2px 6px rgba(0,0,0,.35);width:30px;height:30px}
+.mk.sq{border-radius:8px;width:24px;height:24px;font-size:12px}
+.mk.done{opacity:.55}
+.leaflet-top{top:50px}
+.leaflet-popup-content-wrapper{border-radius:16px}
+.leaflet-popup-content{margin:0;width:260px!important}
+.pp img{width:100%;height:120px;object-fit:cover;border-radius:16px 16px 0 0;display:block;background:#eee}
+.pp .b{padding:10px 12px 12px}
+.pp h4{font-size:15px;margin-bottom:3px}
+.pp .btns{margin-top:8px}
+.pp .btn{min-height:36px;padding:8px;font-size:12px}
+.me{width:18px;height:18px;border-radius:50%;background:#2563eb;border:3px solid #fff;box-shadow:0 0 0 6px rgba(37,99,235,.25)}
+/* day */
+.dayhead{border-radius:0 0 28px 28px;color:#fff;padding:22px 16px 20px}
+.dayhead.d1{background:linear-gradient(135deg,#7a0c1f,var(--red))}
+.dayhead.d2{background:linear-gradient(135deg,#0f2a6e,var(--blue))}
+.dayhead .in{max-width:1100px;margin:0 auto}
+.dayhead h1{font-size:30px;line-height:1.1}
+.nextbox{background:#fff;color:#111;border-radius:16px;padding:14px;margin-top:14px}
+.tl{position:relative;margin-left:8px;padding-left:22px;border-left:2px dashed #cfc3b3}
+.tli{position:relative;margin-bottom:14px}
+.tli:before{content:"";position:absolute;left:-30px;top:16px;width:14px;height:14px;border-radius:50%;background:#cfc3b3;border:3px solid var(--bg)}
+.tli.stop:before{background:var(--dc)}
+.tli.done:before{background:var(--grn)}
+.tli.next .card{outline:3px solid var(--dc)}
+.time{font-weight:800;font-size:13px;color:var(--dc);letter-spacing:.04em}
+.move{background:#fbf8f3;border:1px dashed #d8ccbb;border-radius:14px;padding:12px;font-size:14px}
+.move b{font-size:13px}
+.stopc{padding:0;overflow:hidden}
+.stopc .ph{height:170px;background:#ddd center/cover;position:relative;cursor:pointer}
+.stopc .num{position:absolute;top:12px;left:12px;width:36px;height:36px;border-radius:50%;background:var(--dc);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:800;border:3px solid #fff}
+.stopc .bd{padding:14px}
+.stopc h3{font-size:21px}
+.chk{display:flex;align-items:center;gap:8px;font-weight:600;font-size:14px;margin-top:10px}
+.chk input{width:22px;height:22px;accent-color:var(--grn)}
+.warn{background:#fff7d6;border:1px solid #f0d77a;border-radius:12px;padding:10px 12px;font-size:13px;margin-top:8px}
+.kv{display:grid;grid-template-columns:auto 1fr;gap:4px 10px;font-size:14px;margin-top:8px}
+.kv dt{color:var(--mut)}
+/* modal */
+.modal{position:fixed;inset:0;z-index:3000;background:rgba(0,0,0,.55);display:none;align-items:flex-end;justify-content:center}
+.modal.on{display:flex}
+.sheet{background:var(--bg);width:100%;max-width:760px;max-height:92vh;overflow:auto;border-radius:24px 24px 0 0;animation:up .25s}
+@media(min-width:900px){.modal{align-items:center}.sheet{border-radius:24px}}
+@keyframes up{from{transform:translateY(40px);opacity:0}}
+.sheet .big{height:260px;background:#ccc center/cover;position:relative}
+.sheet .x{position:absolute;top:12px;right:12px;width:40px;height:40px;border-radius:50%;background:rgba(0,0,0,.6);color:#fff;font-size:20px}
+.gal{display:flex;gap:8px;overflow-x:auto;padding:10px 16px}
+.gal img{height:80px;width:110px;object-fit:cover;border-radius:10px;flex:0 0 auto;cursor:pointer;background:#ddd}
+.ph-fb{background:linear-gradient(135deg,#d9c7b0,#a8835f)!important;display:flex;align-items:center;justify-content:center;color:#fff;font-size:40px}
+/* tables */
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{text-align:left;padding:9px 6px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:12px;text-transform:uppercase;letter-spacing:.05em;color:var(--mut)}
+.tbl{overflow-x:auto}
+.best{border:2px solid var(--grn)}
+input.in,select.in{width:100%;padding:11px;border:1px solid var(--line);border-radius:10px;background:#fff;min-height:44px}
+.row{display:flex;gap:8px;flex-wrap:wrap}
+.row>*{flex:1;min-width:120px}
+.big-n{font-size:30px;font-weight:800}
+.toast{position:fixed;left:50%;bottom:calc(var(--nav) + 20px);transform:translateX(-50%);background:#111;color:#fff;padding:12px 18px;border-radius:12px;z-index:4000;font-size:14px;opacity:0;pointer-events:none;transition:.25s;max-width:90%}
+.toast.on{opacity:1}
+.wx{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;text-align:center}
+.wx div{background:#fbf8f3;border-radius:12px;padding:10px 4px}
+.wx b{display:block;font-size:20px}
+svg.schema{width:100%;height:auto;background:#fff;border-radius:14px}
+.foot{text-align:center;color:var(--mut);font-size:12px;padding:30px 16px}
+.fchips{display:flex;gap:6px;overflow-x:auto;padding:2px 0 8px;scrollbar-width:none}
+.fchips::-webkit-scrollbar{display:none}
+.fchips button{flex:0 0 auto;background:#fff;border:1px solid var(--line);border-radius:999px;padding:8px 13px;font-size:13px;font-weight:600}
+.fchips button.on{background:#111;color:#fff;border-color:#111}
+.tag.p{background:#fce7f3;color:#be185d}.tag.t{background:#ccfbf1;color:#0f766e}
+.var{border-left:5px solid var(--dc,#db2777)}
+.var ol{margin:8px 0 0 20px;font-size:14px;display:grid;gap:3px}
+.air{display:grid;gap:10px}
+.air .opt{border:1px solid var(--line);border-radius:14px;padding:12px;background:#fbf8f3}
+.air .opt.best{border:2px solid var(--grn);background:#fff}
+</style>
+</head>
+<body>
+
+<header class="top"><div class="in">
+  <div class="logo">ROME <b>TRIP</b> 2026</div>
+  <nav class="dnav" id="dnav"></nav>
+  <div class="hbtns">
+    <a class="hbtn" href="#explore" title="Bonnes adresses">♥</a>
+    <a class="hbtn" href="#budget" title="Budget">€</a>
+    <a class="hbtn" href="#infos" title="Infos pratiques">ℹ︎</a>
+    <span class="hbtn" title="Connexion"><span class="net" id="net"></span></span>
+  </div>
+</div></header>
+
+<!-- ACCUEIL -->
+<section class="page" id="p-home">
+  <div class="hero">
+    <img id="heroImg" alt="" onerror="this.remove()">
+    <div class="tx">
+      <div class="tag" style="background:var(--red);color:#fff">Bordeaux → Roma</div>
+      <h1 style="margin-top:10px">ROME<br><span>TRIP</span> 2026</h1>
+      <p>28 nov. → 1<sup>er</sup> déc. 2026 · 2 voyageurs</p>
+      <span class="chip">🏨 B&amp;B AlbaDomus Roma</span><span class="chip" id="countdown">⏳</span>
+    </div>
+  </div>
+  <div class="wrap">
+    <div class="sec"><h2>Programme</h2><div class="bar"></div></div>
+    <div class="grid g2">
+      <a class="daycard" href="#j1"><img id="hc1" alt="" onerror="this.remove()"><div class="tx"><span class="tag r">Dim. 29 nov.</span><h3>Rome antique &amp; Monti</h3><div class="sm" id="hp1">0/5</div><div class="prog"><i id="hb1"></i></div></div></a>
+      <a class="daycard" href="#j2"><img id="hc2" alt="" onerror="this.remove()"><div class="tx"><span class="tag b">Lun. 30 nov.</span><h3>Vatican &amp; centre historique</h3><div class="sm" id="hp2">0/6</div><div class="prog"><i id="hb2"></i></div></div></a>
+    </div>
+    <div class="card" style="margin-top:14px" id="homeNext"></div>
+    <div class="card" style="margin-top:14px">
+      <span class="tag">Samedi soir</span><h3 style="margin-top:6px">🛬 Aéroport → hôtel</h3>
+      <p class="sm mut">Choisissez votre aéroport à l'atterrissage : itinéraire en direct vers l'hôtel.</p>
+      <div class="btns"><a class="btn red" id="goFCO" target="_blank" rel="noopener">DEPUIS FIUMICINO</a><a class="btn" id="goCIA" target="_blank" rel="noopener">DEPUIS CIAMPINO</a></div>
+      <a class="btn lt blk" style="margin-top:8px" href="#transports" onclick="setTimeout(()=>document.getElementById('airport').scrollIntoView(),50)">Toutes les options (train, métro, taxi, prix)</a>
+    </div>
+    <div class="sec"><h2>Voyage</h2><div class="bar"></div></div>
+    <div class="grid g2">
+      <div class="card">
+        <h3>✈️ Calendrier</h3>
+        <dl class="kv">
+          <dt>Sam. 28</dt><dd>Départ Bordeaux 20h00 · arrivée hôtel en soirée</dd>
+          <dt>Dim. 29</dt><dd>Jour 1 — Rome antique &amp; Monti</dd>
+          <dt>Lun. 30</dt><dd>Jour 2 — Vatican &amp; centre historique</dd>
+          <dt>Mar. 1<sup>er</sup></dt><dd>Retour 17h30</dd>
+        </dl>
+      </div>
+      <div class="card">
+        <h3>🏨 Hôtel</h3>
+        <p><b>B&amp;B AlbaDomus Roma</b><br><span class="mut">Circonvallazione Nomentana 488, 00162 Roma</span></p>
+        <p class="sm mut" style="margin-top:6px">Gare / métro le plus proche : <b>Roma Tiburtina</b> (ligne B)</p>
+        <div class="btns"><a class="btn red" id="hotelGo" target="_blank" rel="noopener">Y ALLER</a><button class="btn lt" data-copy="Circonvallazione Nomentana 488, 00162 Roma, Italia">COPIER L'ADRESSE</button></div>
+      </div>
+    </div>
+    <div class="sec"><h2>Accès rapide</h2><div class="bar"></div></div>
+    <div class="grid g3">
+      <a class="card tile" href="#explore"><span class="ic">❤️</span><b>Bonnes adresses &amp; lieux bonus</b><span class="mut sm">Charcuterie, burrata, pizza, coins romantiques</span></a>
+      <a class="card tile" href="#map"><span class="ic">🗺️</span><b>Carte interactive</b><span class="mut sm">Monuments, métro, restos</span></a>
+      <a class="card tile" href="#transports"><span class="ic">🚇</span><b>Transports</b><span class="mut sm">Billets, lignes, trajets</span></a>
+      <a class="card tile" href="#budget"><span class="ic">💶</span><b>Budget</b><span class="mut sm">Estimé &amp; réel</span></a>
+      <a class="card tile" href="#infos"><span class="ic">☀️</span><b>Infos pratiques</b><span class="mut sm">Météo, urgences, conseils</span></a>
+    </div>
+    <div class="foot">Photos : Wikipédia / Wikimedia Commons (licences libres). Cartes © OpenStreetMap.<br>Tarifs vérifiés en novembre 2026 — toujours reconfirmer sur les sites officiels.</div>
+  </div>
+</section>
+
+<!-- CARTE -->
+<section class="page" id="p-map">
+  <div id="mapWrap">
+    <div id="map"></div>
+    <div class="mapmsg" id="mapMsg"><div><div style="font-size:40px">🗺️</div><b>Carte indisponible</b><p class="mut">Connexion requise pour charger la carte. Le programme et les boutons Google Maps restent utilisables.</p><button class="btn" style="margin-top:12px" onclick="location.reload()">Réessayer</button></div></div>
+    <div class="mfilters" id="mfilters"></div>
+    <details class="legend" id="legend"><summary>Légende ▾</summary><ul>
+      <li><span class="lg" style="background:#111">H</span>Hôtel</li>
+      <li><span class="lg" style="background:var(--red)">1</span>Jour 1</li>
+      <li><span class="lg" style="background:var(--blue)">1</span>Jour 2</li>
+      <li><span class="lg" style="background:var(--vio);border-radius:4px">M</span>Métro</li>
+      <li><span class="lg" style="background:var(--ora);border-radius:4px">T</span>Tramway</li>
+      <li><span class="lg" style="background:#8a6d3b">🍝</span>Restaurant / épicerie</li>
+      <li><span class="lg" style="background:#0f766e">★</span>Lieu bonus à voir</li>
+      <li><span class="lg" style="background:#db2777">♥</span>Lieu romantique</li>
+      <li><span class="lg" style="background:#6b645c">◎</span>Quartier</li>
+      <li><span class="ln" style="background:var(--red)"></span>Parcours J1 à pied</li>
+      <li><span class="ln" style="background:var(--blue)"></span>Parcours J2 à pied</li>
+      <li><span class="ln" style="background:repeating-linear-gradient(90deg,var(--vio) 0 5px,transparent 5px 8px)"></span>Trajet métro</li>
+    </ul></details>
+    <div class="mtools">
+      <button id="bFs" title="Plein écran">⛶</button>
+      <button id="bLoc" title="Géolocalisation">📍</button>
+      <button id="bMe" title="Recentrer sur moi">◎</button>
+      <button id="bFit" title="Vue d'ensemble">⌂</button>
+    </div>
+  </div>
+  <div class="wrap">
+    <div class="sec"><h2>Distances &amp; trajets</h2><div class="bar"></div></div>
+    <p class="mut sm">Distances à vol d'oiseau (×1,3 pour estimer la marche à 4,5 km/h). Pour les temps réels, utilisez les boutons Google Maps.</p>
+    <div class="grid g2" id="legs" style="margin-top:10px"></div>
+  </div>
+</section>
+
+<!-- JOUR 1 / 2 -->
+<section class="page" id="p-j1"></section>
+<section class="page" id="p-j2"></section>
+
+<!-- TRANSPORTS -->
+<section class="page" id="p-transports"><div class="wrap">
+  <div class="sec"><h2>Transports à Rome</h2><div class="bar"></div></div>
+  <div class="card best">
+    <span class="tag" style="background:#dcfce7;color:var(--grn)">Recommandé</span>
+    <h3 style="margin-top:6px">Billets BIT à l'unité (ou Tap&amp;Go sans contact)</h3>
+    <p>Nos trajets en métro : <b>4 par personne</b> (aller + retour × 2 jours). Chaque trajet = 1 BIT, correspondance Termini incluse tant qu'on ne sort pas des tourniquets.</p>
+    <div class="tbl" style="margin-top:8px"><table>
+      <tr><th>Option</th><th>1 pers.</th><th>2 pers.</th></tr>
+      <tr><td><b>4 × BIT</b></td><td><b>6,00 €</b></td><td><b>12,00 €</b></td></tr>
+      <tr><td>Roma 48h (couvre les 2 jours)</td><td>15,00 €</td><td>30,00 €</td></tr>
+      <tr><td>Roma 72h</td><td>22,00 €</td><td>44,00 €</td></tr>
+    </table></div>
+    <p class="sm mut" style="margin-top:8px">Le BIT reste le plus économique jusqu'à ~5 trajets/jour. Tap&amp;Go : payer aux tourniquets avec sa carte bancaire sans contact — <b>une carte par personne</b> (la même carte ne peut pas valider pour deux).</p>
+  </div>
+
+  <div class="sec"><h2>Titres de transport</h2><div class="bar"></div></div>
+  <div class="card tbl"><table>
+    <tr><th>Titre</th><th>Prix</th><th>Conditions</th></tr>
+    <tr><td><b>BIT</b></td><td>1,50 €</td><td>100 min après validation · bus/tram illimités + <b>1 seul passage métro</b> (changements de ligne sans sortir inclus) · non cessible</td></tr>
+    <tr><td><b>Roma 24h</b></td><td>8,50 €</td><td>24 h après 1<sup>re</sup> validation, illimité dans Rome</td></tr>
+    <tr><td><b>Roma 48h</b></td><td>15,00 €</td><td>48 h après 1<sup>re</sup> validation</td></tr>
+    <tr><td><b>Roma 72h</b></td><td>22,00 €</td><td>72 h après 1<sup>re</sup> validation</td></tr>
+    <tr><td><b>CIS</b> (7 jours)</td><td>29,00 €</td><td>7 jours</td></tr>
+  </table>
+  <p class="sm mut" style="margin-top:8px">Tarifs ATAC en vigueur (hausse des pass au 1<sup>er</sup> juillet, BIT inchangé). Achat : distributeurs en station, tabacs, appli (MooneyGo, Trenitalia…), Tap&amp;Go. Source : <a href="https://www.atac.roma.it/en/tickets-and-passes/bit" target="_blank" rel="noopener">atac.roma.it</a></p></div>
+
+  <div class="sec"><h2>Nos trajets</h2><div class="bar"></div></div>
+  <div class="grid g2" id="trips"></div>
+  <div class="warn">⚠️ Retour vers l'hôtel : prendre la ligne B <b>direction Rebibbia</b>. Les rames <b>direction Jonio</b> (branche B1) bifurquent à Bologna et <b>ne desservent pas Tiburtina</b>.</div>
+
+  <div class="sec"><h2>Schéma des lignes utiles</h2><div class="bar"></div></div>
+  <div class="card" style="padding:8px">
+  <svg class="schema" viewBox="0 0 720 330" font-family="Arial" font-size="12">
+    <text x="16" y="24" font-weight="700" font-size="14">Métro de Rome — stations utiles</text>
+    <!-- Line A -->
+    <line x1="60" y1="100" x2="470" y2="100" stroke="#f26522" stroke-width="8" stroke-linecap="round"/>
+    <text x="16" y="104" font-weight="700" fill="#f26522">A</text>
+    <g fill="#fff" stroke="#f26522" stroke-width="3">
+      <circle cx="60" cy="100" r="7"/><circle cx="128" cy="100" r="7"/><circle cx="196" cy="100" r="7"/><circle cx="264" cy="100" r="7"/><circle cx="332" cy="100" r="7"/><circle cx="400" cy="100" r="7"/>
+    </g>
+    <g font-size="11" text-anchor="middle">
+      <text x="60" y="82" font-weight="700">Ottaviano</text><text x="128" y="82">Lepanto</text><text x="196" y="82">Flaminio</text><text x="264" y="82">Spagna</text><text x="332" y="82" font-weight="700">Barberini</text><text x="400" y="82">Repubblica</text>
+    </g>
+    <text x="60" y="124" font-size="10" text-anchor="middle" fill="#666">← Battistini</text>
+    <text x="510" y="96" font-size="10" fill="#666">Anagnina →</text>
+    <!-- Termini interchange -->
+    <circle cx="470" cy="100" r="11" fill="#fff" stroke="#111" stroke-width="3"/>
+    <text x="470" y="72" font-weight="700" text-anchor="middle">TERMINI</text>
+    <!-- Line B vertical-ish -->
+    <polyline points="470,100 470,170 300,170 230,170" fill="none" stroke="#1d4ed8" stroke-width="8" stroke-linejoin="round"/>
+    <!-- B north-east branch drawn below to avoid overlap with A -->
+    <polyline points="470,100 520,140 600,140 680,140" fill="none" stroke="#1d4ed8" stroke-width="8" stroke-linejoin="round" stroke-linecap="round"/>
+    <g fill="#fff" stroke="#1d4ed8" stroke-width="3">
+      <circle cx="540" cy="140" r="7"/><circle cx="600" cy="140" r="7"/><circle cx="640" cy="140" r="7"/><circle cx="680" cy="140" r="9"/>
+      <circle cx="380" cy="170" r="7"/><circle cx="300" cy="170" r="9"/>
+    </g>
+    <g font-size="11" text-anchor="middle">
+      <text x="540" y="162">Castro Pr.</text><text x="600" y="128">Policlinico</text><text x="640" y="162">Bologna</text><text x="680" y="166" font-weight="700">TIBURTINA</text>
+      <text x="380" y="192">Cavour</text><text x="300" y="196" font-weight="700">COLOSSEO</text>
+    </g>
+    <text x="16" y="174" font-weight="700" fill="#1d4ed8">B</text>
+    <text x="232" y="174" font-size="10" fill="#666" text-anchor="end">Laurentina ↓</text>
+    <text x="690" y="120" font-size="10" fill="#666" text-anchor="end">Rebibbia →</text>
+    <!-- Line C -->
+    <polyline points="300,170 300,240 420,240" fill="none" stroke="#15803d" stroke-width="8" stroke-linejoin="round" stroke-linecap="round"/>
+    <circle cx="300" cy="170" r="9" fill="#fff" stroke="#111" stroke-width="2"/>
+    <circle cx="360" cy="240" r="7" fill="#fff" stroke="#15803d" stroke-width="3"/>
+    <text x="360" y="262" font-size="11" text-anchor="middle">Porta Metronia</text>
+    <text x="430" y="244" font-size="10" fill="#666">San Giovanni → Pantano</text>
+    <text x="16" y="244" font-weight="700" fill="#15803d">C</text>
+    <text x="16" y="296" font-size="11" fill="#444">Colosseo = correspondance B ↔ C (stations C ouvertes le 16/12/2025). Termini = correspondance A ↔ B.</text>
+    <text x="16" y="314" font-size="11" fill="#444">Métro : dim.–jeu. 5h30–23h30 · ven.–sam. 5h30–1h30.</text>
+  </svg></div>
+
+  <div class="sec"><h2>Lignes</h2><div class="bar"></div></div>
+  <div class="grid g3">
+    <div class="card"><span class="tag" style="background:#ffe4d3;color:#c2410c">Métro A</span><p style="margin-top:6px">Battistini ↔ Anagnina. Stations utiles : <b>Ottaviano</b> (Vatican), Spagna, <b>Barberini</b> (Trevi), Repubblica, <b>Termini</b>.</p></div>
+    <div class="card"><span class="tag b">Métro B</span><p style="margin-top:6px">Laurentina ↔ Rebibbia (branche B1 vers Jonio). <b>Tiburtina</b> (hôtel), Termini, <b>Cavour</b> (Monti), <b>Colosseo</b>.</p></div>
+    <div class="card"><span class="tag" style="background:#dcfce7;color:var(--grn)">Métro C</span><p style="margin-top:6px">Pantano ↔ <b>Colosseo-Fori Imperiali</b> via San Giovanni, Porta Metronia. Peu utile pour notre programme.</p></div>
+    <div class="card"><span class="tag o">Tram 8</span><p style="margin-top:6px">Piazza Venezia / Largo Argentina ↔ Trastevere. Option soirée Trastevere. <span class="tag w">Service à vérifier (travaux fréquents)</span></p></div>
+    <div class="card"><span class="tag">Bus 40 / 64</span><p style="margin-top:6px">Termini ↔ Largo Argentina ↔ Vatican (40 Express jusqu'à Borgo Sant'Angelo, 64 jusqu'à San Pietro). Bondés — attention pickpockets. <span class="tag w">Itinéraires à vérifier</span></p></div>
+    <div class="card"><span class="tag">Bus 492</span><p style="margin-top:6px">Depuis Tiburtina vers Piazza Venezia / Risorgimento (Vatican), alternative directe au métro. <span class="tag w">À vérifier</span></p></div>
+  </div>
+
+  <div class="sec" id="airport"><h2>Aéroport ↔ hôtel</h2><div class="bar"></div></div>
+  <div class="fchips" id="airTabs"><button data-a="FCO" class="on">Fiumicino (FCO)</button><button data-a="CIA">Ciampino (CIA)</button></div>
+  <div id="airBox"></div>
+  <p class="sm mut" style="margin-top:8px">Les vols directs Bordeaux → Rome arrivent en général à Fiumicino. Vérifiez sur votre billet.</p>
+  <div class="foot">Ne jamais se fier à un tarif affiché ici sans reconfirmation : <a href="https://www.atac.roma.it" target="_blank" rel="noopener">atac.roma.it</a> · grèves (« sciopero ») annoncées sur le site ATAC.</div>
+</div></section>
+
+<!-- EXPLORER -->
+<section class="page" id="p-explore"><div class="wrap">
+  <div class="sec"><h2>Bien manger</h2><div class="bar"></div></div>
+  <p class="mut sm">Sélection d'adresses reconnues (Gambero Rosso, 50 Top Pizza, Time Out…). Réservez le soir. Horaires à vérifier sur Google Maps.</p>
+  <div class="fchips" id="rChips" style="margin-top:8px"></div>
+  <div class="grid g2" id="rList"></div>
+  <div class="sec"><h2>Lieux bonus &amp; romantiques</h2><div class="bar"></div></div>
+  <div class="fchips" id="sChips"></div>
+  <div class="grid g2" id="sList"></div>
+  <div class="foot">Pour varier les journées : voir « Variantes d'itinéraire » en bas des pages Jour 1 et Jour 2.</div>
+</div></section>
+
+<!-- BUDGET -->
+<section class="page" id="p-budget"><div class="wrap">
+  <div class="sec"><h2>Budget</h2><div class="bar"></div></div>
+  <div class="grid g3">
+    <div class="card"><div class="mut sm">Estimé (2 pers.)</div><div class="big-n" id="bEst">0 €</div><div class="mut sm" id="bEstP"></div></div>
+    <div class="card"><div class="mut sm">Réel (2 pers.)</div><div class="big-n" id="bReal" style="color:var(--red)">0 €</div><div class="mut sm" id="bRealP"></div></div>
+    <div class="card"><div class="mut sm">Reste vs estimé</div><div class="big-n" id="bDiff">0 €</div></div>
+  </div>
+  <div class="card tbl" style="margin-top:14px"><table id="bTable"></table>
+    <p class="sm mut" style="margin-top:8px">Estimations modifiables. Monuments = Colisée 18 € + Vatican 25 € + Panthéon 7 € + Trevi 2 € par personne. Transports = 4 BIT/pers. + aéroport A/R (≈ 48 € pour 2, selon l'aéroport).</p></div>
+  <div class="sec"><h2>Ajouter une dépense</h2><div class="bar"></div></div>
+  <div class="card">
+    <div class="row">
+      <input class="in" id="eLbl" placeholder="Libellé (ex. Dîner Monti)">
+      <select class="in" id="eCat"><option value="transport">Transports</option><option value="resto">Restaurants</option><option value="monuments">Monuments</option><option value="extras">Extras</option></select>
+      <input class="in" id="eAmt" type="number" step="0.01" min="0" inputmode="decimal" placeholder="Montant € (total)">
+      <button class="btn red" id="eAdd">AJOUTER</button>
+    </div>
+    <div class="tbl" style="margin-top:12px"><table id="eList"></table></div>
+  </div>
+  <div style="margin-top:20px;text-align:center"><button class="btn out" id="resetAll">↺ RÉINITIALISER TOUTES LES DONNÉES</button></div>
+</div></section>
+
+<!-- INFOS -->
+<section class="page" id="p-infos"><div class="wrap">
+  <div class="sec"><h2>Météo à Rome</h2><div class="bar"></div></div>
+  <div class="card"><div id="wx" class="mut">Chargement de la prévision…</div>
+    <p class="sm mut" style="margin-top:10px">Normales fin novembre (indicatif) : ~14–16 °C le jour, ~6–8 °C la nuit, averses fréquentes. Coucher du soleil ≈ <b id="sunset">16h40</b>. Prévoir parapluie compact et chaussures imperméables.</p></div>
+  <div class="sec"><h2>Urgences</h2><div class="bar"></div></div>
+  <div class="grid g2">
+    <div class="card"><h3>📞 Numéros</h3><dl class="kv">
+      <dt><a href="tel:112"><b>112</b></a></dt><dd>Numéro d'urgence unique européen</dd>
+      <dt><a href="tel:118">118</a></dt><dd>Urgence médicale</dd>
+      <dt><a href="tel:113">113</a></dt><dd>Police</dd>
+      <dt><a href="tel:115">115</a></dt><dd>Pompiers</dd>
+    </dl><p class="sm mut" style="margin-top:8px">Consulat de France : coordonnées sur <a href="https://it.ambafrance.org" target="_blank" rel="noopener">it.ambafrance.org</a>. Garder la carte européenne d'assurance maladie.</p></div>
+    <div class="card"><h3>💊 Pharmacies &amp; 🚻 toilettes</h3>
+      <p class="sm">Pharmacie = croix verte lumineuse. Les pharmacies de garde sont affichées sur la porte de chaque officine.</p>
+      <div class="btns"><a class="btn lt" target="_blank" rel="noopener" href="https://www.google.com/maps/search/farmacia+aperta+ora/">Pharmacies ouvertes</a><a class="btn lt" target="_blank" rel="noopener" href="https://www.google.com/maps/search/bagni+pubblici/">Toilettes proches</a></div>
+      <p class="sm mut" style="margin-top:8px">Toilettes : dans les musées (Colisée, Vatican), sous la colonnade de la place Saint-Pierre, et dans les bars (prendre un café au comptoir). Peu de toilettes publiques gratuites ailleurs.</p></div>
+  </div>
+  <div class="sec"><h2>Anti-pickpockets</h2><div class="bar"></div></div>
+  <div class="card"><ul style="margin-left:18px;display:grid;gap:5px;font-size:14px">
+    <li>Zones à risque : métro A/B (Termini, Colosseo, Ottaviano), bus 40 et 64, Trevi, abords du Colisée et de Saint-Pierre.</li>
+    <li>Sac fermé porté devant, téléphone jamais dans la poche arrière, portefeuille en poche avant zippée.</li>
+    <li>Méfiance : pétitions, bracelets « offerts », bousculades aux portes du métro, aide spontanée aux distributeurs.</li>
+    <li>Garder une photocopie/photo du passeport ; la pièce d'identité originale est exigée au Vatican et au Colisée (billets nominatifs).</li>
+  </ul></div>
+  <div class="sec"><h2>Se déplacer</h2><div class="bar"></div></div>
+  <div class="card"><ul style="margin-left:18px;display:grid;gap:5px;font-size:14px">
+    <li>Valider chaque titre à la montée (bus/tram) ou aux tourniquets — amende en cas d'oubli.</li>
+    <li>Métro jusqu'à 23h30 le dimanche et le lundi : ne pas rater le dernier retour.</li>
+    <li>Taxis : uniquement les taxis officiels blancs (stations ou applis itTaxi / FreeNow).</li>
+    <li>Centre historique = marche ; pavés glissants sous la pluie.</li>
+    <li>Grèves : consulter atac.roma.it la veille.</li>
+  </ul></div>
+  <div class="sec"><h2>Restaurants</h2><div class="bar"></div></div>
+  <a class="card tile" href="#explore"><span class="ic">🍕</span><b>Voir toutes les bonnes adresses</b><span class="mut sm">Charcuterie, burrata, pizza, trattorias, glaces — filtrables</span></a>
+  <div class="btns" style="margin-top:12px"><a class="btn lt" target="_blank" rel="noopener" href="https://www.google.com/maps/search/trattoria/">Trattorias autour de moi</a><a class="btn lt" target="_blank" rel="noopener" href="https://www.google.com/maps/search/ristorante+vicino+Circonvallazione+Nomentana+488+Roma/">Près de l'hôtel</a></div>
+</div></section>
+
+<nav class="bnav" id="bnav"></nav>
+
+<div class="modal" id="modal"><div class="sheet" id="sheet"></div></div>
+<div class="toast" id="toast"></div>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script>
+"use strict";
+/* ============ DONNÉES ============ */
+const HOTEL={id:"hotel",name:"B&B AlbaDomus Roma",addr:"Circonvallazione Nomentana 488, 00162 Roma",ll:[41.9145,12.5262]};
+const ST={ // stations métro (coordonnées)
+ tib:{n:"Tiburtina",l:"B",ll:[41.9097,12.5302]},bol:{n:"Bologna",l:"B",ll:[41.9131,12.5208]},pol:{n:"Policlinico",l:"B",ll:[41.9077,12.5118]},
+ cas:{n:"Castro Pretorio",l:"B",ll:[41.9058,12.5066]},ter:{n:"Termini",l:"A/B",ll:[41.9010,12.5009]},cav:{n:"Cavour",l:"B",ll:[41.8944,12.4936]},
+ col:{n:"Colosseo",l:"B/C",ll:[41.8913,12.4893]},rep:{n:"Repubblica",l:"A",ll:[41.9023,12.4963]},bar:{n:"Barberini",l:"A",ll:[41.9037,12.4887]},
+ spa:{n:"Spagna",l:"A",ll:[41.9065,12.4825]},fla:{n:"Flaminio",l:"A",ll:[41.9112,12.4761]},lep:{n:"Lepanto",l:"A",ll:[41.9149,12.4632]},
+ ott:{n:"Ottaviano",l:"A",ll:[41.9093,12.4580]},met:{n:"Porta Metronia",l:"C",ll:[41.8822,12.4990]},pir:{n:"Piramide",l:"B",ll:[41.8760,12.4818]}
+};
+const TRAMS=[
+ {n:"Tram 8 — Piazza Venezia (terminus)",ll:[41.8951,12.4802],d:"Vers Trastevere. Service à vérifier (travaux fréquents)."},
+ {n:"Tram 8 — Largo di Torre Argentina",ll:[41.8956,12.4768],d:"Proche Panthéon / Navona. Service à vérifier."},
+ {n:"Tram 8 — Trastevere (Viale di Trastevere)",ll:[41.8858,12.4705],d:"Soirée dans le Trastevere. À vérifier."}
+];
+const D={
+ 1:{title:"ROME ANTIQUE ET MONTI",date:"Dimanche 29 novembre",short:"Dim. 29",color:"#c8102e",cls:"d1",wiki:"Colosseum",
+  stops:[
+   {id:"c1",name:"Colisée",it:"Colosseo",addr:"Piazza del Colosseo 1, 00184 Roma",ll:[41.8902,12.4922],time:"09:00 – 10:30",mode:"transit",wiki:"Colosseum",
+    desc:"Amphithéâtre flavien inauguré en 80 ap. J.-C. sous Titus, le plus grand jamais construit : environ 50 000 spectateurs pour les combats de gladiateurs et chasses d'animaux.",
+    interest:"Symbole absolu de Rome ; vue sur l'arène, les gradins et les souterrains (selon billet).",
+    dur:"1 h 30 (temps maximal autorisé dans le Colisée : 90 min)",
+    hours:"Horaire d'hiver (25/10/2026 – 28/02/2027) : fermeture 16h30, dernier accès 15h30. Ouverture le matin : à vérifier (≈ 8h30–9h).",
+    price:"Billet Colisée + Forum romain + Palatin : 18 € plein tarif (frais de réservation éventuels : à vérifier). Réservation en ligne obligatoire, créneau horaire, billet nominatif.",
+    tips:"Réserver le créneau 9h. Arriver 20–30 min avant (contrôle de sécurité). Pièce d'identité. Un seul accès au Colisée et un seul au Forum/Palatin. Pas de gros sacs.",
+    site:"https://colosseo.it",book:"https://ticketing.colosseo.it"},
+   {id:"c2",name:"Forum romain & Palatin",it:"Foro Romano",addr:"Via della Salara Vecchia 5, 00186 Roma",ll:[41.8932,12.4873],time:"10:45 – 12:45",mode:"walking",wiki:"Roman_Forum",
+    desc:"Cœur politique, religieux et commercial de la Rome antique : temples, basiliques, Via Sacra, arc de Titus. Le Palatin voisin domine le Circus Maximus.",
+    interest:"Se promener au milieu des vestiges de la République et de l'Empire.",dur:"≈ 2 h",
+    hours:"Mêmes horaires que le Parc archéologique : fermeture 16h30 en hiver, dernier accès 15h30.",
+    price:"Inclus dans le billet Colisée (1 accès).",
+    tips:"Chaussures confortables, peu d'ombre et sols irréguliers. Entrée possible par l'arc de Titus en sortant du Colisée.",
+    site:"https://colosseo.it",book:"https://ticketing.colosseo.it"},
+   {id:"c3",name:"Capitole",it:"Piazza del Campidoglio",addr:"Piazza del Campidoglio, 00186 Roma",ll:[41.8934,12.4828],time:"14:00 – 14:40",mode:"walking",wiki:"Piazza_del_Campidoglio",
+    desc:"Place dessinée par Michel-Ange au XVI<sup>e</sup> siècle sur la plus sacrée des sept collines, encadrée par les Musées du Capitole.",
+    interest:"Le plus beau panorama gratuit sur le Forum romain depuis les terrasses derrière le Palazzo Senatorio.",dur:"30–40 min",
+    hours:"Place accessible librement. Musées du Capitole : horaires à vérifier.",price:"Place gratuite. Musées du Capitole (facultatif) : tarif à vérifier.",
+    tips:"Monter par la Cordonata (escalier en pente douce). Panorama : passer à droite du Palazzo Senatorio.",site:"https://www.museicapitolini.org"},
+   {id:"c4",name:"Piazza Venezia & Vittoriano",it:"Altare della Patria",addr:"Piazza Venezia, 00186 Roma",ll:[41.8957,12.4826],time:"14:45 – 15:30",mode:"walking",wiki:"Victor_Emmanuel_II_Monument",
+    desc:"Le Vittoriano (1885–1935), monument en marbre blanc dédié à Victor-Emmanuel II et à l'unité italienne, abrite l'Autel de la Patrie et la tombe du Soldat inconnu.",
+    interest:"Façade monumentale et terrasses avec vue à 360° (ascenseur panoramique).",dur:"45 min",
+    hours:"À vérifier.",price:"Accès au monument et ascenseur panoramique : tarifs à vérifier sur le site officiel.",
+    tips:"Les Romains le surnomment « la machine à écrire ». Attitude respectueuse exigée devant l'Autel (pas d'assise sur les marches).",site:"https://vive.cultura.gov.it"},
+   {id:"c5",name:"Quartier Monti",it:"Rione Monti",addr:"Piazza della Madonna dei Monti, 00184 Roma",ll:[41.8955,12.4930],time:"15:45 – 20:45",mode:"walking",wiki:"Monti_(rione_of_Rome)",
+    desc:"Plus ancien quartier populaire de Rome (l'ancienne Subura), aujourd'hui village bohème : ruelles pavées, boutiques vintage, bars à vin et trattorias.",
+    interest:"Temps libre, apéritif sur la fontaine de la place, dîner romain (carbonara, cacio e pepe).",dur:"Fin d'après-midi + dîner",
+    hours:"Quartier libre. Restaurants : réserver le dîner (horaires à vérifier).",price:"Gratuit.",
+    tips:"Coucher du soleil ≈ 16h40. Via Urbana, Via del Boschetto et Via Panisperna pour flâner. Retour métro depuis Cavour (5 min à pied).",site:""}
+  ],
+  tl:[
+   {t:"08:15",k:"move",h:"Départ hôtel → Roma Tiburtina",s:"À pied (durée exacte : voir Google Maps).",from:"hotel",to:"tib",mode:"walking"},
+   {t:"08:30",k:"move",h:"Métro B direction Laurentina",s:"Tiburtina → <b>Colosseo</b> · 6 arrêts · ≈ 15 min · 1 BIT/pers.",from:"tib",to:"col",mode:"transit"},
+   {k:"stop",i:0},{k:"stop",i:1},
+   {t:"12:45",k:"pause",h:"🍽️ Pause déjeuner",s:"Secteur Via Cavour / Monti (5–10 min à pied) ou panino rapide. Le soir, dîner à Monti."},
+   {k:"stop",i:2},{k:"stop",i:3},{k:"stop",i:4},
+   {t:"21:00",k:"move",h:"Retour : Cavour → Métro B direction Rebibbia",s:"Cavour → <b>Tiburtina</b> · 5 arrêts · ≈ 12 min · 1 BIT/pers. ⚠️ Pas de rame « Jonio ».",from:"cav",to:"tib",mode:"transit"},
+   {t:"21:20",k:"move",h:"Tiburtina → hôtel",s:"À pied.",from:"tib",to:"hotel",mode:"walking"}
+  ],
+  metro:[["tib","bol","pol","cas","ter","cav","col"],["cav","ter","cas","pol","bol","tib"]],
+  walk:[["col","c1","c2","c3","c4","c5","cav"]]},
+ 2:{title:"VATICAN ET CENTRE HISTORIQUE",date:"Lundi 30 novembre",short:"Lun. 30",color:"#1d4ed8",cls:"d2",wiki:"St._Peter's_Basilica",
+  stops:[
+   {id:"v1",name:"Musées du Vatican",it:"Musei Vaticani",addr:"Viale Vaticano 100, 00165 Roma",ll:[41.9065,12.4536],time:"09:00 – 12:00",mode:"transit",wiki:"Vatican_Museums",gal2:"Sistine_Chapel",
+    desc:"Collections réunies par les papes depuis le XVI<sup>e</sup> siècle : Galerie des cartes géographiques, Chambres de Raphaël, et la chapelle Sixtine peinte par Michel-Ange (plafond et Jugement dernier).",
+    interest:"Un des plus grands musées au monde ; la chapelle Sixtine est l'aboutissement du parcours.",dur:"≈ 3 h",
+    hours:"Lundi–samedi 8h–20h, dernier accès 18h (site officiel). Fermé le dimanche sauf le dernier du mois.",
+    price:"20 € + 5 € de frais de réservation en ligne (tarifs 2026 relevés, à confirmer sur tickets.museivaticani.va). Billet nominatif.",
+    tips:"Seul site officiel : tickets.museivaticani.va. Épaules et genoux couverts. Photos interdites dans la chapelle Sixtine. Le passage direct Sixtine → Saint-Pierre n'est pas toujours ouvert aux visiteurs individuels.",
+    site:"https://www.museivaticani.va",book:"https://tickets.museivaticani.va"},
+   {id:"v2",name:"Basilique Saint-Pierre",it:"Basilica di San Pietro",addr:"Piazza San Pietro, 00120 Città del Vaticano",ll:[41.9022,12.4568],time:"13:00 – 14:30",mode:"walking",wiki:"St._Peter's_Basilica",
+    desc:"Plus grande église du monde, reconstruite entre 1506 et 1626 (Bramante, Michel-Ange, Maderno, Bernin). Place à colonnade du Bernin, Pietà de Michel-Ange, baldaquin en bronze.",
+    interest:"Intérieur grandiose ; montée au dôme pour la vue sur Rome.",dur:"≈ 1 h 30 (+ 1 h avec le dôme)",
+    hours:"Horaires d'ouverture de la basilique et du dôme : à vérifier (fermetures ponctuelles pour cérémonies).",
+    price:"Entrée basilique gratuite. Montée au dôme payante (tarif à vérifier sur place).",
+    tips:"File de contrôle de sécurité sous la colonnade. Tenue correcte exigée. Toilettes gratuites sous la colonnade.",site:"https://www.basilicasanpietro.va"},
+   {id:"v3",name:"Château Saint-Ange",it:"Castel Sant'Angelo",addr:"Lungotevere Castello 50, 00193 Roma",ll:[41.9031,12.4663],time:"14:45 – 15:15",mode:"walking",wiki:"Castel_Sant'Angelo",
+    desc:"Mausolée de l'empereur Hadrien (IIe siècle), transformé en forteresse puis en résidence papale, relié au Vatican par le Passetto di Borgo.",
+    interest:"Silhouette emblématique et pont Saint-Ange orné des anges du Bernin.",dur:"30 min (extérieur)",
+    hours:"⚠️ FERMÉ LE LUNDI (ouvert mar.–dim. 9h–19h30). Visite extérieure uniquement ce jour-là.",
+    price:"Intérieur : 18 € (depuis le 1/07/2026) — non utilisable lundi 30.",
+    tips:"Traverser le Ponte Sant'Angelo pour les photos, puis rejoindre Navona par Via dei Coronari.",site:"https://cultura.gov.it/luogo/castel-santangelo",closed:true},
+   {id:"v4",name:"Piazza Navona",it:"Piazza Navona",addr:"Piazza Navona, 00186 Roma",ll:[41.8992,12.4731],time:"15:30 – 16:00",mode:"walking",wiki:"Piazza_Navona",
+    desc:"Place baroque bâtie sur le stade de Domitien (Ier siècle), d'où sa forme allongée. Fontaine des Quatre-Fleuves du Bernin (1651) face à Sant'Agnese in Agone de Borromini.",
+    interest:"Trois fontaines, architecture baroque, artistes de rue.",dur:"30 min",hours:"Accès libre.",price:"Gratuit.",
+    tips:"Éviter les terrasses de la place (chères) ; mieux vaut les ruelles autour.",site:""},
+   {id:"v5",name:"Panthéon",it:"Pantheon",addr:"Piazza della Rotonda, 00186 Roma",ll:[41.8986,12.4769],time:"16:10 – 16:50",mode:"walking",wiki:"Pantheon,_Rome",
+    desc:"Temple reconstruit sous Hadrien vers 125 ap. J.-C., devenu église au VIIe siècle. Sa coupole de 43 m avec oculus reste la plus grande en béton non armé au monde. Tombe de Raphaël.",
+    interest:"Intérieur spectaculaire, lumière de l'oculus ; façade à colonnes sur la piazza della Rotonda.",dur:"40 min",
+    hours:"Généralement 9h–19h, dernier accès 18h30 (à vérifier ; variations lors des offices).",
+    price:"7 € plein tarif depuis le 1/07/2026 (2 € pour les 18–25 ans UE). Réservation via le portail Musei Italiani conseillée.",
+    tips:"Créneau horaire à respecter. Gelato chez Giolitti à 3 min.",site:"https://cultura.gov.it/luogo/pantheon"},
+   {id:"v6",name:"Fontaine de Trevi",it:"Fontana di Trevi",addr:"Piazza di Trevi, 00187 Roma",ll:[41.9009,12.4833],time:"17:15 – 17:45",mode:"walking",wiki:"Trevi_Fountain",
+    desc:"Chef-d'œuvre baroque de Nicola Salvi (achevé en 1762), adossé au Palazzo Poli : Océan sur son char tiré par des chevaux marins.",
+    interest:"Lancer une pièce pour revenir à Rome ; illuminée en soirée.",dur:"30 min",
+    hours:"Accès au bord du bassin payant le lundi 11h30–22h (dernier accès 21h). Place visible librement.",
+    price:"2 € pour accéder à la zone du bassin (touristes non-résidents, depuis le 2/02/2026).",
+    tips:"Zone très dense : vigilance pickpockets. Plus calme après 21h30.",site:"https://www.turismoroma.it"}
+  ],
+  tl:[
+   {t:"07:45",k:"move",h:"Départ hôtel → Roma Tiburtina",s:"À pied.",from:"hotel",to:"tib",mode:"walking"},
+   {t:"08:00",k:"move",h:"Métro B direction Laurentina → Termini",s:"Tiburtina → <b>Termini</b> · 4 arrêts · ≈ 8 min.",from:"tib",to:"ter",mode:"transit"},
+   {t:"08:12",k:"move",h:"Correspondance Métro A direction Battistini",s:"Termini → <b>Ottaviano</b> · 6 arrêts · ≈ 12 min. Même BIT (sans sortir des tourniquets).",from:"ter",to:"ott",mode:"transit"},
+   {t:"08:35",k:"move",h:"Ottaviano → entrée des Musées",s:"≈ 10 min à pied par Via Ottaviano / Viale Vaticano.",from:"ott",to:"v1",mode:"walking"},
+   {k:"stop",i:0},
+   {t:"12:00",k:"pause",h:"🍽️ Pause déjeuner",s:"Quartiers Prati / Borgo, entre les Musées et Saint-Pierre."},
+   {k:"stop",i:1},{k:"stop",i:2},{k:"stop",i:3},{k:"stop",i:4},{k:"stop",i:5},
+   {t:"18:00",k:"pause",h:"🍷 Temps libre & dîner",s:"Secteur Trevi / Barberini / Panthéon."},
+   {t:"20:30",k:"move",h:"Retour : Barberini → Métro A direction Anagnina",s:"Barberini → <b>Termini</b> · 2 arrêts, puis Métro B <b>direction Rebibbia</b> → Tiburtina · 4 arrêts · ≈ 25 min au total · 1 BIT/pers.",from:"bar",to:"tib",mode:"transit"},
+   {t:"21:00",k:"move",h:"Tiburtina → hôtel",s:"À pied.",from:"tib",to:"hotel",mode:"walking"}
+  ],
+  metro:[["tib","bol","pol","cas","ter"],["ter","rep","bar","spa","fla","lep","ott"],["bar","rep","ter"],["ter","cas","pol","bol","tib"]],
+  walk:[["ott","v1","v2","v3","v4","v5","v6","bar"]]}
+};
+const RT={charc:"🥓 Charcuterie",burrata:"🧀 Burrata & fromages",pizza:"🍕 Pizza",trattoria:"🍝 Trattoria",street:"🥪 Street food",sweet:"🍦 Glace & café"};
+const RESTOS=[
+ {id:"r_roscioli",n:"Salumeria Roscioli",q:"Campo de' Fiori",addr:"Via dei Giubbonari 21, Roma",ll:[41.8940,12.4738],t:["charc","burrata","trattoria"],p:"€€€",star:1,when:"Lun–sam 12h30–16h et 19h–minuit · FERMÉ DIMANCHE → idéal lundi soir. Réservation indispensable.",d:"La référence : charcuteries d'exception, burrata des Pouilles aux tomates confites, carbonara. Élue meilleure trattoria d'Italie (50 Top Italy 2026)."},
+ {id:"r_viola",n:"Antica Norcineria Viola",q:"Campo de' Fiori",addr:"Campo de' Fiori 43, Roma",ll:[41.8957,12.4721],t:["charc"],p:"€",when:"Horaires à vérifier.",d:"Charcuterie historique (depuis 1890) : salami à la truffe, guanciale, prosciutto. Dégustation et achats au comptoir."},
+ {id:"r_forno",n:"Antico Forno Roscioli",q:"Campo de' Fiori",addr:"Via dei Chiavari 34, Roma",ll:[41.8944,12.4742],t:["pizza","street"],p:"€",when:"Horaires à vérifier.",d:"Boulangerie mythique : pizza bianca, pizza rossa al taglio. L'en-cas parfait en balade."},
+ {id:"r_emma",n:"Emma",q:"Campo de' Fiori",addr:"Via del Monte della Farina 28, Roma",ll:[41.8947,12.4754],t:["pizza","burrata","charc"],p:"€€",when:"Réserver. Horaires à vérifier.",d:"Pizza romaine fine et croustillante saluée par Gambero Rosso, antipasti de salumi et burrata."},
+ {id:"r_seu",n:"Seu Pizza (Illuminati)",q:"Trastevere",addr:"Via Angelo Bargoni 10, Roma",ll:[41.8819,12.4736],t:["pizza"],p:"€€",star:1,when:"Soir · réservation fortement conseillée.",d:"2e meilleure pizzeria d'Italie (50 Top Pizza 2026). Pizza contemporaine, pâte aérienne, garnitures créatives."},
+ {id:"r_remo",n:"Da Remo",q:"Testaccio",addr:"Piazza di Santa Maria Liberatrice 44, Roma",ll:[41.8797,12.4761],t:["pizza"],p:"€",when:"Soir · sans réservation (file d'attente). À vérifier.",d:"Pizzeria romaine historique (1976) : pâte ultra-fine, nappes en papier, ambiance populaire."},
+ {id:"r_marmi",n:"Ai Marmi",q:"Trastevere",addr:"Viale di Trastevere 53, Roma",ll:[41.8862,12.4728],t:["pizza"],p:"€",when:"Horaires à vérifier.",d:"Depuis 1933, longues tables de marbre, pizza fine au feu de bois (la diavola)."},
+ {id:"r_volpetti",n:"Volpetti",q:"Testaccio",addr:"Via Marmorata 47, Roma",ll:[41.8789,12.4775],t:["charc","burrata"],p:"€€",when:"Épicerie · horaires à vérifier (fermé dimanche probable).",d:"Épicerie fine mythique : jambons, fromages, burrata — à goûter ou à rapporter."},
+ {id:"r_trapizzino",n:"Trapizzino",q:"Testaccio",addr:"Via Giovanni Branca 88, Roma",ll:[41.8798,12.4752],t:["street"],p:"€",when:"Horaires à vérifier.",d:"Le triangle de pizza garni de plats romains mijotés (poulet cacciatora, tripes…)."},
+ {id:"r_sorpasso",n:"Il Sorpasso",q:"Prati (Vatican)",addr:"Via Properzio 31, Roma",ll:[41.9063,12.4643],t:["charc","burrata","trattoria"],p:"€€",star:1,when:"Idéal déjeuner Jour 2 · horaires à vérifier.",d:"Bistrot-bar à vin près du Vatican : grandes planches de salumi, burrata, pâtes maison."},
+ {id:"r_pizzarium",n:"Pizzarium Bonci",q:"Prati (Vatican)",addr:"Via della Meloria 43, Roma",ll:[41.9070,12.4475],t:["pizza","street"],p:"€",when:"Horaires à vérifier · peu de places assises.",d:"La pizza al taglio de Gabriele Bonci, à 10 min des Musées du Vatican."},
+ {id:"r_enzo",n:"Da Enzo al 29",q:"Trastevere",addr:"Via dei Vascellari 29, Roma",ll:[41.8881,12.4778],t:["trattoria"],p:"€€",when:"FERMÉ DIMANCHE · sans réservation, arriver 30 min avant l'ouverture.",d:"Trattoria culte du Trastevere : carbonara, cacio e pepe, tiramisù maison."},
+ {id:"r_felice",n:"Felice a Testaccio",q:"Testaccio",addr:"Via Mastro Giorgio 29, Roma",ll:[41.8790,12.4747],t:["trattoria"],p:"€€",when:"Réserver · horaires à vérifier.",d:"La star de Testaccio : tonnarelli cacio e pepe mélangés à table."},
+ {id:"r_supplizio",n:"Supplizio",q:"Navona",addr:"Via dei Banchi Vecchi 143, Roma",ll:[41.8986,12.4683],t:["street"],p:"€",when:"Horaires à vérifier.",d:"Le temple du supplì (croquette de riz romaine) — idéal entre Saint-Ange et Navona."},
+ {id:"r_mercato",n:"Mercato Centrale Roma",q:"Termini",addr:"Via Giovanni Giolitti 36, Roma",ll:[41.8994,12.5011],t:["pizza","charc","street"],p:"€",when:"Dans la gare Termini · horaires à vérifier.",d:"Halle gourmande avec comptoirs d'artisans, sur la ligne de métro : pratique le samedi soir à l'arrivée ou mardi avant de partir."},
+ {id:"r_carbonara",n:"La Carbonara",q:"Monti",addr:"Via Panisperna 214, Roma",ll:[41.8968,12.4918],t:["trattoria"],p:"€€",when:"Horaires à vérifier.",d:"Trattoria historique de Monti (dîner Jour 1)."},
+ {id:"r_trescalini",n:"Ai Tre Scalini",q:"Monti",addr:"Via Panisperna 251, Roma",ll:[41.8962,12.4928],t:["charc","burrata"],p:"€€",when:"Soir · horaires à vérifier.",d:"Bar à vin couvert de lierre : planches de salumi et fromages, apéritif romantique."},
+ {id:"r_armando",n:"Armando al Pantheon",q:"Panthéon",addr:"Salita de' Crescenzi 31, Roma",ll:[41.8990,12.4763],t:["trattoria"],p:"€€",when:"Réservation indispensable · horaires à vérifier.",d:"Trattoria familiale classique à 50 m du Panthéon."},
+ {id:"r_francesco",n:"Da Francesco",q:"Navona",addr:"Piazza del Fico 29, Roma",ll:[41.8998,12.4707],t:["pizza","trattoria"],p:"€",when:"Horaires à vérifier.",d:"Pizzas et plats romains sur une jolie placette près de Navona."},
+ {id:"r_giolitti",n:"Giolitti",q:"Panthéon",addr:"Via degli Uffici del Vicario 40, Roma",ll:[41.9008,12.4782],t:["sweet"],p:"€",when:"Horaires à vérifier.",d:"Glacier historique (depuis 1900)."},
+ {id:"r_eustachio",n:"Sant'Eustachio Il Caffè",q:"Panthéon",addr:"Piazza di Sant'Eustachio 82, Roma",ll:[41.8983,12.4752],t:["sweet"],p:"€",when:"Horaires à vérifier.",d:"Café historique : le « gran caffè » crémeux, à boire au comptoir."},
+ {id:"r_teatro",n:"Gelateria del Teatro",q:"Navona",addr:"Via dei Coronari 65, Roma",ll:[41.9012,12.4707],t:["sweet"],p:"€",when:"Horaires à vérifier.",d:"Glaces artisanales originales dans la ruelle la plus charmante du centre."}
+];
+const SPOTS=[
+ {id:"s_aranci",n:"Jardin des Orangers",it:"Giardino degli Aranci",addr:"Piazza Pietro d'Illiria, Roma",ll:[41.8850,12.4797],k:["romance"],d:"Terrasse plantée d'orangers sur l'Aventin, vue sur les coupoles et Saint-Pierre. LE spot du coucher de soleil (≈ 16h40).",when:"Accès libre · horaires d'ouverture à vérifier."},
+ {id:"s_serrure",n:"Trou de serrure des Chevaliers de Malte",it:"Buco della Serratura",addr:"Piazza dei Cavalieri di Malta 3, Roma",ll:[41.8834,12.4782],k:["romance","voir"],d:"Par le trou de la serrure, la coupole de Saint-Pierre parfaitement encadrée. 2 min du Jardin des Orangers.",when:"Gratuit · petite file possible."},
+ {id:"s_gianicolo",n:"Terrasse du Janicule",it:"Terrazza del Gianicolo",addr:"Piazzale Giuseppe Garibaldi, Roma",ll:[41.8915,12.4613],k:["romance"],d:"Le plus beau panorama sur tous les toits de Rome, de jour comme de nuit. Montée à pied depuis le Trastevere.",when:"Accès libre."},
+ {id:"s_fontanone",n:"Fontaine de l'Acqua Paola",it:"Fontanone",addr:"Via Garibaldi, Roma",ll:[41.8885,12.4648],k:["romance","voir"],d:"Fontaine monumentale avec belvédère, sur la montée du Janicule.",when:"Accès libre."},
+ {id:"s_pincio",n:"Terrasse du Pincio",it:"Terrazza del Pincio",addr:"Viale Gabriele D'Annunzio, Roma",ll:[41.9113,12.4785],k:["romance"],d:"Balcon sur la Piazza del Popolo et les dômes, au bord de la Villa Borghese.",when:"Accès libre."},
+ {id:"s_sisto",n:"Ponte Sisto",it:"Ponte Sisto",addr:"Ponte Sisto, Roma",ll:[41.8922,12.4708],k:["romance"],d:"Pont piéton du XVe siècle entre Campo de' Fiori et Trastevere, vue sur le dôme de Saint-Pierre au crépuscule.",when:"Accès libre."},
+ {id:"s_tiberina",n:"Île Tibérine",it:"Isola Tiberina",addr:"Isola Tiberina, Roma",ll:[41.8905,12.4774],k:["romance","voir"],d:"Minuscule île sur le Tibre, quais calmes, entre le Ghetto et le Trastevere.",when:"Accès libre."},
+ {id:"s_coronari",n:"Via dei Coronari",it:"Via dei Coronari",addr:"Via dei Coronari, Roma",ll:[41.9004,12.4710],k:["romance"],d:"Ruelle pavée d'antiquaires éclairée le soir, entre Saint-Ange et Navona.",when:"Accès libre."},
+ {id:"s_tartarughe",n:"Fontaine des Tortues",it:"Fontana delle Tartarughe",addr:"Piazza Mattei, Roma",ll:[41.8939,12.4776],k:["romance","voir"],d:"Petite fontaine Renaissance cachée sur une placette du Ghetto.",when:"Accès libre."},
+ {id:"s_smt",n:"Santa Maria in Trastevere",it:"Santa Maria in Trastevere",addr:"Piazza di Santa Maria in Trastevere, Roma",ll:[41.8894,12.4699],k:["romance","voir"],d:"Une des plus anciennes églises de Rome, mosaïques dorées ; la piazza est le cœur du Trastevere le soir.",when:"Église : horaires à vérifier."},
+ {id:"s_bocca",n:"Bouche de la Vérité",it:"Bocca della Verità",addr:"Piazza della Bocca della Verità 18, Roma",ll:[41.8881,12.4815],k:["voir"],d:"Le masque antique de « Vacances romaines » sous le portique de Santa Maria in Cosmedin.",when:"Horaires et petite participation à vérifier."},
+ {id:"s_circo",n:"Cirque Maxime",it:"Circo Massimo",addr:"Via del Circo Massimo, Roma",ll:[41.8861,12.4851],k:["voir"],d:"L'immense hippodrome antique au pied du Palatin (courses de chars).",when:"Accès libre."},
+ {id:"s_ghetto",n:"Ghetto juif & Portique d'Octavie",it:"Portico d'Ottavia",addr:"Via del Portico d'Ottavia, Roma",ll:[41.8925,12.4775],k:["voir"],d:"Quartier pittoresque, ruines romaines, artichauts à la juive et pâtisseries casher.",when:"Accès libre."},
+ {id:"s_argentina",n:"Largo di Torre Argentina",it:"Largo di Torre Argentina",addr:"Largo di Torre Argentina, Roma",ll:[41.8955,12.4767],k:["voir"],d:"Temples républicains et lieu de l'assassinat de César ; colonie de chats.",when:"Vue depuis la rue (passerelle de visite : à vérifier)."},
+ {id:"s_campo",n:"Campo de' Fiori",it:"Campo de' Fiori",addr:"Campo de' Fiori, Roma",ll:[41.8956,12.4722],k:["voir"],d:"Place vivante : marché le matin (lun–sam), apéritif le soir.",when:"Marché : matin, fermé dimanche."},
+ {id:"s_spagna",n:"Place d'Espagne",it:"Piazza di Spagna",addr:"Piazza di Spagna, Roma",ll:[41.9058,12.4823],k:["voir","romance"],d:"L'escalier de la Trinité-des-Monts et la fontaine de la Barcaccia du Bernin.",when:"Interdiction de s'asseoir sur les marches."},
+ {id:"s_borghese",n:"Villa Borghese",it:"Villa Borghese",addr:"Villa Borghese, Roma",ll:[41.9128,12.4852],k:["voir","romance"],d:"Le grand parc romantique de Rome : allées, lac, barques (saison).",when:"Accès libre. Galerie Borghese : réservation obligatoire, fermée le lundi."},
+ {id:"s_vincoli",n:"Saint-Pierre-aux-Liens (Moïse)",it:"San Pietro in Vincoli",addr:"Piazza di San Pietro in Vincoli 4a, Roma",ll:[41.8937,12.4930],k:["voir"],d:"Le Moïse de Michel-Ange, à 3 min de Monti. Gratuit.",when:"Horaires à vérifier (fermeture à midi possible)."},
+ {id:"s_traiano",n:"Marchés de Trajan",it:"Mercati di Traiano",addr:"Via Quattro Novembre 94, Roma",ll:[41.8958,12.4862],k:["voir"],d:"Centre commercial antique en hémicycle ; belle vue gratuite depuis la Via dei Fori Imperiali.",when:"Musée : tarif et horaires à vérifier."},
+ {id:"s_clemente",n:"Basilique Saint-Clément",it:"San Clemente",addr:"Via Labicana 95, Roma",ll:[41.8894,12.4977],k:["voir"],d:"Trois niveaux superposés : basilique médiévale, église paléochrétienne et temple de Mithra souterrain. Près du Colisée.",when:"Souterrains payants — tarif et horaires à vérifier."},
+ {id:"s_smm",n:"Sainte-Marie-Majeure",it:"Santa Maria Maggiore",addr:"Piazza di Santa Maria Maggiore, Roma",ll:[41.8976,12.4984],k:["voir"],d:"Basilique majeure aux mosaïques du Ve siècle, 5 min de Termini.",when:"Entrée gratuite · horaires à vérifier."},
+ {id:"s_vittoria",n:"Santa Maria della Vittoria",it:"Santa Maria della Vittoria",addr:"Via XX Settembre 17, Roma",ll:[41.9045,12.4944],k:["voir"],d:"L'Extase de sainte Thérèse du Bernin, près de Barberini/Repubblica.",when:"Horaires à vérifier."},
+ {id:"s_coppede",n:"Quartier Coppedè",it:"Quartiere Coppedè",addr:"Piazza Mincio, Roma",ll:[41.9183,12.5011],k:["voir","romance"],d:"Petit quartier Art nouveau féerique et méconnu, à ~25 min à pied de l'hôtel.",when:"Accès libre."},
+ {id:"s_torlonia",n:"Villa Torlonia",it:"Villa Torlonia",addr:"Via Nomentana 70, Roma",ll:[41.9145,12.5115],k:["voir"],d:"Parc et villas (Casina delle Civette) tout près de l'hôtel.",when:"Parc libre · musées : horaires à vérifier."},
+ {id:"s_santangelo",n:"Pont Saint-Ange de nuit",it:"Ponte Sant'Angelo",addr:"Ponte Sant'Angelo, Roma",ll:[41.9019,12.4663],k:["romance"],d:"Les anges du Bernin et le château illuminé : magique le soir.",when:"Accès libre."}
+];
+const VARS={
+ 1:[
+  {t:"Aventin romantique au coucher du soleil",tag:"❤️ Romantique",d:"Après Piazza Venezia (≈15h30), au lieu de Monti : Bouche de la Vérité, Cirque Maxime, coucher de soleil au Jardin des Orangers (≈16h40), trou de serrure, puis dîner à Testaccio. Retour : métro B Piramide direction Rebibbia → Tiburtina (8 arrêts, 1 BIT).",pts:["c4","s_bocca","s_circo","s_aranci","s_serrure","r_felice","pir"]},
+  {t:"Ghetto & Campo de' Fiori gourmand",tag:"🥓 Gourmand",d:"Après le Capitole : Ghetto juif, fontaine des Tortues, Torre Argentina, charcuterie chez Viola, pizza bianca chez Roscioli (boulangerie), dîner pizza + burrata chez Emma. ⚠️ Salumeria Roscioli est fermée le dimanche. Retour : taxi, ou bus 40/64 vers Termini puis métro B.",pts:["c3","s_ghetto","s_tartarughe","s_argentina","s_campo","r_viola","r_forno","r_emma"]},
+  {t:"Monti en profondeur",tag:"★ Culture",d:"Moïse de Michel-Ange à San Pietro in Vincoli, vue sur les Marchés de Trajan, apéro sous le lierre d'Ai Tre Scalini, dîner à La Carbonara. Retour Cavour.",pts:["s_traiano","s_vincoli","c5","r_trescalini","r_carbonara","cav"]}
+ ],
+ 2:[
+  {t:"Lundi soir gourmet : Roscioli",tag:"🥓 Gourmand",d:"Après le Panthéon : flânerie Campo de' Fiori (Norcineria Viola), dîner à la Salumeria Roscioli (ouverte le lundi, réserver !), puis Trevi illuminée la nuit (accès payant jusqu'à 22h). Retour Barberini.",pts:["v5","s_campo","r_viola","r_roscioli","v6","bar"]},
+  {t:"Trastevere romantique",tag:"❤️ Romantique",d:"Après Trevi : taxi ou tram 8 depuis Piazza Venezia jusqu'au Trastevere. Ponte Sisto, Santa Maria in Trastevere, dîner Da Enzo al 29 (ouvert le lundi, sans réservation) ou Seu Pizza. Retour conseillé en taxi.",pts:["v6","s_sisto","s_smt","r_enzo","r_seu"]},
+  {t:"Saint-Ange romantique & Coronari",tag:"❤️ Romantique",d:"Château Saint-Ange (fermé lundi) → pont Saint-Ange, Via dei Coronari, glace au Teatro, supplì chez Supplizio, puis Navona.",pts:["v3","s_santangelo","s_coronari","r_teatro","r_supplizio","v4"]},
+  {t:"Place d'Espagne & Pincio by night",tag:"★ Bonus",d:"Après Trevi : Place d'Espagne, montée à la Trinité-des-Monts puis terrasse du Pincio (vue de nuit). Retour métro A Spagna → Termini → B direction Rebibbia.",pts:["v6","s_spagna","s_pincio","spa"]},
+  {t:"Déjeuner charcuterie au Vatican",tag:"🧀 Burrata",d:"Entre les Musées et Saint-Pierre : planche de salumi et burrata au Sorpasso, ou pizza al taglio chez Bonci.",pts:["v1","r_sorpasso","v2"]}
+ ],
+ 3:[
+  {t:"Mardi matin près de l'hôtel",tag:"Mardi 1er",d:"Quartier Coppedè et Villa Torlonia à pied, café, retour hôtel pour les bagages. Quitter l'hôtel au plus tard ≈ 3 h avant le vol.",pts:["hotel","s_coppede","s_torlonia","hotel"]},
+  {t:"Mardi : brunch Termini & Sainte-Marie-Majeure",tag:"Mardi 1er",d:"Mercato Centrale (gare Termini) et basilique Sainte-Marie-Majeure, puis retour Tiburtina et aéroport.",pts:["hotel","r_mercato","s_smm","tib"]}
+ ]
+};
+const AIR={
+ FCO:{n:"Aéroport de Fiumicino",q:"Aeroporto di Roma-Fiumicino",opts:[
+  {best:1,t:"🚆 Leonardo Express + 🚇 métro B",p:"14 € + 1,50 € /pers. → 31 € pour 2",dur:"≈ 1 h–1 h 15",d:"Train direct Fiumicino → Termini (32 min, dernier départ de l'aéroport 23h53). À Termini : métro B <b>direction Rebibbia</b> → Tiburtina (4 arrêts ; le samedi, métro jusqu'à 1h30). Puis ≈ 10 min à pied."},
+  {t:"🚆 Train régional FL1 direct Tiburtina",p:"≈ 8–9 € /pers. (à vérifier)",dur:"≈ 48 min",d:"Le moins cher et sans changement, mais le dernier train part vers 22h42 : probablement trop tard pour un atterrissage vers 22h. Parfait en revanche pour le <b>retour mardi</b> (Tiburtina → aéroport)."},
+  {t:"🚕 Taxi officiel (blanc)",p:"Compteur, plafonné à 80 € la course",dur:"≈ 35–45 min",d:"Le forfait 55 € ne vaut qu'à l'intérieur des murs d'Aurélien ; l'hôtel est en dehors mais dans le GRA → compteur avec plafond 80 €. Uniquement à la file officielle, refuser les rabatteurs."}
+ ]},
+ CIA:{n:"Aéroport de Ciampino",q:"Aeroporto di Roma-Ciampino",opts:[
+  {best:1,t:"🚕 Taxi officiel → gare Tiburtina",p:"Forfait 40 € la course",dur:"≈ 25–30 min + 10 min à pied",d:"Forfait officiel Ciampino → Stazione Tiburtina, suppléments inclus. Le plus simple le soir."},
+  {t:"🚌 Bus ATAC 520 / 720 + métro",p:"1 BIT = 1,50 € /pers.",dur:"≈ 1 h 15+",d:"Le BIT est valable sur les bus 520 (→ métro A Cinecittà) et 720 (→ métro B Laurentina), puis métro jusqu'à Tiburtina. Derniers bus du soir : à vérifier."},
+  {t:"🚌 Navettes privées vers Termini",p:"Tarif à vérifier",dur:"≈ 40 min + métro B",d:"Plusieurs compagnies relient Ciampino à Termini ; vérifier le dernier départ selon l'heure d'atterrissage."}
+ ]}
+};
+const QUARTIERS=[
+ {n:"Monti",ll:[41.8950,12.4920],d:"Ruelles, cafés, trattorias — Jour 1."},
+ {n:"Trastevere",ll:[41.8894,12.4695],d:"Quartier animé le soir, rive droite du Tibre (tram 8)."},
+ {n:"San Lorenzo",ll:[41.8975,12.5145],d:"Quartier étudiant entre Termini et l'hôtel, restos abordables."},
+ {n:"Borgo / Prati",ll:[41.9045,12.4610],d:"Autour du Vatican — déjeuner Jour 2."}
+];
+
+/* ============ ÉTAT ============ */
+const KEY="romeTrip2026";
+const DEF={done:{},last:{},exp:[],est:{transport:60,monuments:104,resto:220,extras:60},photos:{},hotelLL:null};
+let S;
+try{S=Object.assign(structuredClone(DEF),JSON.parse(localStorage.getItem(KEY)||"{}"))}catch(e){S=structuredClone(DEF)}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){toast("Sauvegarde locale impossible")}};
+if(S.hotelLL)HOTEL.ll=S.hotelLL;
+
+/* ============ UTILS ============ */
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const strip=s=>String(s).replace(/<[^>]+>/g,"");
+function toast(m){const t=$("#toast");t.textContent=m;t.classList.add("on");clearTimeout(t._t);t._t=setTimeout(()=>t.classList.remove("on"),2600)}
+function hav(a,b){const R=6371e3,r=Math.PI/180,dl=(b[0]-a[0])*r,dn=(b[1]-a[1])*r,x=Math.sin(dl/2)**2+Math.cos(a[0]*r)*Math.cos(b[0]*r)*Math.sin(dn/2)**2;return 2*R*Math.asin(Math.sqrt(x))}
+const fmtD=m=>m<1000?Math.round(m/10)*10+" m":(m/1000).toFixed(1).replace(".",",")+" km";
+const walkMin=m=>Math.max(1,Math.round(m*1.3/75));
+const eur=n=>(Math.round(n*100)/100).toLocaleString("fr-FR",{minimumFractionDigits:2,maximumFractionDigits:2})+" €";
+function allStops(){return [...D[1].stops.map(s=>({...s,day:1})),...D[2].stops.map(s=>({...s,day:2}))]}
+function byId(id){if(id==="hotel")return HOTEL;const r=RESTOS.find(x=>x.id===id);if(r)return{name:r.n,it:r.n,addr:r.addr,ll:r.ll};const sp=SPOTS.find(x=>x.id===id);if(sp)return{name:sp.n,it:sp.it,addr:sp.addr,ll:sp.ll};if(ST[id])return{name:"Station "+ST[id].n+" (métro "+ST[id].l+")",addr:"Stazione metro "+ST[id].n+", Roma",ll:ST[id].ll};return allStops().find(s=>s.id===id)}
+const place=p=>p.it&&p.it!==p.name?`${p.it}, ${p.addr}`:(p===HOTEL?`${HOTEL.addr}, Italia`:p.addr||p.name);
+const llS=ll=>ll[0].toFixed(6)+","+ll[1].toFixed(6);
+function gmDir(dest,origin,mode){let u="https://www.google.com/maps/dir/?api=1&destination="+encodeURIComponent(dest);if(origin)u+="&origin="+encodeURIComponent(origin);if(mode)u+="&travelmode="+mode;return u}
+function openUrl(u){const w=window.open(u,"_blank","noopener");if(!w)location.href=u}
+async function copy(txt){try{await navigator.clipboard.writeText(txt);toast("Adresse copiée ✓")}catch(e){const ta=document.createElement("textarea");ta.value=txt;ta.style.position="fixed";ta.style.opacity="0";document.body.appendChild(ta);ta.select();try{document.execCommand("copy");toast("Adresse copiée ✓")}catch(_){toast(txt)}ta.remove()}}
+document.addEventListener("click",e=>{const b=e.target.closest("[data-copy]");if(b)copy(b.dataset.copy)});
+
+/* géoloc */
+let myPos=null,watchId=null;
+function getPos(timeout=6000){return new Promise(res=>{if(!navigator.geolocation)return res(null);navigator.geolocation.getCurrentPosition(p=>{myPos=[p.coords.latitude,p.coords.longitude];res(myPos)},()=>res(null),{enableHighAccuracy:true,timeout,maximumAge:60000})})}
+
+/* ============ PHOTOS (Wikipedia REST, cache local) ============ */
+const photoReq={};
+function photos(title){
+ if(!title)return Promise.resolve({main:null,gal:[]});
+ if(S.photos[title])return Promise.resolve(S.photos[title]);
+ if(photoReq[title])return photoReq[title];
+ const base="https://en.wikipedia.org/api/rest_v1/page/";
+ photoReq[title]=Promise.all([
+  fetch(base+"summary/"+encodeURIComponent(title)).then(r=>r.ok?r.json():null).catch(()=>null),
+  fetch(base+"media-list/"+encodeURIComponent(title)).then(r=>r.ok?r.json():null).catch(()=>null)
+ ]).then(([s,m])=>{
+  const main=s&&(s.originalimage||s.thumbnail)?(s.thumbnail?s.thumbnail.source.replace(/\/\d+px-/,"/960px-"):s.originalimage.source):null;
+  const gal=[];
+  (m&&m.items||[]).forEach(it=>{if(it.type!=="image"||!it.srcset||!it.srcset.length)return;const src=it.srcset[it.srcset.length-1].src;if(/\.svg|logo|map|icon|flag|plan/i.test(src))return;gal.push((src.startsWith("//")?"https:":"")+src)});
+  const o={main,gal:gal.slice(0,8)};
+  if(main||gal.length){S.photos[title]=o;save()}
+  return o;
+ });
+ return photoReq[title];
+}
+function setImg(el,url,bg){
+ if(!el)return;
+ const fb=()=>{if(bg){el.classList.add("ph-fb");el.style.backgroundImage="none";el.innerHTML=(el.innerHTML||"")+'<span style="pointer-events:none">🏛️</span>'}else el.remove()};
+ if(!url)return fb();
+ if(bg){const im=new Image();im.onload=()=>{el.style.backgroundImage=`url("${url}")`};im.onerror=fb;im.src=url}
+ else{el.onerror=fb;el.src=url}
+}
+
+/* ============ ROUTER ============ */
+const PAGES=[["home","Accueil",'<path d="M3 11l9-8 9 8v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/>'],["map","Carte",'<path d="M9 4L3 6v14l6-2 6 2 6-2V4l-6 2-6-2zM9 4v14M15 6v14"/>'],["j1","Jour 1",'<circle cx="12" cy="12" r="9"/><path d="M12 8v8"/>'],["j2","Jour 2",'<circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.5 2.5 0 1 1 4 2L9.5 16h5"/>'],["transports","Transports",'<rect x="5" y="3" width="14" height="14" rx="3"/><path d="M5 11h14M8 21l2-4M16 21l-2-4"/><circle cx="9" cy="14" r=".8"/><circle cx="15" cy="14" r=".8"/>']];
+$("#bnav").innerHTML=PAGES.map(([id,l,ic])=>`<a href="#${id}" data-p="${id}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${ic}</svg>${l}</a>`).join("");
+$("#dnav").innerHTML=[...PAGES.map(p=>[p[0],p[1]]),["explore","Adresses"],["budget","Budget"],["infos","Infos"]].map(([id,l])=>`<a href="#${id}" data-p="${id}">${l}</a>`).join("");
+function route(){
+ const id=(location.hash||"#home").slice(1);const pg=document.getElementById("p-"+id)?id:"home";
+ document.querySelectorAll(".page").forEach(p=>p.classList.toggle("on",p.id==="p-"+pg));
+ document.querySelectorAll("[data-p]").forEach(a=>a.classList.toggle("on",a.dataset.p===pg));
+ if(pg==="map")initMap();
+ if(pg==="infos")loadWx();
+ window.scrollTo(0,0);
+}
+addEventListener("hashchange",route);
+
+/* ============ PROGRESSION ============ */
+function nextStop(d){return D[d].stops.find(s=>!S.done[s.id])}
+function lastDone(d){const id=S.last[d];return id?D[d].stops.find(s=>s.id===id):[...D[d].stops].reverse().find(s=>S.done[s.id])}
+function cnt(d){return D[d].stops.filter(s=>S.done[s.id]).length}
+function setDone(id,v){
+ S.done[id]=v;const d=id[0]==="c"?1:2;
+ if(v)S.last[d]=id;else if(S.last[d]===id){const l=[...D[d].stops].reverse().find(s=>S.done[s.id]);S.last[d]=l?l.id:null}
+ save();renderAll();
+}
+async function goNext(d,fromId){
+ const st=D[d].stops;let nx;
+ if(fromId){const i=st.findIndex(s=>s.id===fromId);nx=st.slice(i+1).find(s=>!S.done[s.id])}else nx=nextStop(d);
+ toast("Localisation…");
+ const pos=await getPos(5000);
+ const lst=fromId?st.find(s=>s.id===fromId):lastDone(d);
+ let origin,mode;
+ if(pos)origin=llS(pos);else if(lst)origin=place(lst);else origin=place(HOTEL);
+ if(!nx){// fin de journée → retour hôtel
+  openUrl(gmDir(place(HOTEL),origin,"transit"));return}
+ mode=(!lst&&!fromId)?"transit":nx.mode;
+ openUrl(gmDir(place(nx),origin,mode));
+}
+function circuit(d){
+ const pts=[HOTEL,...D[d].stops,HOTEL].map(p=>encodeURIComponent(place(p)));
+ openUrl("https://www.google.com/maps/dir/"+pts.join("/")+"/");
+}
+window.goNext=goNext;window.circuit=circuit;window.setDone=setDone;
+
+/* ============ PAGES JOUR ============ */
+function stopCard(s,d,i){
+ const ds=D[d];const done=!!S.done[s.id];const nx=nextStop(d);
+ return `<div class="tli stop ${done?"done":""} ${nx&&nx.id===s.id?"next":""}"><div class="time">${s.time}</div>
+ <div class="card stopc"><div class="ph" data-img="${s.wiki}" onclick="openFiche('${s.id}')"><div class="num">${i+1}</div></div>
+ <div class="bd"><h3>${s.name}</h3><div class="mut sm">${esc(s.addr)}</div>
+ <p style="margin-top:8px;font-size:14px">${s.desc}</p>
+ <dl class="kv"><dt>Durée</dt><dd>${s.dur}</dd><dt>Horaires</dt><dd>${s.hours}</dd><dt>Tarif</dt><dd>${s.price}</dd></dl>
+ ${s.closed?`<div class="warn">${s.hours}</div>`:""}
+ ${s.book?`<a class="btn out blk" style="margin-top:10px" href="${s.book}" target="_blank" rel="noopener">🎟️ Réservation officielle</a>`:""}
+ <div class="btns">
+  <a class="btn red" href="${gmDir(place(s),null,s.mode)}" target="_blank" rel="noopener">Y ALLER</a>
+  <button class="btn lt" data-copy="${esc(place(s))}">COPIER L'ADRESSE</button>
+  <button class="btn ${done?"ok":"out"}" onclick="setDone('${s.id}',${!done})">${done?"✓ TERMINÉE":"VISITE TERMINÉE"}</button>
+  <button class="btn" onclick="goNext(${d},'${s.id}')">PROCHAINE VISITE →</button>
+ </div>
+ <div class="btns" style="grid-template-columns:1fr"><button class="btn lt" onclick="openFiche('${s.id}')">📖 Fiche complète &amp; photos</button></div>
+ <label class="chk"><input type="checkbox" ${done?"checked":""} onchange="setDone('${s.id}',this.checked)"> Visité</label>
+ </div></div></div>`;
+}
+function varsHtml(d,noHead){
+ return (noHead?"":`<div class="sec"><h2>Variantes d'itinéraire</h2><div class="bar"></div></div><p class="mut sm">Pour varier : remplacez une partie du programme. Bouton « Carte » = tracé rose sur la carte.</p>`)+
+ `<div class="grid g2" style="margin-top:10px">${VARS[d].map((v,i)=>`<div class="card var"><span class="tag p">${v.tag}</span><h3 style="margin-top:6px;font-size:18px">${v.t}</h3><p class="sm">${v.d}</p><ol>${v.pts.map(id=>`<li>${(byId(id)||{name:id}).name}</li>`).join("")}</ol><div class="btns"><button class="btn red" onclick="varGo(${d},${i})">GOOGLE MAPS</button><button class="btn lt" onclick="varMap(${d},${i})">🗺️ CARTE</button></div></div>`).join("")}</div>`;
+}
+window.varGo=(d,i)=>openUrl("https://www.google.com/maps/dir/"+VARS[d][i].pts.map(id=>encodeURIComponent(place(byId(id)))).join("/")+"/");
+let varLayer=null;
+window.varMap=(d,i)=>{location.hash="map";setTimeout(()=>{if(!map)return;if(varLayer)map.removeLayer(varLayer);const v=VARS[d][i],lls=v.pts.map(id=>byId(id).ll);
+ varLayer=L.featureGroup([L.polyline(lls,{color:"#db2777",weight:6,dashArray:"10 8"}),...lls.map((ll,k)=>L.marker(ll,{icon:icon(k+1,"","#db2777"),zIndexOffset:1500}).bindPopup(`<div class="pp"><div class="b"><span class="tag p">${v.t}</span><h4 style="margin-top:4px">${byId(v.pts[k]).name}</h4></div></div>`))]).addTo(map);
+ map.fitBounds(varLayer.getBounds(),{padding:[60,60]});toast("Variante : "+v.t)},350)};
+function renderExplore(){
+ const rf=window._rf||"all",sf=window._sf||"all";
+ $("#rChips").innerHTML=[["all","Tout"],...Object.entries(RT),["star","⭐ Coups de cœur"]].map(([k,l])=>`<button data-k="${k}" class="${k===rf?"on":""}">${l}</button>`).join("");
+ $("#rList").innerHTML=RESTOS.filter(r=>rf==="all"||(rf==="star"?r.star:r.t.includes(rf))).map(r=>`<div class="card"><div>${r.t.map(t=>`<span class="tag" style="margin:0 4px 4px 0">${RT[t]}</span>`).join("")}</div><h3 style="margin-top:4px;font-size:18px">${r.star?"⭐ ":""}${r.n} <span class="mut sm">${r.p}</span></h3><div class="mut sm">${r.q} · ${esc(r.addr)} · 📏 ${distTxt(r.ll)}</div><p class="sm" style="margin-top:6px">${r.d}</p><div class="warn" style="margin-top:6px">🕘 ${r.when}</div><div class="btns"><a class="btn red" target="_blank" rel="noopener" href="${gmDir(r.n+", "+r.addr,myPos?llS(myPos):null,"walking")}">Y ALLER</a><button class="btn lt" data-copy="${esc(r.n+", "+r.addr)}">COPIER L'ADRESSE</button></div></div>`).join("");
+ $("#sChips").innerHTML=[["all","Tout"],["romance","♥ Romantique"],["voir","★ À voir"]].map(([k,l])=>`<button data-k="${k}" class="${k===sf?"on":""}">${l}</button>`).join("");
+ $("#sList").innerHTML=SPOTS.filter(x=>sf==="all"||x.k.includes(sf)).map(x=>`<div class="card"><div>${x.k.map(k=>`<span class="tag ${k==="romance"?"p":"t"}" style="margin-right:4px">${k==="romance"?"♥ Romantique":"★ À voir"}</span>`).join("")}</div><h3 style="margin-top:6px;font-size:18px">${x.n}</h3><div class="mut sm">${x.it} · ${esc(x.addr)} · 📏 ${distTxt(x.ll)}</div><p class="sm" style="margin-top:6px">${x.d}</p><p class="sm mut">${x.when}</p><div class="btns"><a class="btn red" target="_blank" rel="noopener" href="${gmDir(x.it+", "+x.addr,myPos?llS(myPos):null,"walking")}">Y ALLER</a><button class="btn lt" data-copy="${esc(x.it+", "+x.addr)}">COPIER L'ADRESSE</button></div></div>`).join("");
+}
+document.addEventListener("click",e=>{const b=e.target.closest("#rChips button,#sChips button");if(!b)return;if(b.parentNode.id==="rChips")window._rf=b.dataset.k;else window._sf=b.dataset.k;renderExplore()});
+function renderAir(k){
+ const a=AIR[k];k=k||"FCO";
+ $("#airBox").innerHTML=`<div class="card"><h3>🛬 Samedi soir : ${a.n} → hôtel</h3><div class="air" style="margin-top:8px">${a.opts.map(o=>`<div class="opt ${o.best?"best":""}">${o.best?'<span class="tag" style="background:#dcfce7;color:var(--grn)">Conseillé le soir</span>':""}<div style="font-weight:700;margin-top:4px">${o.t}</div><div class="sm"><b>${o.p}</b> · ${o.dur}</div><p class="sm" style="margin-top:4px">${o.d}</p></div>`).join("")}</div>
+ <div class="btns"><a class="btn red" target="_blank" rel="noopener" href="${gmDir(place(HOTEL),a.q,"transit")}">ITINÉRAIRE VERS L'HÔTEL</a><button class="btn lt" data-copy="${esc(place(HOTEL))}">COPIER ADRESSE HÔTEL</button></div></div>
+ <div class="card" style="margin-top:12px"><h3>🛫 Mardi 1<sup>er</sup> : hôtel → ${a.n}</h3><p class="sm">${k==="FCO"?"En journée, le plus simple : train FL1 direct depuis <b>Roma Tiburtina</b> (≈ 48 min, ≈ 8–9 €/pers., à vérifier) — 10 min à pied de l'hôtel.":"Taxi forfait 40 € depuis la gare Tiburtina, ou métro + bus 520/720 (1 BIT)."} Quitter l'hôtel ≈ 3 h avant le vol.</p>
+ <div class="btns"><a class="btn" target="_blank" rel="noopener" href="${gmDir(a.q,place(HOTEL),"transit")}">ITINÉRAIRE VERS L'AÉROPORT</a><a class="btn lt" target="_blank" rel="noopener" href="https://www.trenitalia.com">Billets Trenitalia</a></div></div>`;
+}
+document.addEventListener("click",e=>{const b=e.target.closest("#airTabs button");if(!b)return;document.querySelectorAll("#airTabs button").forEach(x=>x.classList.toggle("on",x===b));renderAir(b.dataset.a)});
+function renderDay(d){
+ const ds=D[d],n=cnt(d),tot=ds.stops.length,nx=nextStop(d);
+ let h=`<div class="dayhead ${ds.cls}"><div class="in"><span class="tag" style="background:rgba(255,255,255,.2);color:#fff">Jour ${d} · ${ds.date}</span>
+ <h1 style="margin-top:8px">${ds.title}</h1><div class="sm" style="margin-top:6px">${n}/${tot} visites · départ et retour à l'hôtel</div><div class="prog"><i style="width:${n/tot*100}%"></i></div>
+ <div class="nextbox">${nx?`<div class="mut sm">Étape suivante</div><b style="font-size:18px">${nx.name}</b> <span class="mut sm">· prévu ${nx.time}</span>`:`<b>🎉 Journée terminée !</b> <span class="mut sm">Retour à l'hôtel</span>`}
+ <div class="btns"><button class="btn red" onclick="goNext(${d})">${nx?"PROCHAINE VISITE →":"RETOUR HÔTEL →"}</button><button class="btn" onclick="circuit(${d})">LANCER LE CIRCUIT COMPLET</button></div></div></div></div>
+ <div class="wrap" style="--dc:${ds.color}"><div class="sec"><h2>Programme</h2><div class="bar"></div></div><div class="tl">`;
+ ds.tl.forEach(it=>{
+  if(it.k==="stop"){h+=stopCard(ds.stops[it.i],d,it.i);return}
+  if(it.k==="pause"){h+=`<div class="tli"><div class="time">${it.t}</div><div class="move"><b>${it.h}</b><div class="mut">${it.s}</div></div></div>`;return}
+  const a=byId(it.from),b=byId(it.to);
+  h+=`<div class="tli"><div class="time">${it.t}</div><div class="move"><b>${it.mode==="transit"?"🚇":"🚶"} ${it.h}</b><div>${it.s}</div>
+  <div class="btns" style="margin-top:8px"><a class="btn lt" style="min-height:38px" target="_blank" rel="noopener" href="${gmDir(place(b),place(a),it.mode)}">Itinéraire Google Maps</a><span class="mut sm" style="align-self:center">≈ ${fmtD(hav(a.ll,b.ll))} à vol d'oiseau</span></div></div></div>`;
+ });
+ h+=`</div><div class="card"><h3>Liste de contrôle</h3>${ds.stops.map((s,i)=>`<label class="chk"><input type="checkbox" ${S.done[s.id]?"checked":""} onchange="setDone('${s.id}',this.checked)"> ${i+1}. ${s.name} <span class="mut sm">· ${s.time}</span></label>`).join("")}</div>${varsHtml(d)}${d===2?`<div class="sec"><h2>Mardi 1<sup>er</sup> décembre</h2><div class="bar"></div></div><p class="mut sm">Matinée libre avant le retour (17h30). Hôtel → aéroport : voir Transports.</p>${varsHtml(3,true)}`:""}</div>`;
+ const el=$("#p-j"+d);const y=el.classList.contains("on")?scrollY:null;el.innerHTML=h;if(y!==null)scrollTo(0,y);
+ el.querySelectorAll("[data-img]").forEach(ph=>photos(ph.dataset.img).then(p=>setImg(ph,p.main,true)));
+}
+
+/* ============ FICHE ============ */
+window.openFiche=async function(id){
+ const s=allStops().find(x=>x.id===id);if(!s)return;const d=s.day;
+ const sh=$("#sheet");
+ sh.innerHTML=`<div class="big" id="fBig"><button class="x" onclick="closeFiche()">✕</button></div><div class="gal" id="fGal"></div>
+ <div class="wrap" style="padding-top:4px"><span class="tag ${d===1?"r":"b"}">Jour ${d} · étape ${D[d].stops.indexOf(D[d].stops.find(x=>x.id===id))+1} · ${s.time}</span>
+ <h2 style="font-size:28px;margin-top:6px">${s.name}</h2><div class="mut">${esc(s.addr)}</div><div class="mut sm">GPS : ${s.ll[0].toFixed(5)}, ${s.ll[1].toFixed(5)}</div>
+ ${s.closed?`<div class="warn">${s.hours}</div>`:""}
+ <div class="card" style="margin-top:12px"><h3>Histoire</h3><p>${s.desc}</p><h3 style="margin-top:10px">Intérêt</h3><p>${s.interest}</p></div>
+ <div class="card" style="margin-top:12px"><dl class="kv"><dt>Durée</dt><dd>${s.dur}</dd><dt>Horaires</dt><dd>${s.hours}</dd><dt>Tarifs</dt><dd>${s.price}</dd><dt>Conseils</dt><dd>${s.tips}</dd>${s.site?`<dt>Site</dt><dd><a href="${s.site}" target="_blank" rel="noopener">${s.site.replace(/^https?:\/\//,"")}</a></dd>`:""}</dl>
+ ${s.book?`<a class="btn out blk" style="margin-top:10px" href="${s.book}" target="_blank" rel="noopener">🎟️ Réservation officielle</a>`:""}</div>
+ <div class="btns"><a class="btn red" href="${gmDir(place(s),null,s.mode)}" target="_blank" rel="noopener">Y ALLER</a><button class="btn lt" data-copy="${esc(place(s))}">COPIER L'ADRESSE</button>
+ <button class="btn ${S.done[s.id]?"ok":"out"}" onclick="setDone('${s.id}',${!S.done[s.id]});closeFiche()">${S.done[s.id]?"✓ TERMINÉE":"VISITE TERMINÉE"}</button><button class="btn" onclick="goNext(${d},'${s.id}')">PROCHAINE VISITE →</button></div>
+ <p class="sm mut" style="margin:14px 0 20px">Photos : Wikipédia / Wikimedia Commons.</p></div>`;
+ $("#modal").classList.add("on");document.body.style.overflow="hidden";
+ const p=await photos(s.wiki);setImg($("#fBig"),p.main,true);
+ let gal=[...p.gal];if(s.gal2){const p2=await photos(s.gal2);gal=gal.concat(p2.main?[p2.main]:[],p2.gal)}
+ gal=[...new Set(gal)].slice(0,10);
+ const g=$("#fGal");if(!g)return;
+ if(!gal.length){g.innerHTML='<span class="mut sm">Galerie indisponible hors connexion.</span>';return}
+ g.innerHTML=gal.map(u=>`<img loading="lazy" src="${u.replace(/\/\d+px-/,"/320px-")}" data-full="${u}" onerror="this.remove()">`).join("");
+ g.onclick=e=>{const im=e.target.closest("img");if(im)setImg($("#fBig"),im.dataset.full,true)};
+};
+window.closeFiche=()=>{$("#modal").classList.remove("on");document.body.style.overflow=""};
+$("#modal").addEventListener("click",e=>{if(e.target.id==="modal")closeFiche()});
+addEventListener("keydown",e=>{if(e.key==="Escape")closeFiche()});
+
+/* ============ CARTE ============ */
+let map,items=[],meMk=null,curF="all",mapOk=false;
+const FILTERS=[["all","Tout"],["d1","Jour 1"],["d2","Jour 2"],["metro","Métro"],["tram","Tramway"],["mon","Monuments"],["resto","Restaurants"],["voir","★ À voir"],["romance","♥ Romantique"]];
+$("#mfilters").innerHTML=FILTERS.map(([k,l])=>`<button data-f="${k}" class="${k==="all"?"on":""}">${l}</button>`).join("");
+$("#mfilters").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;curF=b.dataset.f;document.querySelectorAll("#mfilters button").forEach(x=>x.classList.toggle("on",x===b));applyF(true)});
+function icon(html,cls,bg){return L.divIcon({className:"",html:`<div class="mk ${cls||""}" style="background:${bg}">${html}</div>`,iconSize:[30,30],iconAnchor:[15,15],popupAnchor:[0,-14]})}
+function add(layer,tags){items.push({layer,tags});return layer}
+function distTxt(ll){const ref=myPos||HOTEL.ll;return `${fmtD(hav(ref,ll))} ${myPos?"de vous":"de l'hôtel"}`}
+function popStop(s){
+ return `<div class="pp"><img data-pimg="${s.wiki}" alt=""><div class="b"><span class="tag ${s.day===1?"r":"b"}">Jour ${s.day} · ${s.time}</span><h4 style="margin-top:4px">${s.name}</h4><div class="mut sm">${esc(s.addr)}</div>
+ <div class="sm" style="margin-top:4px">${strip(s.desc).slice(0,120)}…</div><div class="sm" style="margin-top:4px">🕘 ${strip(s.hours).slice(0,90)}</div><div class="sm">💶 ${strip(s.price).slice(0,80)}</div><div class="sm mut" style="margin-top:4px">📏 ${distTxt(s.ll)}</div>
+ <div class="btns"><a class="btn red" href="${gmDir(place(s),myPos?llS(myPos):null,s.mode)}" target="_blank" rel="noopener">Google Maps</a><button class="btn lt" onclick="openFiche('${s.id}')">Fiche</button></div></div></div>`}
+function popSimple(t,sub,d,ll,q){return `<div class="pp"><div class="b"><h4>${esc(t)}</h4>${sub?`<div class="mut sm">${esc(sub)}</div>`:""}${d?`<div class="sm" style="margin-top:4px">${esc(d)}</div>`:""}<div class="sm mut" style="margin-top:4px">📏 ${distTxt(ll)}</div><div class="btns" style="grid-template-columns:1fr"><a class="btn red" href="${gmDir(q||llS(ll),myPos?llS(myPos):null,"walking")}" target="_blank" rel="noopener">Google Maps</a></div></div></div>`}
+function initMap(){
+ if(map){setTimeout(()=>map.invalidateSize(),60);return}
+ if(typeof L==="undefined"){$("#mapMsg").style.display="flex";return}
+ try{
+  map=L.map("map",{zoomControl:false,tap:true}).setView([41.900,12.490],13);
+  L.control.zoom({position:"topright"}).addTo(map);
+  L.control.scale({imperial:false,position:"bottomright"}).addTo(map);
+  const tl=L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",{maxZoom:19,attribution:"© OpenStreetMap"}).addTo(map);
+  let errs=0;tl.on("tileerror",()=>{if(++errs===8)toast("Fond de carte indisponible (réseau)")});
+  // hôtel
+  add(L.marker(HOTEL.ll,{icon:icon("H","sq","#111"),zIndexOffset:1000}).bindPopup(()=>popSimple(HOTEL.name,HOTEL.addr,"Point de départ et d'arrivée des deux journées.",HOTEL.ll,place(HOTEL))),["all","d1","d2","hotel"]).__hotel=true;
+  // stations
+  Object.entries(ST).forEach(([k,s])=>{
+   const tags=["all","metro"];if(D[1].metro.flat().includes(k))tags.push("d1");if(D[2].metro.flat().includes(k))tags.push("d2");
+   add(L.marker(s.ll,{icon:icon("M","sq","#7c3aed")}).bindPopup(()=>popSimple("Métro "+s.n,"Ligne "+s.l,null,s.ll,"Stazione metro "+s.n+", Roma")),tags);
+  });
+  TRAMS.forEach(t=>add(L.marker(t.ll,{icon:icon("T","sq","#f97316")}).bindPopup(()=>popSimple(t.n,null,t.d,t.ll)),["all","tram"]));
+  const rIc=r=>r.t.includes("pizza")?"🍕":r.t.includes("charc")?"🥓":r.t.includes("sweet")?"🍦":r.t.includes("street")?"🥪":"🍝";
+  RESTOS.forEach(r=>add(L.marker(r.ll,{icon:icon(rIc(r),"","#8a6d3b")}).bindPopup(()=>popSimple(r.n+" "+r.p,r.addr+" · "+r.q,r.d+" — "+r.when,r.ll,r.n+", "+r.addr)),["all","resto"]));
+  SPOTS.forEach(sp=>{const rom=sp.k.includes("romance");add(L.marker(sp.ll,{icon:icon(rom?"♥":"★","",rom?"#db2777":"#0f766e")}).bindPopup(()=>popSimple(sp.n,sp.it+" · "+sp.addr,sp.d+" "+sp.when,sp.ll,sp.it+", "+sp.addr)),["all",...sp.k])});
+  QUARTIERS.forEach(q=>add(L.marker(q.ll,{icon:icon("◎","","#6b645c")}).bindPopup(()=>popSimple("Quartier "+q.n,null,q.d,q.ll,q.n+", Roma")),["all","resto"]));
+  // parcours
+  [1,2].forEach(d=>{
+   const ds=D[d],tg=["all","d"+d];
+   ds.metro.forEach(seq=>add(L.polyline(seq.map(k=>ST[k].ll),{color:"#7c3aed",weight:5,dashArray:"8 8",opacity:.85}),[...tg,"metro"]));
+   add(L.polyline([HOTEL.ll,ST.tib.ll],{color:"#111",weight:3,dashArray:"2 6"}),tg);
+   ds.walk.forEach(seq=>add(L.polyline(seq.map(k=>(ST[k]||ds.stops.find(s=>s.id===k)).ll),{color:ds.color,weight:5,opacity:.9}),tg));
+   ds.stops.forEach((s,i)=>{const m=L.marker(s.ll,{icon:icon(i+1,S.done[s.id]?"done":"",ds.color),zIndexOffset:500}).bindPopup(()=>popStop({...s,day:d}),{maxWidth:280});m.__stop=s.id;m.__day=d;m.__i=i;add(m,[...tg,"mon"])});
+  });
+  map.on("popupopen",e=>{const im=e.popup.getElement().querySelector("[data-pimg]");if(im)photos(im.dataset.pimg).then(p=>setImg(im,p.main))});
+  applyF(true);mapOk=true;
+  setTimeout(()=>map.invalidateSize(),100);
+ }catch(err){console.error(err);$("#mapMsg").style.display="flex"}
+}
+function applyF(fit){
+ if(!map)return;const vis=[];
+ items.forEach(it=>{const on=curF==="all"||it.tags.includes(curF)||(it.layer.__hotel&&curF!=="tram"&&curF!=="resto"&&curF!=="metro"&&curF!=="mon");if(on){it.layer.addTo(map);vis.push(it.layer)}else map.removeLayer(it.layer)});
+ if(fit&&vis.length){const b=L.featureGroup(vis).getBounds();if(b.isValid())map.fitBounds(b,{padding:[50,50],maxZoom:16})}
+}
+function refreshMarkers(){if(!map)return;items.forEach(it=>{const m=it.layer;if(m.__stop)m.setIcon(icon(m.__i+1,S.done[m.__stop]?"done":"",D[m.__day].color))})}
+$("#bFit").onclick=()=>applyF(true);
+$("#bFs").onclick=()=>{const w=$("#mapWrap");
+ if(document.fullscreenElement){document.exitFullscreen();return}
+ if(w.classList.contains("fs")){w.classList.remove("fs");setTimeout(()=>map&&map.invalidateSize(),80);return}
+ if(w.requestFullscreen)w.requestFullscreen().catch(()=>w.classList.add("fs"));else w.classList.add("fs");
+ setTimeout(()=>map&&map.invalidateSize(),150)};
+document.addEventListener("fullscreenchange",()=>setTimeout(()=>map&&map.invalidateSize(),150));
+function showMe(ll,acc){if(!map)return;if(!meMk){meMk=L.marker(ll,{icon:L.divIcon({className:"",html:'<div class="me"></div>',iconSize:[18,18],iconAnchor:[9,9]}),zIndexOffset:2000}).addTo(map).bindPopup("Vous êtes ici")}else meMk.setLatLng(ll)}
+$("#bLoc").onclick=()=>{
+ const b=$("#bLoc");
+ if(watchId!==null){navigator.geolocation.clearWatch(watchId);watchId=null;b.classList.remove("on");if(meMk){map.removeLayer(meMk);meMk=null}myPos=null;renderLegs();toast("Géolocalisation désactivée");return}
+ if(!navigator.geolocation)return toast("Géolocalisation non supportée");
+ if(location.protocol==="file:")toast("Astuce : certains navigateurs bloquent la position en fichier local");
+ let first=true;
+ watchId=navigator.geolocation.watchPosition(p=>{myPos=[p.coords.latitude,p.coords.longitude];showMe(myPos);b.classList.add("on");if(first){first=false;map.setView(myPos,16);renderLegs()}},
+  e=>{toast(e.code===1?"Position refusée — autorisez la localisation":"Position indisponible");b.classList.remove("on");navigator.geolocation.clearWatch(watchId);watchId=null},{enableHighAccuracy:true,maximumAge:10000,timeout:15000});
+};
+$("#bMe").onclick=async()=>{if(myPos){map.setView(myPos,17);return}toast("Recherche de votre position…");const p=await getPos(8000);if(p){showMe(p);map.setView(p,17);renderLegs()}else toast("Position indisponible")};
+function renderLegs(){
+ let h="";[1,2].forEach(d=>{const ds=D[d];const pts=[HOTEL,...ds.stops,HOTEL];let tot=0,rows="";
+  ds.stops.forEach((s,i)=>{if(i===0)return;const a=ds.stops[i-1],m=hav(a.ll,s.ll);tot+=m;rows+=`<tr><td>${i}→${i+1}</td><td>${a.name} → ${s.name}</td><td>${fmtD(m)}</td><td>≈ ${walkMin(m)} min</td></tr>`});
+  h+=`<div class="card"><span class="tag ${d===1?"r":"b"}">Jour ${d}</span><div class="tbl"><table><tr><th>#</th><th>Trajet à pied</th><th>Dist.</th><th>Marche</th></tr>${rows}</table></div><p class="sm mut" style="margin-top:6px">Total entre monuments ≈ ${fmtD(tot)} (≈ ${fmtD(tot*1.3)} réels). Aller/retour hôtel en métro.</p>${myPos?`<p class="sm" style="margin-top:4px">📍 Prochaine visite (${(nextStop(d)||{name:"—"}).name}) : ${nextStop(d)?fmtD(hav(myPos,nextStop(d).ll))+" de vous":"journée terminée"}</p>`:""}</div>`});
+ $("#legs").innerHTML=h;
+}
+
+/* ============ TRANSPORTS ============ */
+function renderTrips(){
+ const T=[
+  ["J1 aller","Tiburtina → Colosseo","B dir. Laurentina","6","≈ 15 min","tib","col"],
+  ["J1 retour","Cavour → Tiburtina","B dir. Rebibbia","5","≈ 12 min","cav","tib"],
+  ["J2 aller","Tiburtina → Termini → Ottaviano","B dir. Laurentina + A dir. Battistini","4 + 6","≈ 25 min (corresp. incluse)","tib","ott"],
+  ["J2 retour","Barberini → Termini → Tiburtina","A dir. Anagnina + B dir. Rebibbia","2 + 4","≈ 20–25 min","bar","tib"]
+ ];
+ $("#trips").innerHTML=T.map(t=>`<div class="card"><span class="tag v">${t[0]}</span><h3 style="margin-top:6px;font-size:17px">${t[1]}</h3><dl class="kv"><dt>Ligne</dt><dd>${t[2]}</dd><dt>Arrêts</dt><dd>${t[3]}</dd><dt>Durée</dt><dd>${t[4]} <span class="mut sm">(estimation, à vérifier)</span></dd><dt>Prix</dt><dd>1 BIT = 1,50 € · <b>3,00 € pour 2</b></dd></dl><a class="btn lt blk" style="margin-top:10px" target="_blank" rel="noopener" href="${gmDir(place(byId(t[6])),place(byId(t[5])),"transit")}">Horaires en direct (Google Maps)</a></div>`).join("");
+}
+
+/* ============ BUDGET ============ */
+const CATS={transport:"Transports",monuments:"Monuments",resto:"Restaurants",extras:"Extras"};
+function renderBudget(){
+ const real={transport:0,monuments:0,resto:0,extras:0};S.exp.forEach(e=>real[e.c]=(real[e.c]||0)+e.a);
+ let te=0,tr=0,rows=`<tr><th>Catégorie</th><th>Estimé (2 pers.)</th><th>Réel</th><th>/pers. réel</th></tr>`;
+ Object.keys(CATS).forEach(k=>{te+=+S.est[k]||0;tr+=real[k];rows+=`<tr><td><b>${CATS[k]}</b></td><td><input class="in" style="min-height:36px;padding:6px;max-width:110px" type="number" min="0" step="1" value="${S.est[k]}" data-est="${k}"></td><td>${eur(real[k])}</td><td>${eur(real[k]/2)}</td></tr>`});
+ rows+=`<tr><td><b>Total</b></td><td><b>${eur(te)}</b></td><td><b>${eur(tr)}</b></td><td><b>${eur(tr/2)}</b></td></tr>`;
+ $("#bTable").innerHTML=rows;
+ $("#bEst").textContent=eur(te);$("#bEstP").textContent=eur(te/2)+" / personne";
+ $("#bReal").textContent=eur(tr);$("#bRealP").textContent=eur(tr/2)+" / personne";
+ const df=te-tr;$("#bDiff").textContent=eur(df);$("#bDiff").style.color=df<0?"var(--red)":"var(--grn)";
+ $("#eList").innerHTML=S.exp.length?`<tr><th>Dépense</th><th>Cat.</th><th>Montant</th><th></th></tr>`+S.exp.map((e,i)=>`<tr><td>${esc(e.l)}<div class="mut sm">${new Date(e.t).toLocaleDateString("fr-FR",{weekday:"short",day:"numeric",hour:"2-digit",minute:"2-digit"})}</div></td><td>${CATS[e.c]}</td><td>${eur(e.a)}</td><td><button class="btn lt" style="min-height:34px;padding:6px 10px" onclick="delExp(${i})">✕</button></td></tr>`).reverse().join(""):`<tr><td class="mut">Aucune dépense enregistrée.</td></tr>`;
+}
+$("#bTable").addEventListener("change",e=>{const k=e.target.dataset.est;if(k){S.est[k]=Math.max(0,+e.target.value||0);save();renderBudget()}});
+$("#eAdd").onclick=()=>{const l=$("#eLbl").value.trim()||CATS[$("#eCat").value],a=parseFloat(String($("#eAmt").value).replace(",","."));if(!(a>0))return toast("Montant invalide");S.exp.push({l,c:$("#eCat").value,a,t:Date.now()});save();$("#eLbl").value="";$("#eAmt").value="";renderBudget();toast("Dépense ajoutée ✓")};
+window.delExp=i=>{if(confirm("Supprimer cette dépense ?")){S.exp.splice(i,1);save();renderBudget()}};
+$("#resetAll").onclick=()=>{if(confirm("Réinitialiser la progression, les dépenses et le budget ?")){const ph=S.photos,hl=S.hotelLL;S=structuredClone(DEF);S.photos=ph;S.hotelLL=hl;save();renderAll();toast("Données réinitialisées")}};
+
+/* ============ INFOS / MÉTÉO ============ */
+let wxDone=false;
+async function loadWx(){
+ if(wxDone)return;const el=$("#wx");
+ try{
+  const r=await fetch("https://api.open-meteo.com/v1/forecast?latitude=41.9028&longitude=12.4964&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max,sunset&timezone=Europe%2FRome&start_date=2026-11-28&end_date=2026-12-01");
+  if(!r.ok)throw 0;const j=await r.json();const dl=j.daily;if(!dl||!dl.time)throw 0;
+  const ic=c=>c===0?"☀️":c<=2?"🌤️":c===3?"☁️":c<=48?"🌫️":c<=67?"🌧️":c<=77?"🌨️":c<=82?"🌦️":"⛈️";
+  const days=["Sam. 28","Dim. 29","Lun. 30","Mar. 1er"];
+  el.innerHTML=`<div class="wx">${dl.time.map((t,i)=>`<div><span class="sm">${days[i]||t}</span><b>${ic(dl.weather_code[i])}</b><span class="sm">${Math.round(dl.temperature_2m_min[i])}° / <b style="display:inline;font-size:14px">${Math.round(dl.temperature_2m_max[i])}°</b></span><div class="sm mut">💧${dl.precipitation_probability_max[i]??"–"}%</div></div>`).join("")}</div><p class="sm mut" style="margin-top:6px">Prévision Open-Meteo (actualisée à l'ouverture de la page).</p>`;
+  const ss=dl.sunset&&dl.sunset[1];if(ss)$("#sunset").textContent=ss.slice(11,16).replace(":","h")+" (dim. 29)";
+  wxDone=true;
+ }catch(e){el.innerHTML='Prévision indisponible (hors connexion ou dates hors fenêtre de prévision). <button class="btn lt" style="min-height:34px;margin-top:6px" onclick="loadWx()">Réessayer</button>'}
+}
+window.loadWx=loadWx;
+
+/* ============ ACCUEIL ============ */
+function renderHome(){
+ [1,2].forEach(d=>{const n=cnt(d),t=D[d].stops.length;$("#hp"+d).textContent=`${n}/${t} visites`;$("#hb"+d).style.width=(n/t*100)+"%"});
+ const now=new Date(),dep=new Date("2026-11-28T20:00:00+01:00"),ret=new Date("2026-12-01T17:30:00+01:00");
+ const diff=dep-now;$("#countdown").textContent=diff>0?`⏳ Départ dans ${Math.floor(diff/864e5)} j ${Math.floor(diff%864e5/36e5)} h`:now<ret?"🇮🇹 Voyage en cours":"✓ Voyage terminé";
+ const td=now.toISOString().slice(0,10);const d=td==="2026-11-30"?2:(nextStop(1)?1:2);const nx=nextStop(d);
+ $("#homeNext").innerHTML=`<span class="tag ${d===1?"r":"b"}">Étape suivante · Jour ${d}</span><h3 style="margin-top:6px">${nx?nx.name:"Journée terminée"}</h3><div class="mut sm">${nx?nx.time+" · "+esc(nx.addr):"Retour à l'hôtel"}</div><div class="btns"><button class="btn red" onclick="goNext(${d})">${nx?"PROCHAINE VISITE →":"RETOUR HÔTEL →"}</button><a class="btn" href="#j${d}">Voir le jour ${d}</a></div>`;
+ $("#hotelGo").href=gmDir(place(HOTEL),null,"transit");$("#goFCO").href=gmDir(place(HOTEL),AIR.FCO.q,"transit");$("#goCIA").href=gmDir(place(HOTEL),AIR.CIA.q,"transit");
+}
+function renderAll(){renderExplore();renderHome();renderDay(1);renderDay(2);renderBudget();renderLegs();refreshMarkers()}
+
+/* ============ RÉSEAU / INIT ============ */
+function net(){$("#net").classList.toggle("off",!navigator.onLine)}
+addEventListener("online",()=>{net();toast("Connexion rétablie")});addEventListener("offline",()=>{net();toast("Hors connexion — données locales disponibles")});
+// Affinage position hôtel (une fois, si en ligne)
+async function geocodeHotel(){
+ if(S.hotelLL||!navigator.onLine)return;
+ try{const r=await fetch("https://nominatim.openstreetmap.org/search?format=json&limit=1&q="+encodeURIComponent("Circonvallazione Nomentana 488, 00162 Roma, Italia"));const j=await r.json();
+  if(j[0]){const ll=[+j[0].lat,+j[0].lon];if(hav(ll,HOTEL.ll)<2500){S.hotelLL=ll;HOTEL.ll=ll;save();if(map){const h=items.find(i=>i.layer.__hotel);h&&h.layer.setLatLng(ll)}renderLegs()}}}catch(e){}
+}
+net();renderTrips();renderAir("FCO");renderAll();route();
+photos("Rome").then(p=>p.main&&setImg($("#heroImg"),p.main.replace(/\/\d+px-/,"/1280px-")));
+photos(D[1].wiki).then(p=>setImg($("#hc1"),p.main));
+photos(D[2].wiki).then(p=>setImg($("#hc2"),p.main));
+geocodeHotel();
+setInterval(renderHome,60000);
+if("serviceWorker" in navigator&&(location.protocol==="https:"||location.hostname==="localhost"))navigator.serviceWorker.register("sw.js").catch(()=>{});
+// Précharger les photos des fiches pour le hors-ligne
+setTimeout(()=>allStops().forEach(st=>photos(st.wiki).then(p=>{if(p.main){const i=new Image();i.src=p.main}})),4000);
+</script>
+</body>
+</html>
