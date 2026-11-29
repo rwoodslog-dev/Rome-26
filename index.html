@@ -182,6 +182,13 @@ svg.schema{width:100%;height:auto;background:#fff;border-radius:14px}
 .hbtn.on{background:var(--blue)!important}
 nav.bnav a{font-size:10px}
 #navTop,#navBot,#navArrive{display:none}
+.scrow{display:flex;gap:10px;padding:10px 12px;border-top:1px solid var(--line);align-items:flex-start}
+.scrow:first-child{border-top:0}
+.scrow .fr{font-weight:700;font-size:15px}
+.scrow .or{font-size:12px;color:var(--mut);margin-top:2px}
+.scrow .hint{font-size:12px;margin-top:4px;background:#fff7d6;border-radius:8px;padding:4px 6px}
+.scrow .pr{font-weight:800;white-space:nowrap;color:var(--red)}
+nav.bnav a{font-size:9.5px}nav.bnav a svg{width:21px;height:21px}
 #retAlert{position:fixed;top:64px;left:10px;right:10px;max-width:560px;margin:0 auto;z-index:3500;background:#fff;border-radius:18px;padding:14px;box-shadow:0 12px 40px rgba(0,0,0,.35);border:3px solid #f97316;display:none}
 #retAlert.on{display:block;animation:up .3s}
 #retAlert.urg{border-color:var(--red);background:#fff5f6}
@@ -429,6 +436,29 @@ nav.bnav a{font-size:10px}
   <div id="airBox"></div>
   <p class="sm mut" style="margin-top:8px">Les vols directs Bordeaux → Rome arrivent en général à Fiumicino. Vérifiez sur votre billet.</p>
   <div class="foot">Ne jamais se fier à un tarif affiché ici sans reconfirmation : <a href="https://www.atac.roma.it" target="_blank" rel="noopener">atac.roma.it</a> · grèves (« sciopero ») annoncées sur le site ATAC.</div>
+</div></section>
+
+<!-- SCAN -->
+<section class="page" id="p-scan"><div class="wrap">
+  <div class="sec"><h2>📷 Scanner une carte</h2><div class="bar"></div></div>
+  <div class="card">
+    <p class="sm">Photographiez la carte du restaurant : le texte est lu sur le téléphone puis traduit en français, avec les prix et le lexique des plats romains.</p>
+    <label class="sm" style="display:block;margin-top:10px">Langue écrite sur la carte</label>
+    <select class="in" id="scLang"></select>
+    <label class="chk"><input type="checkbox" id="scBoost" checked> Améliorer le contraste (cartes sombres ou mal éclairées)</label>
+    <input type="file" id="scFile" accept="image/*" capture="environment" style="display:none">
+    <button class="btn red blk" style="margin-top:10px;min-height:56px;font-size:16px" onclick="document.getElementById('scFile').click()">📷 PRENDRE LA CARTE EN PHOTO</button>
+    <p class="sm mut" style="margin-top:6px">Conseils : une page à la fois, bien à plat, sans reflet, texte net. La 1re lecture télécharge la langue (quelques Mo) puis c'est plus rapide.</p>
+  </div>
+  <img id="scPrev" alt="" style="display:none;width:100%;max-height:260px;object-fit:contain;border-radius:14px;margin-top:12px;background:#111">
+  <button class="btn blk" id="scGo" style="display:none;margin-top:8px" onclick="scanRun()">↻ RELIRE / TRADUIRE</button>
+  <div id="scProg" class="card" style="display:none;margin-top:10px"><div class="sm" id="scProgT"></div><div class="prog dk" style="margin-top:6px"><i id="scProgB"></i></div></div>
+  <div id="scRes"></div>
+  <div class="sec"><h2>Plan B</h2><div class="bar"></div></div>
+  <div class="card"><p class="sm">Écriture difficile (manuscrite, ardoise, alphabet non latin) ? Google Traduction traduit la photo directement sur l'image.</p>
+    <a class="btn lt blk" style="margin-top:8px" target="_blank" rel="noopener" href="https://translate.google.com/?sl=auto&tl=fr&op=images">🌐 GOOGLE TRADUCTION (PHOTO)</a></div>
+  <div class="sec"><h2>Derniers scans</h2><div class="bar"></div></div>
+  <div class="grid" id="scHist"></div>
 </div></section>
 
 <!-- VESPA -->
@@ -895,7 +925,7 @@ function setImg(el,url,bg){
 }
 
 /* ============ ROUTER ============ */
-const PAGES=[["home","Accueil",'<path d="M3 11l9-8 9 8v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/>'],["map","Carte",'<path d="M9 4L3 6v14l6-2 6 2 6-2V4l-6 2-6-2zM9 4v14M15 6v14"/>'],["around","Autour",'<circle cx="12" cy="12" r="3"/><circle cx="12" cy="12" r="8" stroke-dasharray="3 3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/>'],["j1","Jour 1",'<circle cx="12" cy="12" r="9"/><path d="M12 8v8"/>'],["j2","Jour 2",'<circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.5 2.5 0 1 1 4 2L9.5 16h5"/>'],["transports","Transports",'<rect x="5" y="3" width="14" height="14" rx="3"/><path d="M5 11h14M8 21l2-4M16 21l-2-4"/><circle cx="9" cy="14" r=".8"/><circle cx="15" cy="14" r=".8"/>']];
+const PAGES=[["home","Accueil",'<path d="M3 11l9-8 9 8v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/>'],["map","Carte",'<path d="M9 4L3 6v14l6-2 6 2 6-2V4l-6 2-6-2zM9 4v14M15 6v14"/>'],["around","Autour",'<circle cx="12" cy="12" r="3"/><circle cx="12" cy="12" r="8" stroke-dasharray="3 3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/>'],["j1","Jour 1",'<circle cx="12" cy="12" r="9"/><path d="M12 8v8"/>'],["j2","Jour 2",'<circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.5 2.5 0 1 1 4 2L9.5 16h5"/>'],["scan","Scan",'<path d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3"/><path d="M8 10h8M8 14h5"/>'],["transports","Transp.",'<rect x="5" y="3" width="14" height="14" rx="3"/><path d="M5 11h14M8 21l2-4M16 21l-2-4"/><circle cx="9" cy="14" r=".8"/><circle cx="15" cy="14" r=".8"/>']];
 $("#bnav").innerHTML=PAGES.map(([id,l,ic])=>`<a href="#${id}" data-p="${id}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${ic}</svg>${l}</a>`).join("");
 $("#dnav").innerHTML=[...PAGES.map(p=>[p[0],p[1]]),["explore","Adresses"],["budget","Budget"],["infos","Infos"]].map(([id,l])=>`<a href="#${id}" data-p="${id}">${l}</a>`).join("");
 function route(){
@@ -1159,6 +1189,66 @@ async function geocodeHotel(){
   if(j[0]){const ll=[+j[0].lat,+j[0].lon];if(hav(ll,HOTEL.ll)<2500){S.hotelLL=ll;HOTEL.ll=ll;save();if(map){const h=items.find(i=>i.layer.__hotel);h&&h.layer.setLatLng(ll)}renderLegs()}}}catch(e){}
 }
 /*UI*/
+/* ============ SCAN & TRADUCTION DE CARTE ============ */
+const OCR_LANGS=[["ita+eng","🇮🇹 Italien (+ anglais)","it"],["eng","🇬🇧 Anglais","en"],["spa","🇪🇸 Espagnol","es"],["deu","🇩🇪 Allemand","de"],["por","🇵🇹 Portugais","pt"],["ita+eng+spa+deu+por","🌍 Langues latines (auto, plus lent)","auto"],["jpn","🇯🇵 Japonais","ja"],["chi_sim","🇨🇳 Chinois","zh"],["ara","🇸🇦 Arabe","ar"],["rus","🇷🇺 Russe","ru"]];
+let ocrWorker=null,ocrLang=null,scanImg=null;
+function loadTess(){return window.Tesseract?Promise.resolve():new Promise((res,rej)=>{const s=document.createElement("script");s.src="https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js";s.onload=res;s.onerror=rej;document.head.appendChild(s);setTimeout(rej,20000)})}
+function scanProg(t,pct){$("#scProg").style.display="block";$("#scProgT").textContent=t;$("#scProgB").style.width=(pct||0)+"%"}
+function prepCanvas(img){
+ const M=2000,k=Math.min(1,M/Math.max(img.width,img.height)),c=document.createElement("canvas");c.width=Math.round(img.width*k);c.height=Math.round(img.height*k);
+ const g=c.getContext("2d");g.drawImage(img,0,0,c.width,c.height);
+ if($("#scBoost").checked){const d=g.getImageData(0,0,c.width,c.height),a=d.data;for(let i=0;i<a.length;i+=4){let y=.299*a[i]+.587*a[i+1]+.114*a[i+2];y=Math.max(0,Math.min(255,(y-128)*1.5+128));a[i]=a[i+1]=a[i+2]=y}g.putImageData(d,0,0)}
+ return c;
+}
+const PRICE=/(€\s?\d{1,3}(?:[.,]\d{1,2})?|\d{1,3}(?:[.,]\d{1,2})?\s?(?:€|eur|euro)|\b\d{1,3}[.,]\d{2}\b|\b\d{1,2}\s?$)/i;
+function splitPrice(t){const m=t.match(PRICE);if(!m)return[t.trim(),""];return[t.replace(m[0],"").replace(/[.\-–_·…]{2,}/g," ").replace(/\s+/g," ").trim(),m[0].replace(/\s/g,"")]}
+function glossHint(t){const n=deacc(t);const hits=[];Object.values(MK).forEach(v=>{const k=deacc(v[0].split(/[\/(]/)[0]).trim();if(k.length>3&&n.includes(k))hits.push(v)});return hits.slice(0,2)}
+async function trChunk(txt,src){
+ if(src&&src!=="auto"){try{const r=await fetch(`https://api.mymemory.translated.net/get?q=${encodeURIComponent(txt)}&langpair=${src}%7Cfr`);const j=await r.json();const t=j&&j.responseData&&j.responseData.translatedText;if(j.responseStatus==200&&t&&!/MYMEMORY WARNING|QUERY LENGTH/i.test(t))return t}catch(e){}}
+ try{const r=await fetch(`https://translate.googleapis.com/translate_a/single?client=gtx&sl=${src&&src!=="auto"?src:"auto"}&tl=fr&dt=t&q=${encodeURIComponent(txt)}`);const j=await r.json();return j[0].map(x=>x[0]).join("")}catch(e){}
+ return null;
+}
+async function translateLines(lines,src){
+ const out=new Array(lines.length).fill(null);let i=0;
+ while(i<lines.length){let chunk=[],len=0;while(i<lines.length&&len+lines[i].length<420){chunk.push(i);len+=lines[i].length+1;i++}if(!chunk.length){chunk=[i];i++}
+  scanProg(`Traduction… ${Math.round(i/lines.length*100)} %`,60+i/lines.length*40);
+  const t=await trChunk(chunk.map(k=>lines[k]).join("\n"),src);if(t){const parts=t.split("\n");if(parts.length===chunk.length)chunk.forEach((k,j)=>out[k]=parts[j].trim());else{for(const k of chunk)out[k]=await trChunk(lines[k],src)}}}
+ return out;
+}
+window.scanRun=async function(){
+ if(!scanImg)return toast("Prenez d'abord une photo de la carte");
+ const lang=$("#scLang").value,src=OCR_LANGS.find(l=>l[0]===lang)[2];
+ $("#scRes").innerHTML="";$("#scGo").disabled=true;
+ try{
+  scanProg("Chargement du lecteur de texte…",2);await loadTess();
+  if(!ocrWorker||ocrLang!==lang){if(ocrWorker){try{await ocrWorker.terminate()}catch(e){}}
+   scanProg("Téléchargement de la langue (1re fois seulement)…",5);
+   ocrWorker=await Tesseract.createWorker(lang,1,{...(window.TESS_OPTS||{}),logger:m=>{if(m.status==="recognizing text")scanProg(`Lecture du texte… ${Math.round(m.progress*100)} %`,10+m.progress*50);else if(m.progress!=null&&/load/i.test(m.status))scanProg("Préparation : "+m.status,5+m.progress*5)}});ocrLang=lang}
+  const {data}=await ocrWorker.recognize(prepCanvas(scanImg));
+  const raw=(data.lines||[]).map(l=>({t:l.text.replace(/\s+/g," ").trim(),c:l.confidence})).filter(l=>l.t.length>=3&&l.c>35&&/[a-zà-ÿЀ-ӿ؀-ۿ぀-鿿]{2,}/i.test(l.t));
+  if(!raw.length){scanProg("Aucun texte lisible. Rapprochez-vous, évitez les reflets, cadrez une seule page.",100);$("#scGo").disabled=false;return}
+  const rows=raw.map(l=>{const [txt,pr]=splitPrice(l.t);return{o:txt||l.t,pr}});
+  let fr=null;if(navigator.onLine){fr=await translateLines(rows.map(r=>r.o),src)}
+  rows.forEach((r,k)=>{r.fr=fr&&fr[k];r.h=glossHint(r.o)});
+  renderScan(rows,!fr||fr.every(x=>!x));setTimeout(()=>$("#scRes").scrollIntoView({behavior:"smooth"}),100);
+  S.scans=S.scans||[];S.scans.unshift({t:Date.now(),rows:rows.map(r=>({o:r.o,fr:r.fr,pr:r.pr}))});S.scans=S.scans.slice(0,6);save();renderScanHist();
+  $("#scProg").style.display="none";
+ }catch(e){console.error(e);scanProg("Erreur de lecture (réseau ?). Utilisez le bouton Google Traduction ci-dessous.",100)}
+ $("#scGo").disabled=false;
+};
+function renderScan(rows,offline){
+ $("#scRes").innerHTML=`${offline?'<div class="warn">Traduction en ligne indisponible : seul le lexique hors-ligne est affiché.</div>':""}
+ <div class="card" style="margin-top:10px;padding:0;overflow:hidden">${rows.map(r=>`<div class="scrow"><div style="flex:1;min-width:0"><div class="fr">${esc(r.fr||r.o)}</div><div class="or">${esc(r.o)}</div>${r.h.map(h=>`<div class="hint">💡 <b>${h[0]}</b> : ${h[1]} <span class="mut">(${h[2]})</span></div>`).join("")}</div>${r.pr?`<div class="pr">${esc(r.pr)}</div>`:""}</div>`).join("")}</div>
+ <div class="btns"><button class="btn lt" onclick="scanCopy()">📋 COPIER LA TRADUCTION</button><button class="btn lt" onclick="$('#scFile').click()">📷 NOUVELLE PHOTO</button></div>
+ <p class="sm mut" style="margin-top:8px">Traduction automatique : vérifiez les allergènes directement avec le serveur (« Ci sono allergeni ? »). « Coperto » = couvert par personne.</p>`;
+ window._lastScan=rows;
+}
+window.scanCopy=()=>copy((window._lastScan||[]).map(r=>`${r.fr||r.o}${r.pr?" — "+r.pr:""}`).join("\n"));
+function renderScanHist(){const h=S.scans||[];$("#scHist").innerHTML=h.length?h.map((s,i)=>`<button class="btn lt" style="min-height:36px" onclick="renderScan((S.scans[${i}].rows).map(r=>({...r,h:glossHint(r.o)})))">🕘 ${new Date(s.t).toLocaleString("fr-FR",{weekday:"short",hour:"2-digit",minute:"2-digit"})} · ${s.rows.length} lignes</button>`).join(""):'<span class="mut sm">Aucun scan.</span>'}
+$("#scLang").innerHTML=OCR_LANGS.map(l=>`<option value="${l[0]}">${l[1]}</option>`).join("");
+$("#scFile").onchange=e=>{const f=e.target.files&&e.target.files[0];if(!f)return;const u=URL.createObjectURL(f),im=new Image();im.onload=()=>{scanImg=im;$("#scPrev").src=u;$("#scPrev").style.display="block";$("#scGo").style.display="block";$("#scRes").innerHTML="";scanRun()};im.src=u;e.target.value=""};
+renderScanHist();
+
 /* ============ PASSER UNE ÉTAPE ============ */
 window.navSkip=function(){
  if(!NAV)return;
