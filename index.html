@@ -181,6 +181,27 @@ svg.schema{width:100%;height:auto;background:#fff;border-radius:14px}
 @media(min-width:900px){#near{bottom:20px}}
 .hbtn.on{background:var(--blue)!important}
 nav.bnav a{font-size:10px}
+#navTop,#navBot,#navArrive{display:none}
+#navTop{position:absolute;top:10px;left:10px;right:10px;z-index:700;background:#1d4ed8;color:#fff;border-radius:18px;padding:12px 14px;gap:12px;align-items:center;box-shadow:0 8px 24px rgba(0,0,0,.3)}
+#navArr{width:52px;height:52px;flex:0 0 52px;display:flex;align-items:center;justify-content:center;background:rgba(255,255,255,.15);border-radius:14px}
+#navTxt{font-weight:800;font-size:18px;line-height:1.2}
+#navSub{font-size:14px;opacity:.9;margin-top:2px}
+#navBot{position:absolute;left:10px;right:10px;bottom:14px;z-index:700;background:#fff;border-radius:18px;padding:10px;box-shadow:0 8px 24px rgba(0,0,0,.25)}
+.nstats{display:grid;grid-template-columns:repeat(3,1fr);text-align:center}
+.nstats b{display:block;font-size:20px}.nstats span{font-size:11px;color:var(--mut)}
+.nbtns{display:flex;gap:6px;margin-top:8px}
+.nbtns button{flex:1;min-height:42px;border-radius:12px;background:#f1e9de;font-weight:700;font-size:13px}
+.nbtns button.end{background:var(--red);color:#fff}
+#navSteps{position:absolute;left:10px;right:10px;bottom:150px;top:100px;z-index:690;background:#fff;border-radius:18px;overflow:auto;display:none;box-shadow:0 8px 24px rgba(0,0,0,.25)}
+#navSteps.on{display:block}
+#navSteps ol{list-style:none;margin:0;padding:0}
+#navSteps li{display:flex;gap:10px;align-items:center;padding:10px 12px;border-top:1px solid var(--line);font-size:14px}
+#navSteps li.cur{background:#dbe5ff;font-weight:700}
+#navSteps li .ic{width:24px;display:flex;justify-content:center;color:#1d4ed8}
+#navSteps li span:nth-child(2){flex:1}
+#navArrive{position:absolute;left:10px;right:10px;bottom:150px;z-index:710;background:#fff;border-radius:18px;padding:14px;box-shadow:0 8px 24px rgba(0,0,0,.3);border:3px solid var(--grn)}
+#mapWrap.navon .mfilters,#mapWrap.navon .mtools,#mapWrap.navon .legend,#mapWrap.navon .leaflet-top,#mapWrap.navon .leaflet-control-scale{display:none}
+.navme svg{transition:transform .3s;filter:drop-shadow(0 2px 4px rgba(0,0,0,.4))}
 .air{display:grid;gap:10px}
 .air .opt{border:1px solid var(--line);border-radius:14px;padding:12px;background:#fbf8f3}
 .air .opt.best{border:2px solid var(--grn);background:#fff}
@@ -260,6 +281,11 @@ nav.bnav a{font-size:10px}
     <div id="map"></div>
     <div class="mapmsg" id="mapMsg"><div><div style="font-size:40px">🗺️</div><b>Carte indisponible</b><p class="mut">Connexion requise pour charger la carte. Le programme et les boutons Google Maps restent utilisables.</p><button class="btn" style="margin-top:12px" onclick="location.reload()">Réessayer</button></div></div>
     <div class="mfilters" id="mfilters"></div>
+    <div id="navTop"><div id="navArr"></div><div style="flex:1;min-width:0"><div id="navTxt"></div><div id="navSub"></div></div></div>
+    <div id="navSteps"></div>
+    <div id="navArrive"></div>
+    <div id="navBot"><div class="nstats"><div><b id="navLeft">–</b><span>restant</span></div><div><b id="navTime">–</b><span>à pied</span></div><div><b id="navEta">–</b><span>arrivée</span></div></div>
+      <div class="nbtns"><button id="navSt">☰ Étapes</button><button id="navRe">◎ Suivre</button><button id="navVoice">🔊</button><button id="navGm" title="Ouvrir dans Google Maps">G</button><button id="navEnd" class="end">✕ Arrêter</button></div></div>
     <details class="legend" id="legend"><summary>Légende ▾</summary><ul>
       <li><span class="lg" style="background:#111">H</span>Hôtel</li>
       <li><span class="lg" style="background:var(--red)">1</span>Jour 1</li>
@@ -888,7 +914,7 @@ function stopCard(s,d,i){
   <button class="btn ${done?"ok":"out"}" onclick="setDone('${s.id}',${!done})">${done?"✓ TERMINÉE":"VISITE TERMINÉE"}</button>
   <button class="btn" onclick="goNext(${d},'${s.id}')">PROCHAINE VISITE →</button>
  </div>
- <div class="btns" style="grid-template-columns:1fr"><button class="btn lt" onclick="openFiche('${s.id}')">📖 Fiche complète &amp; photos</button></div>
+ <div class="btns" style="grid-template-columns:1fr 1fr"><button class="btn" style="background:#2563eb" onclick="navTo('${s.id}',{circuit:${d}})">🧭 NAVIGUER</button><button class="btn lt" onclick="openFiche('${s.id}')">📖 Fiche &amp; photos</button></div>
  <label class="chk"><input type="checkbox" ${done?"checked":""} onchange="setDone('${s.id}',this.checked)"> Visité</label>
  </div></div></div>`;
 }
@@ -915,7 +941,7 @@ function renderDay(d){
  let h=`<div class="dayhead ${ds.cls}"><div class="in"><span class="tag" style="background:rgba(255,255,255,.2);color:#fff">Jour ${d} · ${ds.date}</span>
  <h1 style="margin-top:8px">${ds.title}</h1><div class="sm" style="margin-top:6px">${n}/${tot} visites · départ et retour à l'hôtel</div><div class="prog"><i style="width:${n/tot*100}%"></i></div>
  <div class="nextbox">${nx?`<div class="mut sm">Étape suivante</div><b style="font-size:18px">${nx.name}</b> <span class="mut sm">· prévu ${nx.time}</span>`:`<b>🎉 Journée terminée !</b> <span class="mut sm">Retour à l'hôtel</span>`}
- <div class="btns"><button class="btn red" onclick="goNext(${d})">${nx?"PROCHAINE VISITE →":"RETOUR HÔTEL →"}</button><button class="btn" onclick="circuit(${d})">LANCER LE CIRCUIT COMPLET</button></div></div></div></div>
+ <div class="btns"><button class="btn red" onclick="goNext(${d})">${nx?"PROCHAINE VISITE →":"RETOUR HÔTEL →"}</button><button class="btn" onclick="circuit(${d})">LANCER LE CIRCUIT COMPLET</button></div><button class="btn blk" style="margin-top:8px;background:#2563eb" onclick="navNext(${d})">🧭 ${nx?"NAVIGUER VERS LA PROCHAINE VISITE (APPLI)":"NAVIGUER VERS L'HÔTEL (APPLI)"}</button></div></div></div>
  <div class="wrap" style="--dc:${ds.color}"><div class="sec"><h2>Programme</h2><div class="bar"></div></div><div class="tl">`;
  ds.tl.forEach(it=>{
   if(it.k==="stop"){h+=stopCard(ds.stops[it.i],d,it.i);return}
@@ -940,6 +966,7 @@ window.openFiche=async function(id){
  <div class="card" style="margin-top:12px"><h3>Histoire</h3><p>${s.desc}</p><h3 style="margin-top:10px">Intérêt</h3><p>${s.interest}</p></div>
  <div class="card" style="margin-top:12px"><dl class="kv"><dt>Durée</dt><dd>${s.dur}</dd><dt>Horaires</dt><dd>${s.hours}</dd><dt>Tarifs</dt><dd>${s.price}</dd><dt>Conseils</dt><dd>${s.tips}</dd>${s.site?`<dt>Site</dt><dd><a href="${s.site}" target="_blank" rel="noopener">${s.site.replace(/^https?:\/\//,"")}</a></dd>`:""}</dl>
  ${s.book?`<a class="btn out blk" style="margin-top:10px" href="${s.book}" target="_blank" rel="noopener">🎟️ Réservation officielle</a>`:""}</div>
+ <button class="btn blk" style="margin-top:12px;background:#2563eb" onclick="navTo('${s.id}',{circuit:${d}})">🧭 NAVIGUER DANS L'APPLI</button>
  <div class="btns"><a class="btn red" href="${gmDir(place(s),null,s.mode)}" target="_blank" rel="noopener">Y ALLER</a><button class="btn lt" data-copy="${esc(place(s))}">COPIER L'ADRESSE</button>
  <button class="btn ${S.done[s.id]?"ok":"out"}" onclick="setDone('${s.id}',${!S.done[s.id]});closeFiche()">${S.done[s.id]?"✓ TERMINÉE":"VISITE TERMINÉE"}</button><button class="btn" onclick="goNext(${d},'${s.id}')">PROCHAINE VISITE →</button></div>
  <p class="sm mut" style="margin:14px 0 20px">Photos : Wikipédia / Wikimedia Commons.</p></div>`;
@@ -967,7 +994,7 @@ function distTxt(ll){const ref=myPos||HOTEL.ll;return `${fmtD(hav(ref,ll))} ${my
 function popStop(s){
  return `<div class="pp"><img data-pimg="${s.wiki}" alt=""><div class="b"><span class="tag ${s.day===1?"r":"b"}">Jour ${s.day} · ${s.time}</span><h4 style="margin-top:4px">${s.name}</h4><div class="mut sm">${esc(s.addr)}</div>
  <div class="sm" style="margin-top:4px">${strip(s.desc).slice(0,120)}…</div><div class="sm" style="margin-top:4px">🕘 ${strip(s.hours).slice(0,90)}</div><div class="sm">💶 ${strip(s.price).slice(0,80)}</div><div class="sm mut" style="margin-top:4px">📏 ${distTxt(s.ll)}</div>
- <div class="btns"><a class="btn red" href="${gmDir(place(s),myPos?llS(myPos):null,s.mode)}" target="_blank" rel="noopener">Google Maps</a><button class="btn lt" onclick="openFiche('${s.id}')">Fiche</button></div></div></div>`}
+ <div class="btns"><button class="btn" style="background:#2563eb;color:#fff" onclick="navTo('${s.id}',{circuit:${s.day}})">🧭 Naviguer</button><button class="btn lt" onclick="openFiche('${s.id}')">Fiche</button></div></div></div>`}
 function popSimple(t,sub,d,ll,q){return `<div class="pp"><div class="b"><h4>${esc(t)}</h4>${sub?`<div class="mut sm">${esc(sub)}</div>`:""}${d?`<div class="sm" style="margin-top:4px">${esc(d)}</div>`:""}<div class="sm mut" style="margin-top:4px">📏 ${distTxt(ll)}</div><div class="btns" style="grid-template-columns:1fr"><a class="btn red" href="${gmDir(q||llS(ll),myPos?llS(myPos):null,"walking")}" target="_blank" rel="noopener">Google Maps</a></div></div></div>`}
 function initMap(){
  if(map){setTimeout(()=>map.invalidateSize(),60);return}
@@ -1091,6 +1118,128 @@ async function geocodeHotel(){
   if(j[0]){const ll=[+j[0].lat,+j[0].lon];if(hav(ll,HOTEL.ll)<2500){S.hotelLL=ll;HOTEL.ll=ll;save();if(map){const h=items.find(i=>i.layer.__hotel);h&&h.layer.setLatLng(ll)}renderLegs()}}}catch(e){}
 }
 /*UI*/
+/* ============ NAVIGATION PIÉTONNE INTÉGRÉE ============ */
+let NAV=null,navMk=null,navLine=null,navDone=null,wakeLock=null,compass=null;
+function navTarget(id){const x=poi(id);if(x)return{id,n:x.n,ll:x.ll,stop:x.stop,day:x.day};if(id==="hotel")return{id,n:HOTEL.name,ll:HOTEL.ll};const b=byId(id);return b?{id,n:b.name,ll:b.ll}:null}
+function decode6(str){let i=0,lat=0,lng=0,out=[];while(i<str.length){for(const k of[0,1]){let b,sh=0,r=0;do{b=str.charCodeAt(i++)-63;r|=(b&31)<<sh;sh+=5}while(b>=32);const d=r&1?~(r>>1):r>>1;if(k===0)lat+=d;else lng+=d}out.push([lat/1e6,lng/1e6])}return out}
+function brg(a,b){const r=Math.PI/180,y=Math.sin((b[1]-a[1])*r)*Math.cos(b[0]*r),x=Math.cos(a[0]*r)*Math.sin(b[0]*r)-Math.sin(a[0]*r)*Math.cos(b[0]*r)*Math.cos((b[1]-a[1])*r);return(Math.atan2(y,x)/r+360)%360}
+const MODS={"left":["Tournez à gauche",-90],"right":["Tournez à droite",90],"slight left":["Légèrement à gauche",-45],"slight right":["Légèrement à droite",45],"sharp left":["Tournez franchement à gauche",-135],"sharp right":["Tournez franchement à droite",135],"straight":["Continuez tout droit",0],"uturn":["Faites demi-tour",180]};
+function osrmText(st){const m=st.maneuver,nm=st.name?` ${m.type==="depart"?"par":"sur"} ${st.name}`:"",md=MODS[m.modifier]||MODS.straight;
+ if(m.type==="depart")return["Partez"+nm,0,"start"];if(m.type==="arrive")return["Vous êtes arrivé"+(m.modifier&&m.modifier!=="straight"?(m.modifier.includes("left")?", sur votre gauche":", sur votre droite"):""),0,"end"];
+ if(m.type==="roundabout"||m.type==="rotary")return[`Au rond-point, prenez la ${m.exit||1}${(m.exit||1)===1?"re":"e"} sortie${nm}`,md[1],"turn"];
+ if(m.type==="continue"||m.type==="new name")return[(m.modifier&&m.modifier!=="straight"?md[0]:"Continuez")+nm,md[1],"turn"];
+ return[md[0]+nm,md[1],"turn"]}
+async function fetchRoute(a,b){
+ const ctl=new AbortController();const tm=setTimeout(()=>ctl.abort(),12000);
+ try{const r=await fetch(`https://routing.openstreetmap.de/routed-foot/route/v1/driving/${a[1]},${a[0]};${b[1]},${b[0]}?overview=full&geometries=geojson&steps=true`,{signal:ctl.signal});const j=await r.json();
+  if(j.code!=="Ok"||!j.routes||!j.routes[0])throw 0;const rt=j.routes[0],co=rt.geometry.coordinates.map(c=>[c[1],c[0]]);
+  const steps=[];rt.legs[0].steps.forEach(st=>{const [t,ang,k]=osrmText(st);const loc=[st.maneuver.location[1],st.maneuver.location[0]];steps.push({t,ang,k,loc,len:st.distance})});
+  clearTimeout(tm);return{co,steps,dist:rt.distance,src:"OSRM"}}catch(e){}
+ try{const q={locations:[{lat:a[0],lon:a[1]},{lat:b[0],lon:b[1]}],costing:"pedestrian",directions_options:{units:"kilometers",language:"fr-FR"}};
+  const r=await fetch("https://valhalla1.openstreetmap.de/route?json="+encodeURIComponent(JSON.stringify(q)),{signal:ctl.signal});const j=await r.json();const lg=j.trip.legs[0],co=decode6(lg.shape);
+  const VA={9:45,10:90,11:135,12:180,13:180,14:-135,15:-90,16:-45};
+  const steps=lg.maneuvers.map(m=>({t:m.instruction,ang:VA[m.type]||0,k:[1,2,3].includes(m.type)?"start":[4,5,6].includes(m.type)?"end":"turn",loc:co[m.begin_shape_index],len:m.length*1000}));
+  clearTimeout(tm);return{co,steps,dist:j.trip.summary.length*1000,src:"Valhalla"}}catch(e){}
+ clearTimeout(tm);return null;
+}
+function prep(rt){const cum=[0];for(let i=1;i<rt.co.length;i++)cum.push(cum[i-1]+hav(rt.co[i-1],rt.co[i]));rt.cum=cum;rt.dist=cum[cum.length-1];
+ let j=0;rt.steps.forEach(s=>{let best=1e9,bi=j;for(let i=j;i<rt.co.length;i++){const d=hav(s.loc,rt.co[i]);if(d<best){best=d;bi=i}if(best<2)break}s.i=bi;s.at=cum[bi];j=bi});return rt}
+function project(rt,p){let best={d:1e9,along:0};const r=Math.PI/180,kx=Math.cos(p[0]*r)*111320,ky=110540;
+ for(let i=0;i<rt.co.length-1;i++){const a=rt.co[i],b=rt.co[i+1];const ax=(a[1]-p[1])*kx,ay=(a[0]-p[0])*ky,bx=(b[1]-p[1])*kx,by=(b[0]-p[0])*ky;const dx=bx-ax,dy=by-ay,L=dx*dx+dy*dy;let t=L?-(ax*dx+ay*dy)/L:0;t=Math.max(0,Math.min(1,t));const x=ax+t*dx,y=ay+t*dy,d=Math.hypot(x,y);
+  if(d<best.d)best={d,along:rt.cum[i]+t*Math.sqrt(L),i}}return best}
+function say(t){if(!NAV||!NAV.voice||!("speechSynthesis" in window))return;try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang="fr-FR";u.rate=1;speechSynthesis.speak(u)}catch(e){}}
+const arrowSvg=(ang,k)=>k==="end"?'<span style="font-size:34px">🏁</span>':`<svg viewBox="0 0 24 24" width="44" height="44" style="transform:rotate(${ang}deg)"><path d="M12 2l7 9h-4.5v11h-5V11H5z" fill="#fff"/></svg>`;
+const fmtT=s=>{const m=Math.max(1,Math.round(s/60));return m<60?m+" min":Math.floor(m/60)+" h "+String(m%60).padStart(2,"0")};
+window.navTo=async function(id,opts){
+ const tg=navTarget(id);if(!tg)return toast("Destination inconnue");
+ closeFiche();$("#near").classList.remove("on");
+ if(location.hash!=="#map")location.hash="map";initMap();
+ if(!map){toast("Carte indisponible — ouverture de Google Maps");return openUrl(gmDir(llS(tg.ll),myPos?llS(myPos):null,"walking"))}
+ if(!map._navHook){map.on("dragstart",()=>{if(NAV)NAV.follow=false});map._navHook=1}
+ setTimeout(()=>map.invalidateSize(),100);
+ NAV={tg,rt:null,voice:NAV?NAV.voice:(S.navVoice!==0),follow:true,off:0,lastReq:0,said:{},circuit:opts&&opts.circuit,arrived:false,compass:false};
+ navUI();startGeo(true);reqWake();startCompass();
+ $("#navTxt").textContent="Calcul de l'itinéraire…";$("#navSub").textContent=tg.n;
+ const p=myPos||await getPos(10000);
+ if(!p){$("#navTxt").textContent="En attente du GPS…";$("#navSub").textContent="Autorisez la localisation";return}
+ await navRoute(p);
+};
+window.navNext=d=>{const nx=nextStop(d);if(!nx){toast("Journée terminée — direction l'hôtel");return navTo("hotel")}navTo(nx.id,{circuit:d})};
+async function navRoute(p){
+ if(!NAV)return;NAV.lastReq=Date.now();NAV.off=0;
+ let rt=await fetchRoute(p,NAV.tg.ll);
+ if(!NAV)return;
+ if(!rt){rt={co:[p,NAV.tg.ll],steps:[{t:"Dirigez-vous vers "+NAV.tg.n,ang:0,k:"start",loc:p,len:hav(p,NAV.tg.ll)},{t:"Vous êtes arrivé",ang:0,k:"end",loc:NAV.tg.ll,len:0}],src:"boussole"};NAV.compass=true;toast("Itinéraire indisponible (réseau) — mode boussole")}else NAV.compass=false;
+ NAV.rt=prep(rt);NAV.said={};
+ if(navLine)map.removeLayer(navLine);if(navDone)map.removeLayer(navDone);
+ navLine=L.polyline(rt.co,{color:"#2563eb",weight:8,opacity:.85,dashArray:NAV.compass?"10 10":null}).addTo(map);
+ navDone=L.polyline([],{color:"#94a3b8",weight:8,opacity:.9}).addTo(map);
+ if(!NAV.follow)map.fitBounds(navLine.getBounds(),{padding:[80,40]});
+ renderSteps();navUpdate(true);
+ say((NAV.compass?"Mode boussole. ":"")+"Itinéraire vers "+NAV.tg.n+", "+fmtD(rt.dist)+". "+(rt.steps[0]?rt.steps[0].t:""));
+}
+function navUpdate(force){
+ if(!NAV||!NAV.rt||!myPos)return;const rt=NAV.rt,p=myPos;
+ const pr=NAV.compass?{d:0,along:Math.max(0,rt.dist-hav(p,NAV.tg.ll))}:project(rt,p);
+ const left=NAV.compass?hav(p,NAV.tg.ll):Math.max(0,rt.dist-pr.along+pr.d*0);
+ // arrivée
+ if(!NAV.arrived&&(hav(p,NAV.tg.ll)<25||left<12)){NAV.arrived=true;arrive();return}
+ // hors itinéraire
+ if(!NAV.compass&&pr.d>35&&(!myAcc||myAcc<50)){NAV.off++;if(NAV.off>=2&&Date.now()-NAV.lastReq>15000){toast("Recalcul de l'itinéraire…");say("Recalcul de l'itinéraire");navRoute(p);return}}else NAV.off=0;
+ if(NAV.compass&&Date.now()-NAV.lastReq>60000&&navigator.onLine)navRoute(p);
+ // étape suivante
+ const st=NAV.compass?rt.steps[0]:(rt.steps.find(s=>s.at>pr.along+4)||rt.steps[rt.steps.length-1]);
+ const dTo=NAV.compass?hav(p,NAV.tg.ll):Math.max(0,st.at-pr.along);
+ let ang=st.ang;if(NAV.compass){const h=NAV.head!=null?NAV.head:0;ang=brg(p,NAV.tg.ll)-h}
+ $("#navArr").innerHTML=arrowSvg(ang,st.k);
+ $("#navTxt").textContent=NAV.compass?`${NAV.tg.n} · ${Math.round(brg(p,NAV.tg.ll))}°`:st.t;
+ $("#navSub").textContent=NAV.compass?(NAV.head!=null?"Suivez la flèche":"Activez la boussole / marchez pour orienter la flèche"):`dans ${fmtD(dTo)}`;
+ $("#navLeft").textContent=fmtD(left);$("#navTime").textContent=fmtT(left/1.25);
+ $("#navEta").textContent=new Date(Date.now()+left/1.25*1000).toLocaleTimeString("fr-FR",{hour:"2-digit",minute:"2-digit"});
+ if(!NAV.compass){const key=rt.steps.indexOf(st);
+  if(dTo<120&&dTo>45&&!NAV.said[key+"p"]&&st.len!==undefined){NAV.said[key+"p"]=1;say(`Dans ${Math.round(dTo/10)*10} mètres, ${st.t.charAt(0).toLowerCase()+st.t.slice(1)}`)}
+  if(dTo<=30&&!NAV.said[key]){NAV.said[key]=1;say(st.t);try{navigator.vibrate&&navigator.vibrate(120)}catch(e){}}
+  if(pr.i!=null)navDone.setLatLngs(rt.co.slice(0,pr.i+1).concat([p]));
+  document.querySelectorAll("#navSteps li").forEach((li,i)=>li.classList.toggle("cur",i===key))}
+ // marqueur
+ const h=NAV.head!=null?NAV.head:(rt.co.length>1&&pr.i!=null?brg(rt.co[pr.i],rt.co[Math.min(pr.i+1,rt.co.length-1)]):0);
+ if(!navMk)navMk=L.marker(p,{icon:L.divIcon({className:"",html:'<div class="navme"><svg viewBox="0 0 24 24" width="34" height="34"><circle cx="12" cy="12" r="11" fill="#2563eb" stroke="#fff" stroke-width="2"/><path d="M12 5l5 12-5-3-5 3z" fill="#fff"/></svg></div>',iconSize:[34,34],iconAnchor:[17,17]}),zIndexOffset:3000}).addTo(map);
+ navMk.setLatLng(p);const el=navMk.getElement();if(el)el.firstChild.style.transform=`rotate(${h}deg)`;
+ if(meMk){map.removeLayer(meMk);meMk=null}
+ if(NAV.follow)map.setView(p,Math.max(map.getZoom(),17),{animate:true});
+}
+function arrive(){
+ say("Vous êtes arrivé à "+NAV.tg.n);try{navigator.vibrate&&navigator.vibrate([200,100,200])}catch(e){}
+ const tg=NAV.tg;
+ $("#navArr").innerHTML='<span style="font-size:34px">🏁</span>';$("#navTxt").textContent="Vous êtes arrivé";$("#navSub").textContent=tg.n;
+ const d=tg.stop?tg.day:null;
+ $("#navArrive").innerHTML=`<b>🎉 ${tg.n}</b><div class="btns">${tg.stop?`<button class="btn ok" onclick="setDone('${tg.id}',true);${NAV.circuit?`navNext(${d})`:"navStop()"}">✓ VISITE TERMINÉE${NAV.circuit?" → SUIVANTE":""}</button>`:""}<button class="btn lt" onclick="openPoi('${tg.id}')">📖 HISTOIRE</button><button class="btn out" onclick="navStop()">TERMINER</button></div>`;
+ $("#navArrive").style.display="block";
+}
+function renderSteps(){const rt=NAV.rt;$("#navSteps").innerHTML=`<div class="sm mut" style="padding:8px 12px">${fmtD(rt.dist)} · ${fmtT(rt.dist/1.25)} · moteur ${rt.src}</div><ol>${rt.steps.map(s=>`<li><span class="ic">${s.k==="end"?"🏁":`<svg viewBox="0 0 24 24" width="18" height="18" style="transform:rotate(${s.ang}deg)"><path d="M12 2l7 9h-4.5v11h-5V11H5z" fill="currentColor"/></svg>`}</span><span>${esc(s.t)}</span><span class="mut sm">${s.len?fmtD(s.len):""}</span></li>`).join("")}</ol>`}
+function navUI(){
+ $("#mapWrap").classList.add("navon");$("#navTop").style.display="flex";$("#navBot").style.display="block";$("#navArrive").style.display="none";$("#navSteps").classList.remove("on");
+ $("#navVoice").textContent=NAV.voice?"🔊":"🔇";
+}
+window.navStop=function(){
+ NAV=null;try{speechSynthesis.cancel()}catch(e){}
+ ["navTop","navBot","navArrive"].forEach(i=>$("#"+i).style.display="none");$("#navSteps").classList.remove("on");$("#mapWrap").classList.remove("navon");
+ if(navLine){map.removeLayer(navLine);navLine=null}if(navDone){map.removeLayer(navDone);navDone=null}if(navMk){map.removeLayer(navMk);navMk=null}
+ if(myPos)showMe(myPos);if(wakeLock){try{wakeLock.release()}catch(e){}wakeLock=null}
+};
+async function reqWake(){try{if("wakeLock" in navigator)wakeLock=await navigator.wakeLock.request("screen")}catch(e){}}
+document.addEventListener("visibilitychange",()=>{if(NAV&&document.visibilityState==="visible")reqWake()});
+function startCompass(){
+ const h=e=>{let v=e.webkitCompassHeading!=null?e.webkitCompassHeading:(e.absolute&&e.alpha!=null?360-e.alpha:null);if(v!=null&&NAV&&(!NAV.gpsHead||Date.now()-NAV.gpsHead>5000)){NAV.head=(v+(screen.orientation&&screen.orientation.angle||0))%360;if(NAV.compass)navUpdate()}};
+ if(compass)return;compass=h;
+ try{if(typeof DeviceOrientationEvent!=="undefined"&&DeviceOrientationEvent.requestPermission){DeviceOrientationEvent.requestPermission().then(r=>{if(r==="granted")addEventListener("deviceorientation",h)}).catch(()=>{})}else{addEventListener("deviceorientationabsolute",h);addEventListener("deviceorientation",h)}}catch(e){}
+}
+$("#navSt").onclick=()=>$("#navSteps").classList.toggle("on");
+$("#navRe").onclick=()=>{if(!NAV)return;NAV.follow=true;if(myPos)map.setView(myPos,18)};
+$("#navVoice").onclick=()=>{if(!NAV)return;NAV.voice=!NAV.voice;S.navVoice=NAV.voice?1:0;save();$("#navVoice").textContent=NAV.voice?"🔊":"🔇";if(NAV.voice)say("Guidage vocal activé")};
+$("#navEnd").onclick=()=>navStop();
+$("#navGm").onclick=()=>{if(NAV)openUrl(gmDir(llS(NAV.tg.ll),myPos?llS(myPos):null,"walking"))};
+
 /* ============ POI unifiés : monuments, lieux, adresses ============ */
 let _pois=null;
 function POIS(){return _pois||(_pois=[
@@ -1124,6 +1273,7 @@ window.openPoi=async function(id){
  <div class="card" style="margin-top:12px"><h3>${food?"Pourquoi y aller":"Histoire"}</h3><p>${x.d}</p><div id="frx" class="sm" style="margin-top:8px"></div></div>
  <div class="warn">🕘 ${x.when}</div>
  ${food?menuHtml(x.m):""}
+ <button class="btn blk" style="margin-top:12px;background:#2563eb" onclick="navTo('${x.id}')">🧭 NAVIGUER DANS L'APPLI</button>
  <div class="btns"><a class="btn red" target="_blank" rel="noopener" href="${gmDir(pq(x),myPos?llS(myPos):null,"walking")}">Y ALLER</a><button class="btn lt" data-copy="${esc(pq(x))}">COPIER L'ADRESSE</button>
  <a class="btn" target="_blank" rel="noopener" href="${gSearch(x)}">${food?"⭐ AVIS, PHOTOS & CARTE":"⭐ AVIS & PHOTOS"}</a><a class="btn lt" target="_blank" rel="noopener" href="${gmDir(pq(x),myPos?llS(myPos):null,"transit")}">EN TRANSPORTS</a></div>
  <p class="sm mut" style="margin:14px 0 20px">${food?"Photo : plat typique (Wikimedia Commons).":"Photos et texte : Wikipédia / Wikimedia Commons."}</p></div>`;
@@ -1132,7 +1282,7 @@ window.openPoi=async function(id){
  const g=$("#fGal");if(g){const gal=[...new Set(p.gal)].slice(0,8);g.innerHTML=gal.length?gal.map(u=>`<img loading="lazy" src="${u.replace(/\/\d+px-/,"/320px-")}" data-full="${u}" onerror="this.remove()">`).join(""):"";g.onclick=e=>{const im=e.target.closest("img");if(im)setImg($("#fBig"),im.dataset.full,true)}}
  if(!food){const t=await frText(x.wiki);const el=$("#frx");if(el&&t)el.innerHTML=`<b>En savoir plus (Wikipédia)</b><br>${esc(t)}`}
 };
-function popPoi(x){return `<div class="pp"><img data-pimg="${x.wiki||""}" alt=""><div class="b"><h4>${x.n}${x.p?` <span class="mut sm">${x.p}</span>`:""}</h4><div class="mut sm">${esc(x.addr)}</div><div class="sm" style="margin-top:4px">${esc(x.d).slice(0,130)}…</div><div class="sm mut" style="margin-top:4px">📏 ${distTxt(x.ll)}</div><div class="btns"><a class="btn red" href="${gmDir(pq(x),myPos?llS(myPos):null,"walking")}" target="_blank" rel="noopener">Y ALLER</a><button class="btn lt" onclick="openPoi('${x.id}')">${x.kind==="food"?"Fiche & menu":"Fiche"}</button></div></div></div>`}
+function popPoi(x){return `<div class="pp"><img data-pimg="${x.wiki||""}" alt=""><div class="b"><h4>${x.n}${x.p?` <span class="mut sm">${x.p}</span>`:""}</h4><div class="mut sm">${esc(x.addr)}</div><div class="sm" style="margin-top:4px">${esc(x.d).slice(0,130)}…</div><div class="sm mut" style="margin-top:4px">📏 ${distTxt(x.ll)}</div><div class="btns"><button class="btn" style="background:#2563eb;color:#fff" onclick="navTo('${x.id}')">🧭 Naviguer</button><button class="btn lt" onclick="openPoi('${x.id}')">${x.kind==="food"?"Fiche & menu":"Fiche"}</button></div></div></div>`}
 
 /* ============ EXPLORER ============ */
 function renderExplore(){
@@ -1165,7 +1315,7 @@ function renderAround(force){
  $("#aRef").innerHTML=myPos?`📍 Position en direct${myAcc?` (± ${Math.round(myAcc)} m)`:""}`:`<span style="color:var(--red)">Localisation inactive</span> — distances calculées depuis l'hôtel. Activez le mode explorateur.`;
  let l=POIS().filter(x=>afMatch(x,f)).map(x=>({x,dm:hav(ref,x.ll)})).sort((a,b)=>a.dm-b.dm);
  const inR=l.filter(o=>o.dm<=R);l=(inR.length?inR:l.slice(0,10)).slice(0,40);
- box.innerHTML=(inR.length?"":`<p class="mut sm">Rien dans ce rayon : voici les plus proches.</p>`)+l.map(({x,dm})=>`<div class="card" style="display:flex;gap:12px;padding:10px;align-items:center" onclick="openPoi('${x.id}')"><div class="ph" data-img="${x.wiki||""}" style="width:84px;height:84px;flex:0 0 84px;border-radius:12px;background:#ddd center/cover;position:relative;overflow:hidden"></div><div style="flex:1;min-width:0"><div class="sm" style="font-weight:800;color:${poiCol(x)}">${poiIc(x)} ${fmtD(dm)} · ${walkMin(dm)} min</div><b>${x.n}</b>${x.p?` <span class="mut sm">${x.p}</span>`:""}<div class="sm mut" style="overflow:hidden;text-overflow:ellipsis;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical">${esc(x.d)}</div></div><a class="btn red" style="min-height:40px;padding:8px 10px" onclick="event.stopPropagation()" target="_blank" rel="noopener" href="${gmDir(pq(x),myPos?llS(myPos):null,"walking")}">Y ALLER</a></div>`).join("");
+ box.innerHTML=(inR.length?"":`<p class="mut sm">Rien dans ce rayon : voici les plus proches.</p>`)+l.map(({x,dm})=>`<div class="card" style="display:flex;gap:12px;padding:10px;align-items:center" onclick="openPoi('${x.id}')"><div class="ph" data-img="${x.wiki||""}" style="width:84px;height:84px;flex:0 0 84px;border-radius:12px;background:#ddd center/cover;position:relative;overflow:hidden"></div><div style="flex:1;min-width:0"><div class="sm" style="font-weight:800;color:${poiCol(x)}">${poiIc(x)} ${fmtD(dm)} · ${walkMin(dm)} min</div><b>${x.n}</b>${x.p?` <span class="mut sm">${x.p}</span>`:""}<div class="sm mut" style="overflow:hidden;text-overflow:ellipsis;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical">${esc(x.d)}</div></div><button class="btn" style="min-height:40px;padding:8px 10px;background:#2563eb" onclick="event.stopPropagation();navTo('${x.id}')">🧭</button></div>`).join("");
  lazyImgs(box);
 }
 document.addEventListener("click",e=>{const b=e.target.closest("#aChips button");if(!b)return;window._af=b.dataset.k;renderAround(true)});
@@ -1175,7 +1325,7 @@ function onPos(p){
  showMe(myPos);document.querySelectorAll("#bLoc,#hExp").forEach(b=>b.classList.add("on"));
  if(first){if(map&&$("#p-map").classList.contains("on"))map.setView(myPos,16);renderLegs();renderExplore()}
  if($("#p-around").classList.contains("on"))renderAround();
- checkNear();
+ if(NAV){const c=p.coords;if(c.heading!=null&&!isNaN(c.heading)&&c.speed>0.6){NAV.head=c.heading;NAV.gpsHead=Date.now()}navUpdate()}else checkNear();
 }
 function startGeo(silent){
  if(watchId!==null)return;if(!navigator.geolocation){toast("Géolocalisation non supportée");return}
@@ -1200,7 +1350,7 @@ function showNear(x,dm,nm,nf){
  const el=$("#near");
  el.innerHTML=`<div class="nph" data-img="${x.wiki||""}"></div><div class="nb"><button class="x2" onclick="document.getElementById('near').classList.remove('on')">✕</button><div class="sm" style="font-weight:800;color:${poiCol(x)}">📍 Vous êtes à ${fmtD(dm)} de</div><b style="font-size:17px">${x.n}</b><div class="sm" style="margin-top:3px;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden">${esc(x.d)}</div>
  <div class="sm mut" style="margin-top:4px">${nm>1?`🏛️ ${nm} lieux à voir`:""}${nm>1&&nf?" · ":""}${nf?`🍽️ ${nf} bonnes adresses`:""} autour</div>
- <div class="btns" style="grid-template-columns:1fr 1fr 1fr;margin-top:8px"><button class="btn red" style="min-height:38px;padding:6px" onclick="openPoi('${x.id}')">HISTOIRE</button><a class="btn" style="min-height:38px;padding:6px" target="_blank" rel="noopener" href="${gmDir(pq(x),llS(myPos),"walking")}">Y ALLER</a><a class="btn lt" style="min-height:38px;padding:6px" href="#around" onclick="document.getElementById('near').classList.remove('on')">AUTOUR</a></div></div>`;
+ <div class="btns" style="grid-template-columns:1fr 1fr 1fr;margin-top:8px"><button class="btn red" style="min-height:38px;padding:6px" onclick="openPoi('${x.id}')">HISTOIRE</button><button class="btn" style="min-height:38px;padding:6px;background:#2563eb" onclick="navTo('${x.id}')">🧭 GUIDER</button><a class="btn lt" style="min-height:38px;padding:6px" href="#around" onclick="document.getElementById('near').classList.remove('on')">AUTOUR</a></div></div>`;
  el.classList.add("on");lazyImgs(el);
  try{navigator.vibrate&&navigator.vibrate([60,40,60])}catch(e){}
  if(document.hidden&&"Notification" in window&&Notification.permission==="granted"){try{new Notification("📍 "+x.n,{body:x.d.slice(0,120),icon:"icon-192.png",tag:x.id})}catch(e){}}
