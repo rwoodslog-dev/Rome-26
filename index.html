@@ -182,6 +182,10 @@ svg.schema{width:100%;height:auto;background:#fff;border-radius:14px}
 .hbtn.on{background:var(--blue)!important}
 nav.bnav a{font-size:10px}
 #navTop,#navBot,#navArrive{display:none}
+#map3d{position:absolute;inset:0;z-index:650;display:none;background:#e5e1d8}
+.m3me svg{filter:drop-shadow(0 3px 6px rgba(0,0,0,.45))}
+.m3dest{font-size:34px;filter:drop-shadow(0 2px 3px rgba(0,0,0,.4))}
+#mapWrap.v3d .maplibregl-ctrl-bottom-right{bottom:auto;top:110px}
 #navSpeed{display:none;gap:12px;align-items:center;padding:2px 4px 8px;border-bottom:1px solid var(--line);margin-bottom:8px}
 .spd{width:86px;height:86px;flex:0 0 86px;border-radius:50%;border:5px solid #f97316;display:flex;flex-direction:column;align-items:center;justify-content:center}
 .spd b{font-size:32px;line-height:1}.spd span{font-size:11px;color:var(--mut)}
@@ -293,11 +297,12 @@ nav.bnav a{font-size:10px}
     <div id="map"></div>
     <div class="mapmsg" id="mapMsg"><div><div style="font-size:40px">🗺️</div><b>Carte indisponible</b><p class="mut">Connexion requise pour charger la carte. Le programme et les boutons Google Maps restent utilisables.</p><button class="btn" style="margin-top:12px" onclick="location.reload()">Réessayer</button></div></div>
     <div class="mfilters" id="mfilters"></div>
+    <div id="map3d"></div>
     <div id="navTop"><div id="navArr"></div><div style="flex:1;min-width:0"><div id="navTxt"></div><div id="navSub"></div></div></div>
     <div id="navSteps"></div>
     <div id="navArrive"></div>
     <div id="navBot"><div id="navSpeed"><div class="spd"><b id="spdV">0</b><span>km/h</span></div><div class="vst"><div>⏱ Location : <b id="vRent">–</b></div><div>📏 <b id="vDist">0 m</b> · max <b id="vMax">0</b> km/h</div><button class="btn lt" style="min-height:32px;padding:4px 10px;margin-top:4px" onclick="vespaHome()">🏁 Retour loueur</button></div></div><div class="nstats"><div><b id="navLeft">–</b><span>restant</span></div><div><b id="navTime">–</b><span id="navTimeL">à pied</span></div><div><b id="navEta">–</b><span>arrivée</span></div></div>
-      <div class="nbtns"><button id="navSt">☰ Étapes</button><button id="navRe">◎ Suivre</button><button id="navVoice">🔊</button><button id="navGm" title="Ouvrir dans Google Maps">G</button><button id="navEnd" class="end">✕ Arrêter</button></div></div>
+      <div class="nbtns"><button id="navSt">☰ Étapes</button><button id="navRe">◎ Suivre</button><button id="navV3">3D</button><button id="navVoice">🔊</button><button id="navGm" title="Ouvrir dans Google Maps">G</button><button id="navEnd" class="end">✕ Arrêter</button></div></div>
     <details class="legend" id="legend"><summary>Légende ▾</summary><ul>
       <li><span class="lg" style="background:#111">H</span>Hôtel</li>
       <li><span class="lg" style="background:var(--red)">1</span>Jour 1</li>
@@ -1149,6 +1154,44 @@ async function geocodeHotel(){
   if(j[0]){const ll=[+j[0].lat,+j[0].lon];if(hav(ll,HOTEL.ll)<2500){S.hotelLL=ll;HOTEL.ll=ll;save();if(map){const h=items.find(i=>i.layer.__hotel);h&&h.layer.setLatLng(ll)}renderLegs()}}}catch(e){}
 }
 /*UI*/
+/* ============ VUE 3D DE NAVIGATION (MapLibre + OpenFreeMap) ============ */
+let m3=null,m3ready=false,m3me=null,m3dest=null,m3bear=0;
+function loadML(){return window.maplibregl?Promise.resolve():new Promise((res,rej)=>{
+ const l=document.createElement("link");l.rel="stylesheet";l.href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css";document.head.appendChild(l);
+ const s=document.createElement("script");s.src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js";s.onload=()=>res();s.onerror=()=>rej();document.head.appendChild(s);setTimeout(()=>rej(),15000)})}
+const lineGJ=co=>({type:"Feature",geometry:{type:"LineString",coordinates:co.map(c=>[c[1],c[0]])}});
+async function open3d(){
+ if(!NAV)return;try{await loadML()}catch(e){toast("Vue 3D indisponible (réseau) — vue 2D");return}
+ if(!NAV)return;const el=$("#map3d");el.style.display="block";$("#mapWrap").classList.add("v3d");NAV.view3d=true;S.nav3d=1;save();$("#navV3").textContent="2D";
+ const c=myPos||NAV.tg.ll;
+ if(!m3){
+  try{m3=new maplibregl.Map({container:"map3d",style:"https://tiles.openfreemap.org/styles/liberty",center:[c[1],c[0]],zoom:17.5,pitch:60,bearing:0,maxPitch:70,attributionControl:{compact:true}})}catch(e){toast("3D non supportée sur cet appareil");close3d();m3=null;return}
+  m3.on("load",()=>{m3ready=true;
+   m3.addSource("route",{type:"geojson",data:lineGJ([c,c])});m3.addSource("done",{type:"geojson",data:lineGJ([c,c])});
+   m3.addLayer({id:"route-case",type:"line",source:"route",layout:{"line-join":"round","line-cap":"round"},paint:{"line-color":"#1e3a8a","line-width":15}});
+   m3.addLayer({id:"route-line",type:"line",source:"route",layout:{"line-join":"round","line-cap":"round"},paint:{"line-color":NAV&&NAV.prof==="vespa"?"#f97316":"#3b82f6","line-width":10}});
+   m3.addLayer({id:"done-line",type:"line",source:"done",layout:{"line-join":"round","line-cap":"round"},paint:{"line-color":"#94a3b8","line-width":10}});
+   try{m3.setPaintProperty("building-3d","fill-extrusion-opacity",0.85)}catch(e){}
+   set3dRoute();if(myPos)update3d(myPos,NAV?NAV.head||0:0,[]);});
+  m3.on("error",e=>{if(!m3ready){toast("Fond 3D indisponible");}});
+  m3.on("dragstart",()=>{if(NAV)NAV.follow=false});
+  const me=document.createElement("div");me.className="m3me";me.innerHTML='<svg viewBox="0 0 24 24" width="46" height="46"><circle cx="12" cy="12" r="11" fill="#2563eb" stroke="#fff" stroke-width="2"/><path d="M12 4.5l5.5 13-5.5-3.3-5.5 3.3z" fill="#fff"/></svg>';
+  m3me=new maplibregl.Marker({element:me,rotationAlignment:"map",pitchAlignment:"map"}).setLngLat([c[1],c[0]]).addTo(m3);
+  const de=document.createElement("div");de.className="m3dest";de.textContent="🏁";m3dest=new maplibregl.Marker({element:de,anchor:"bottom"}).setLngLat([NAV.tg.ll[1],NAV.tg.ll[0]]).addTo(m3);
+ }else{setTimeout(()=>m3.resize(),50);m3dest.setLngLat([NAV.tg.ll[1],NAV.tg.ll[0]]);set3dRoute()}
+}
+function close3d(){$("#map3d").style.display="none";$("#mapWrap").classList.remove("v3d");if(NAV)NAV.view3d=false;const b=$("#navV3");if(b)b.textContent="3D";if(map)setTimeout(()=>map.invalidateSize(),60)}
+function set3dRoute(){if(!m3||!m3ready||!NAV||!NAV.rt)return;m3.getSource("route").setData(lineGJ(NAV.rt.co));m3.getSource("done").setData(lineGJ([NAV.rt.co[0],NAV.rt.co[0]]));
+ try{m3.setPaintProperty("route-line","line-color",NAV.prof==="vespa"?"#f97316":"#3b82f6")}catch(e){}m3dest&&m3dest.setLngLat([NAV.tg.ll[1],NAV.tg.ll[0]])}
+function update3d(p,h,done){
+ if(!m3||!NAV||!NAV.view3d)return;m3me.setLngLat([p[1],p[0]]).setRotation(h);
+ if(m3ready&&done&&done.length>1)m3.getSource("done").setData(lineGJ(done));
+ if(!NAV.follow)return;
+ let d=((h-m3bear+540)%360)-180;if(Math.abs(d)>8)m3bear=(m3bear+d+360)%360;
+ const V=NAV.prof==="vespa",z=V?(vSpd>35?16.2:vSpd>15?16.8:17.4):18.2,H=$("#map3d").clientHeight||600,bot=($("#navBot").offsetHeight||160)+20;
+ m3.easeTo({center:[p[1],p[0]],bearing:m3bear,pitch:V?58:62,zoom:z,padding:{top:Math.round(H*0.32),bottom:bot,left:0,right:0},duration:900,easing:t=>t});
+}
+
 /* ============ MODE VESPA ============ */
 const VROUTES=[
  {id:"pano",t:"Panoramas & coucher de soleil",tag:"❤️ Conseillé aujourd'hui",km:"≈ 18 km",dur:"≈ 2 h 30–3 h (≈ 1 h de route)",
@@ -1300,7 +1343,7 @@ async function navRoute(p){
  navLine=L.polyline(rt.co,{color:"#2563eb",weight:8,opacity:.85,dashArray:NAV.compass?"10 10":null}).addTo(map);
  navDone=L.polyline([],{color:"#94a3b8",weight:8,opacity:.9}).addTo(map);
  if(!NAV.follow)map.fitBounds(navLine.getBounds(),{padding:[80,40]});
- renderSteps();navUpdate(true);
+ renderSteps();set3dRoute();if(S.nav3d!==0&&!NAV.view3d)open3d();navUpdate(true);
  say((NAV.compass?"Mode boussole. ":"")+"Itinéraire vers "+NAV.tg.n+", "+fmtD(rt.dist)+". "+(rt.steps[0]?rt.steps[0].t:""));
 }
 function navUpdate(force){
@@ -1331,7 +1374,8 @@ function navUpdate(force){
  if(!navMk)navMk=L.marker(p,{icon:L.divIcon({className:"",html:'<div class="navme"><svg viewBox="0 0 24 24" width="34" height="34"><circle cx="12" cy="12" r="11" fill="#2563eb" stroke="#fff" stroke-width="2"/><path d="M12 5l5 12-5-3-5 3z" fill="#fff"/></svg></div>',iconSize:[34,34],iconAnchor:[17,17]}),zIndexOffset:3000}).addTo(map);
  navMk.setLatLng(p);const el=navMk.getElement();if(el)el.firstChild.style.transform=`rotate(${h}deg)`;
  if(meMk){map.removeLayer(meMk);meMk=null}
- if(NAV.follow)map.setView(p,V?16:Math.max(map.getZoom(),17),{animate:true});
+ update3d(p,h,NAV.compass?[]:rt.co.slice(0,(pr.i||0)+1).concat([p]));
+ if(NAV.follow&&!NAV.view3d)map.setView(p,V?16:Math.max(map.getZoom(),17),{animate:true});
 }
 function arrive(){
  if(NAV.vespa)return vespaArrive();
@@ -1349,7 +1393,7 @@ function navUI(){
  const V=NAV.prof==="vespa";$("#navSpeed").style.display=V?"flex":"none";$("#navTimeL").textContent=V?"trajet":"à pied";$("#mapWrap").classList.toggle("vespa",V);if(V)rentTick();
 }
 window.navStop=function(){
- NAV=null;try{speechSynthesis.cancel()}catch(e){}
+ close3d();NAV=null;try{speechSynthesis.cancel()}catch(e){}
  ["navTop","navBot","navArrive"].forEach(i=>$("#"+i).style.display="none");$("#navSteps").classList.remove("on");$("#mapWrap").classList.remove("navon");
  if(navLine){map.removeLayer(navLine);navLine=null}if(navDone){map.removeLayer(navDone);navDone=null}if(navMk){map.removeLayer(navMk);navMk=null}
  if(myPos)showMe(myPos);if(wakeLock){try{wakeLock.release()}catch(e){}wakeLock=null}
@@ -1362,7 +1406,8 @@ function startCompass(){
  try{if(typeof DeviceOrientationEvent!=="undefined"&&DeviceOrientationEvent.requestPermission){DeviceOrientationEvent.requestPermission().then(r=>{if(r==="granted")addEventListener("deviceorientation",h)}).catch(()=>{})}else{addEventListener("deviceorientationabsolute",h);addEventListener("deviceorientation",h)}}catch(e){}
 }
 $("#navSt").onclick=()=>$("#navSteps").classList.toggle("on");
-$("#navRe").onclick=()=>{if(!NAV)return;NAV.follow=true;if(myPos)map.setView(myPos,18)};
+$("#navRe").onclick=()=>{if(!NAV)return;NAV.follow=true;if(myPos){if(NAV.view3d)update3d(myPos,NAV.head||m3bear,null);else map.setView(myPos,18)}};
+$("#navV3").onclick=()=>{if(!NAV)return;if(NAV.view3d){close3d();S.nav3d=0;save();if(myPos)map.setView(myPos,18)}else open3d()};
 $("#navVoice").onclick=()=>{if(!NAV)return;NAV.voice=!NAV.voice;S.navVoice=NAV.voice?1:0;save();$("#navVoice").textContent=NAV.voice?"🔊":"🔇";if(NAV.voice)say("Guidage vocal activé")};
 $("#navEnd").onclick=()=>navStop();
 $("#navGm").onclick=()=>{if(NAV)openUrl(gmDir(llS(NAV.tg.ll),myPos?llS(myPos):null,"walking"))};
