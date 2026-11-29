@@ -182,6 +182,14 @@ svg.schema{width:100%;height:auto;background:#fff;border-radius:14px}
 .hbtn.on{background:var(--blue)!important}
 nav.bnav a{font-size:10px}
 #navTop,#navBot,#navArrive{display:none}
+#navSpeed{display:none;gap:12px;align-items:center;padding:2px 4px 8px;border-bottom:1px solid var(--line);margin-bottom:8px}
+.spd{width:86px;height:86px;flex:0 0 86px;border-radius:50%;border:5px solid #f97316;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.spd b{font-size:32px;line-height:1}.spd span{font-size:11px;color:var(--mut)}
+.spd.fast{border-color:var(--red);background:#fde2e6}
+.vst{font-size:13px;display:grid;gap:2px}
+#mapWrap.vespa #navTop{background:#c2410c}
+#mapWrap.vespa #navSteps,#mapWrap.vespa #navArrive{bottom:250px}
+.hbtn{padding:7px 9px}
 #navTop{position:absolute;top:10px;left:10px;right:10px;z-index:700;background:#1d4ed8;color:#fff;border-radius:18px;padding:12px 14px;gap:12px;align-items:center;box-shadow:0 8px 24px rgba(0,0,0,.3)}
 #navArr{width:52px;height:52px;flex:0 0 52px;display:flex;align-items:center;justify-content:center;background:rgba(255,255,255,.15);border-radius:14px}
 #navTxt{font-weight:800;font-size:18px;line-height:1.2}
@@ -202,6 +210,8 @@ nav.bnav a{font-size:10px}
 #navArrive{position:absolute;left:10px;right:10px;bottom:150px;z-index:710;background:#fff;border-radius:18px;padding:14px;box-shadow:0 8px 24px rgba(0,0,0,.3);border:3px solid var(--grn)}
 #mapWrap.navon .mfilters,#mapWrap.navon .mtools,#mapWrap.navon .legend,#mapWrap.navon .leaflet-top,#mapWrap.navon .leaflet-control-scale{display:none}
 .navme svg{transition:transform .3s;filter:drop-shadow(0 2px 4px rgba(0,0,0,.4))}
+.rbadge{position:absolute;left:8px;bottom:8px;color:#fff;font-size:11px;font-weight:700;padding:3px 8px;border-radius:999px;z-index:2;pointer-events:none}
+.ph,.big,.nph{position:relative}
 .air{display:grid;gap:10px}
 .air .opt{border:1px solid var(--line);border-radius:14px;padding:12px;background:#fbf8f3}
 .air .opt.best{border:2px solid var(--grn);background:#fff}
@@ -213,6 +223,7 @@ nav.bnav a{font-size:10px}
   <div class="logo">ROME <b>TRIP</b> 2026</div>
   <nav class="dnav" id="dnav"></nav>
   <div class="hbtns">
+    <a class="hbtn" href="#vespa" title="Vespa">🛵</a>
     <button class="hbtn" id="hExp" onclick="toggleGeo()" title="Mode explorateur (localisation en direct)">📡</button>
     <a class="hbtn" href="#explore" title="Bonnes adresses">♥</a>
     <a class="hbtn" href="#budget" title="Budget">€</a>
@@ -265,6 +276,7 @@ nav.bnav a{font-size:10px}
     </div>
     <div class="sec"><h2>Accès rapide</h2><div class="bar"></div></div>
     <div class="grid g3">
+      <a class="card tile" href="#vespa"><span class="ic">🛵</span><b>Balade en Vespa</b><span class="mut sm">4 circuits de 3 h, GPS, vitesse, minuteur</span></a>
       <a class="card tile" href="#explore"><span class="ic">❤️</span><b>Bonnes adresses &amp; lieux bonus</b><span class="mut sm">Charcuterie, burrata, pizza, coins romantiques</span></a>
       <a class="card tile" href="#map"><span class="ic">🗺️</span><b>Carte interactive</b><span class="mut sm">Monuments, métro, restos</span></a>
       <a class="card tile" href="#transports"><span class="ic">🚇</span><b>Transports</b><span class="mut sm">Billets, lignes, trajets</span></a>
@@ -284,7 +296,7 @@ nav.bnav a{font-size:10px}
     <div id="navTop"><div id="navArr"></div><div style="flex:1;min-width:0"><div id="navTxt"></div><div id="navSub"></div></div></div>
     <div id="navSteps"></div>
     <div id="navArrive"></div>
-    <div id="navBot"><div class="nstats"><div><b id="navLeft">–</b><span>restant</span></div><div><b id="navTime">–</b><span>à pied</span></div><div><b id="navEta">–</b><span>arrivée</span></div></div>
+    <div id="navBot"><div id="navSpeed"><div class="spd"><b id="spdV">0</b><span>km/h</span></div><div class="vst"><div>⏱ Location : <b id="vRent">–</b></div><div>📏 <b id="vDist">0 m</b> · max <b id="vMax">0</b> km/h</div><button class="btn lt" style="min-height:32px;padding:4px 10px;margin-top:4px" onclick="vespaHome()">🏁 Retour loueur</button></div></div><div class="nstats"><div><b id="navLeft">–</b><span>restant</span></div><div><b id="navTime">–</b><span id="navTimeL">à pied</span></div><div><b id="navEta">–</b><span>arrivée</span></div></div>
       <div class="nbtns"><button id="navSt">☰ Étapes</button><button id="navRe">◎ Suivre</button><button id="navVoice">🔊</button><button id="navGm" title="Ouvrir dans Google Maps">G</button><button id="navEnd" class="end">✕ Arrêter</button></div></div>
     <details class="legend" id="legend"><summary>Légende ▾</summary><ul>
       <li><span class="lg" style="background:#111">H</span>Hôtel</li>
@@ -408,6 +420,24 @@ nav.bnav a{font-size:10px}
   <div id="airBox"></div>
   <p class="sm mut" style="margin-top:8px">Les vols directs Bordeaux → Rome arrivent en général à Fiumicino. Vérifiez sur votre billet.</p>
   <div class="foot">Ne jamais se fier à un tarif affiché ici sans reconfirmation : <a href="https://www.atac.roma.it" target="_blank" rel="noopener">atac.roma.it</a> · grèves (« sciopero ») annoncées sur le site ATAC.</div>
+</div></section>
+
+<!-- VESPA -->
+<section class="page" id="p-vespa"><div class="wrap">
+  <div class="sec"><h2>🛵 Balade en Vespa</h2><div class="bar"></div></div>
+  <div class="card" id="vRentCard"></div>
+  <div class="card" style="margin-top:12px"><h3>⚠️ À savoir avant de rouler</h3><ul style="margin:6px 0 0 18px;font-size:14px;display:grid;gap:4px">
+    <li><b>Centre historique (ZTL)</b> : accès libre pour les scooters ; le dimanche les portiques sont de toute façon désactivés.</li>
+    <li><b>Éviter le « Tridente »</b> (Piazza di Spagna, Via del Corso nord, Piazza del Popolo) : interdit aux deux-roues sans plaque enregistrée.</li>
+    <li><b>Via Appia Antica</b> : ZTL le samedi et le dimanche de 7h à 19h → s'arrêter à Porta San Sebastiano.</li>
+    <li>Via dei Fori Imperiali : fermée aux véhicules privés (à vérifier sur place).</li>
+    <li>Casque obligatoire pour les deux, 50 km/h max en ville (beaucoup de zones à 30), feux allumés.</li>
+    <li>Se garer sur les emplacements deux-roues, jamais sur le trottoir ; antivol et rien dans le top-case.</li>
+    <li>Support téléphone + batterie externe : le GPS consomme beaucoup. Coucher du soleil ≈ 16h40.</li>
+  </ul></div>
+  <div class="sec"><h2>Itinéraires (≈ 3 h)</h2><div class="bar"></div></div>
+  <div class="grid g2" id="vespaBox"></div>
+  <p class="sm mut" style="margin-top:10px">Le GPS Vespa calcule un itinéraire routier (moteur OSRM/OpenStreetMap), guide à la voix, affiche la vitesse, la distance et le temps de location restant. Touchez un nom d'étape pour démarrer à partir de celle-ci.</p>
 </div></section>
 
 <!-- AUTOUR -->
@@ -865,6 +895,7 @@ function route(){
  if(pg==="map")initMap();
  if(pg==="infos")loadWx();
  if(pg==="around")renderAround(true);
+ if(pg==="vespa")renderVespa();
  if(pg==="explore")lazyImgs($("#p-explore"));
  window.scrollTo(0,0);
 }
@@ -1118,6 +1149,100 @@ async function geocodeHotel(){
   if(j[0]){const ll=[+j[0].lat,+j[0].lon];if(hav(ll,HOTEL.ll)<2500){S.hotelLL=ll;HOTEL.ll=ll;save();if(map){const h=items.find(i=>i.layer.__hotel);h&&h.layer.setLatLng(ll)}renderLegs()}}}catch(e){}
 }
 /*UI*/
+/* ============ MODE VESPA ============ */
+const VROUTES=[
+ {id:"pano",t:"Panoramas & coucher de soleil",tag:"❤️ Conseillé aujourd'hui",km:"≈ 18 km",dur:"≈ 2 h 30–3 h (≈ 1 h de route)",
+  d:"Les plus belles vues de Rome : Janicule, Trastevere, puis l'Aventin pile pour le coucher du soleil (≈ 16h40). Viser l'Aventin vers 16h15.",
+  pts:["s_gianicolo","s_fontanone","s_smt","s_tiberina","s_serrure","s_circo","s_bocca"]},
+ {id:"antique",t:"Rome antique & aqueducs",tag:"🏛️ Grand air",km:"≈ 30 km",dur:"≈ 2 h 45 (≈ 1 h 20 de route)",
+  d:"Colisée, Thermes de Caracalla, Porta San Sebastiano puis les arches géantes du Parc des Aqueducs, retour par Saint-Jean-de-Latran.",
+  pts:["c1","m_caracalla",{id:"v_sebastiano",n:"Porta San Sebastiano",ll:[41.8735,12.5016],d:"La porte la mieux conservée du mur d'Aurélien (IIIe s.). ⚠️ Au-delà commence la ZTL Appia Antica, interdite aux véhicules le week-end de 7h à 19h : faire demi-tour ici."},
+   {id:"v_acquedotti",n:"Parc des Aqueducs",ll:[41.8545,12.5565],d:"Arches monumentales de l'Aqua Claudia (Ier s.) au milieu des prés — un décor de « La Grande Bellezza ». Garer à l'entrée Via Lemonia et marcher 10 min."},
+   "m_lateran","s_smm"]},
+ {id:"dolce",t:"Dolce Vita : villas, Ponte Milvio & Monte Mario",tag:"🛵 Balade",km:"≈ 28 km",dur:"≈ 2 h 45 (≈ 1 h 15 de route)",
+  d:"Villa Borghèse, le quartier féerique Coppedè, le pont des amoureux, le Foro Italico, le belvédère le plus haut de Rome, puis Saint-Ange et Saint-Pierre.",
+  pts:["m_galborghese","s_coppede",{id:"v_milvio",n:"Ponte Milvio",ll:[41.9356,12.4669],d:"Le « pont des amoureux » (cadenas), construit en 109 av. J.-C. ; quartier animé pour un café ou un aperitivo."},
+   {id:"v_foro",n:"Foro Italico",ll:[41.9314,12.4600],d:"Complexe sportif des années 1930 : obélisque, stade Olimpico et stade des Marbres aux 60 statues d'athlètes."},
+   {id:"v_mario",n:"Belvédère de Monte Mario",ll:[41.9290,12.4518],d:"Le point de vue le plus haut de Rome (≈ 139 m) : panorama sur toute la ville jusqu'aux collines."},
+   "v3",{id:"v_concil",n:"Via della Conciliazione",ll:[41.9021,12.4605],d:"L'avenue monumentale vers Saint-Pierre, superbe à la tombée du jour."}]},
+ {id:"centre",t:"Grand tour du centre historique",tag:"⭐ Incontournables",km:"≈ 15 km",dur:"≈ 2 h 30–3 h (beaucoup d'arrêts)",
+  d:"Théâtre de Marcellus, Piazza Venezia, Quirinal, Trevi, Navona, Saint-Ange et final au Janicule. Places piétonnes : se garer à côté et finir à pied (2–5 min).",
+  pts:["m_marcello","c4","m_quirinal","v6","v4","v3","s_gianicolo"]}
+];
+function vpt(p){if(typeof p!=="string")return p;const x=poi(p);return x?{id:p,n:x.n,ll:x.ll,d:x.d,poi:p}:null}
+window.vespaGo=function(rid,i){const r=VROUTES.find(v=>v.id===rid);if(!r)return;const pts=r.pts.map(vpt);
+ if(i>=pts.length)return vespaHome();const pt=pts[i];S.vcur={rid,i};save();
+ navTo(pt.id,{tg:{id:pt.id,n:pt.n,ll:pt.ll},prof:"vespa",vespa:{rid,i,N:pts.length,pt}});
+ if(!S.vrent)toast("Astuce : démarrez le minuteur de location dans l'onglet Vespa");
+};
+window.vespaHome=function(){const h=S.vrent&&S.vrent.home;if(!h)return toast("Point de location non défini — onglet Vespa");S.vcur=null;save();
+ navTo("v_home",{tg:{id:"v_home",n:"Retour chez le loueur",ll:h},prof:"vespa",vespa:{home:1}})};
+function vespaArrive(){
+ const v=NAV.vespa;say((v.home?"Vous êtes de retour chez le loueur":"Étape atteinte : "+NAV.tg.n));try{navigator.vibrate&&navigator.vibrate([200,100,200])}catch(e){}
+ $("#navArr").innerHTML='<span style="font-size:34px">🏁</span>';$("#navTxt").textContent=v.home?"Retour chez le loueur":"Étape "+(v.i+1)+"/"+v.N;$("#navSub").textContent=NAV.tg.n;
+ if(v.home){$("#navArrive").innerHTML=`<b>🛵 Bien rentrés !</b><p class="sm" style="margin-top:4px">${vStatTxt()}</p><div class="btns"><button class="btn red" onclick="vespaEnd()">TERMINER LA LOCATION</button><button class="btn out" onclick="navStop()">FERMER</button></div>`;$("#navArrive").style.display="block";return}
+ const r=VROUTES.find(x=>x.id===v.rid),nx=r.pts[v.i+1]?vpt(r.pts[v.i+1]):null;
+ $("#navArrive").innerHTML=`<span class="tag o">Étape ${v.i+1}/${v.N}</span><b style="display:block;font-size:18px;margin-top:4px">${NAV.tg.n}</b><p class="sm" style="margin-top:4px">${esc(v.pt.d||"")}</p>
+ <div class="btns">${nx?`<button class="btn red" onclick="vespaGo('${v.rid}',${v.i+1})">▶ SUITE : ${esc(nx.n)}</button>`:`<button class="btn red" onclick="vespaHome()">🏁 RETOUR AU LOUEUR</button>`}${v.pt.poi?`<button class="btn lt" onclick="openPoi('${v.pt.poi}')">📖 HISTOIRE</button>`:""}<button class="btn out" onclick="navStop()">⏸ PAUSE</button>${nx?`<button class="btn lt" onclick="vespaGo('${v.rid}',${v.i+2})">⏭ PASSER</button>`:""}</div>`;
+ $("#navArrive").style.display="block";
+}
+/* vitesse & statistiques */
+let vLast=null,vSpd=0;
+function vespaTick(c){
+ S.vstat=S.vstat||{d:0,max:0};const now=Date.now(),p=[c.latitude,c.longitude];let sp=c.speed!=null&&!isNaN(c.speed)?c.speed*3.6:null;
+ if(vLast){const dm=hav(vLast.p,p),dt=(now-vLast.t)/1000;if(sp==null&&dt>=1.5&&c.accuracy<30){sp=dm/dt*3.6;if(sp>130)sp=null}if(c.accuracy<35&&dm>3&&dm<600)S.vstat.d+=dm}
+ vLast={p,t:now};if(sp!=null){vSpd=vSpd*0.4+sp*0.6;if(c.accuracy<25&&vSpd<120)S.vstat.max=Math.max(S.vstat.max,vSpd)}
+ const el=$("#spdV");if(el){el.textContent=Math.round(vSpd);el.parentNode.classList.toggle("fast",vSpd>50)}
+ $("#vDist").textContent=fmtD(S.vstat.d);$("#vMax").textContent=Math.round(S.vstat.max);
+ if(vSpd>52&&!(vespaTick._w>now-60000)){vespaTick._w=now;say("Attention, vitesse supérieure à 50");toast("⚠️ Limite en ville : 50 km/h (souvent 30)")}
+ if(!(vespaTick._s>now-20000)){vespaTick._s=now;save()}
+}
+const vStatTxt=()=>{const s=S.vstat||{d:0,max:0};return `📏 ${fmtD(s.d)} parcourus · vitesse max ${Math.round(s.max)} km/h`};
+/* minuteur de location */
+function rentLeft(){return S.vrent?S.vrent.end-Date.now():null}
+function fmtLeft(ms){if(ms==null)return"non démarrée";if(ms<=0)return"⚠️ dépassée de "+fmtT(-ms/1000);return fmtT(ms/1000)}
+function rentTick(){
+ const ms=rentLeft();["vRent","vRentBig"].forEach(i=>{const e=$("#"+i);if(e){e.textContent=fmtLeft(ms);e.style.color=ms!=null&&ms<30*60000?"var(--red)":""}});
+ if(ms==null)return;S.vrent.al=S.vrent.al||{};
+ for(const m of[30,15,5]){if(ms<m*60000&&ms>0&&!S.vrent.al[m]){S.vrent.al[m]=1;save();const t=`Location : plus que ${m} minutes. Pensez à rentrer chez le loueur.`;toast("⏰ "+t);if(NAV)say(t);else if("speechSynthesis" in window){try{const u=new SpeechSynthesisUtterance(t);u.lang="fr-FR";speechSynthesis.speak(u)}catch(e){}}try{navigator.vibrate&&navigator.vibrate([300,150,300])}catch(e){}}}
+}
+setInterval(rentTick,15000);
+window.vespaSetHome=async()=>{toast("Localisation…");const p=myPos||await getPos(10000);if(!p)return toast("Position indisponible");S.vrent=S.vrent||{t0:null,end:null};S.vrent.home=p;save();renderVespa();toast("📍 Point de location enregistré")};
+window.vespaStart=async()=>{const h=+$("#vDur").value;const home=(S.vrent&&S.vrent.home)||myPos||await getPos(10000);
+ S.vrent={t0:Date.now(),end:Date.now()+h*3600e3,home:home||null,al:{}};S.vstat={d:0,max:0};save();startGeo(true);renderVespa();rentTick();
+ toast(`🛵 Location démarrée — retour avant ${new Date(S.vrent.end).toLocaleTimeString("fr-FR",{hour:"2-digit",minute:"2-digit"})}`)};
+window.vespaEnd=()=>{navStop();const s=vStatTxt();S.vrent=null;S.vcur=null;save();renderVespa();toast("Location terminée — "+s)};
+window.vespaPreview=rid=>{const r=VROUTES.find(v=>v.id===rid);location.hash="map";setTimeout(()=>{if(!map)return;if(varLayer)map.removeLayer(varLayer);const pts=r.pts.map(vpt),lls=pts.map(p=>p.ll);
+ varLayer=L.featureGroup([L.polyline(lls,{color:"#f97316",weight:5,dashArray:"6 8"}),...pts.map((p,k)=>L.marker(p.ll,{icon:icon(k+1,"","#f97316"),zIndexOffset:1500}).bindPopup(`<div class="pp"><div class="b"><span class="tag o">🛵 ${esc(r.t)} · étape ${k+1}</span><h4 style="margin-top:4px">${esc(p.n)}</h4><div class="sm">${esc(p.d||"")}</div><div class="btns" style="grid-template-columns:1fr"><button class="btn red" onclick="vespaGo('${r.id}',${k})">🛵 GPS DEPUIS CETTE ÉTAPE</button></div></div></div>`))]).addTo(map);
+ map.fitBounds(varLayer.getBounds(),{padding:[60,60]});toast("Aperçu (tracé simplifié) : "+r.t)},350)};
+function renderVespa(){
+ const box=$("#vespaBox");if(!box)return;const R=S.vrent,cur=S.vcur&&VROUTES.find(v=>v.id===S.vcur.rid);
+ $("#vRentCard").innerHTML=R&&R.t0?`<div class="row" style="align-items:center"><div><div class="mut sm">Temps restant</div><div class="big-n" id="vRentBig">${fmtLeft(rentLeft())}</div><div class="sm mut">Retour avant ${new Date(R.end).toLocaleTimeString("fr-FR",{hour:"2-digit",minute:"2-digit"})} · ${vStatTxt()}</div></div></div>
+  <div class="btns"><button class="btn red" onclick="vespaHome()">🏁 GPS RETOUR AU LOUEUR</button><button class="btn out" onclick="vespaEnd()">TERMINER</button></div>${cur?`<button class="btn blk" style="margin-top:8px;background:#f97316" onclick="vespaGo('${cur.id}',${S.vcur.i})">▶ REPRENDRE : ${esc(cur.t)} (étape ${S.vcur.i+1})</button>`:""}`
+ :`<p class="sm">1. Chez le loueur, enregistrez sa position (pour le GPS retour). 2. Lancez le minuteur.</p><div class="row" style="margin-top:8px;align-items:center"><select class="in" id="vDur"><option value="2">2 h</option><option value="3" selected>3 h</option><option value="4">4 h</option></select><button class="btn red" onclick="vespaStart()">▶ DÉMARRER LA LOCATION</button></div><button class="btn lt blk" style="margin-top:8px" onclick="vespaSetHome()">📍 ${R&&R.home?"Point de location enregistré ✓ (redéfinir ici)":"Enregistrer le point de location ici"}</button>`;
+ box.innerHTML=VROUTES.map(r=>{const pts=r.pts.map(vpt);return `<div class="card var" style="--dc:#f97316"><span class="tag o">${r.tag}</span><h3 style="margin-top:6px;font-size:19px">${r.t}</h3><div class="sm mut">${r.km} · ${r.dur}</div><p class="sm" style="margin-top:6px">${r.d}</p><ol>${pts.map((p,k)=>`<li><a href="javascript:void 0" onclick="vespaGo('${r.id}',${k})">${esc(p.n)}</a></li>`).join("")}</ol>
+ <button class="btn blk" style="margin-top:10px;background:#f97316" onclick="vespaGo('${r.id}',0)">🛵 LANCER LE GPS VESPA</button><div class="btns"><button class="btn lt" onclick="vespaPreview('${r.id}')">🗺️ APERÇU</button><a class="btn out" target="_blank" rel="noopener" href="https://www.google.com/maps/dir/${pts.map(p=>llS(p.ll)).join("/")}/">Google Maps</a></div></div>`}).join("");
+}
+
+/* ============ VRAIES PHOTOS DES ADRESSES (Wikimedia Commons, libres de droits) ============ */
+const RP_STOP=/^(pizzeria|pasticceria|gelateria|trattoria|ristorante|osteria|caffe|caffè|antico|antica|forno|roma|il|la|le|da|dar|ai|al|del|dei|di|e|mercato|centrale|bar|salumeria|norcineria|taverna|fori|imperiali)$/i;
+const deacc=s=>s.normalize("NFD").replace(/[̀-ͯ]/g,"").toLowerCase();
+async function realPhotos(id){
+ S.rp=S.rp||{};if(id in S.rp)return S.rp[id];const r=RESTOS.find(x=>x.id===id);if(!r)return[];
+ const toks=deacc(r.n).replace(/[()'’]/g," ").split(/\s+/).filter(w=>w.length>=4&&!RP_STOP.test(w));if(!toks.length){S.rp[id]=[];return[]}
+ try{const q=encodeURIComponent(`${r.n} Roma`);
+  const j=await(await fetch(`https://commons.wikimedia.org/w/api.php?action=query&generator=search&gsrnamespace=6&gsrlimit=12&gsrsearch=${q}&prop=imageinfo&iiprop=url&iiurlwidth=900&format=json&origin=*`)).json();
+  const out=Object.values(j.query&&j.query.pages||{}).filter(p=>{const t=deacc(p.title);return toks.some(k=>t.includes(k))&&!/\.(svg|pdf|ogg|webm)$/i.test(p.title)}).map(p=>p.imageinfo&&p.imageinfo[0]&&p.imageinfo[0].thumburl).filter(Boolean).slice(0,8);
+  S.rp[id]=out;save();return out}catch(e){return[]}
+}
+function loadImg(el){
+ const rid=el.dataset.rid;
+ const dish=()=>photos(el.dataset.img).then(p=>{setImg(el,p.main,true);if(rid)badge(el,"🍽️ Plat typique","#6b645c")});
+ if(!rid)return photos(el.dataset.img).then(p=>setImg(el,p.main,true));
+ realPhotos(rid).then(a=>{if(a.length){setImg(el,a[0],true);badge(el,"📸 Photo réelle","#15803d")}else dish()});
+}
+function badge(el,t,c){if(el.querySelector(".rbadge"))return;const b=document.createElement("span");b.className="rbadge";b.textContent=t;b.style.background=c;el.appendChild(b)}
+
 /* ============ NAVIGATION PIÉTONNE INTÉGRÉE ============ */
 let NAV=null,navMk=null,navLine=null,navDone=null,wakeLock=null,compass=null;
 function navTarget(id){const x=poi(id);if(x)return{id,n:x.n,ll:x.ll,stop:x.stop,day:x.day};if(id==="hotel")return{id,n:HOTEL.name,ll:HOTEL.ll};const b=byId(id);return b?{id,n:b.name,ll:b.ll}:null}
@@ -1125,21 +1250,21 @@ function decode6(str){let i=0,lat=0,lng=0,out=[];while(i<str.length){for(const k
 function brg(a,b){const r=Math.PI/180,y=Math.sin((b[1]-a[1])*r)*Math.cos(b[0]*r),x=Math.cos(a[0]*r)*Math.sin(b[0]*r)-Math.sin(a[0]*r)*Math.cos(b[0]*r)*Math.cos((b[1]-a[1])*r);return(Math.atan2(y,x)/r+360)%360}
 const MODS={"left":["Tournez à gauche",-90],"right":["Tournez à droite",90],"slight left":["Légèrement à gauche",-45],"slight right":["Légèrement à droite",45],"sharp left":["Tournez franchement à gauche",-135],"sharp right":["Tournez franchement à droite",135],"straight":["Continuez tout droit",0],"uturn":["Faites demi-tour",180]};
 function osrmText(st){const m=st.maneuver,nm=st.name?` ${m.type==="depart"?"par":"sur"} ${st.name}`:"",md=MODS[m.modifier]||MODS.straight;
- if(m.type==="depart")return["Partez"+nm,0,"start"];if(m.type==="arrive")return["Vous êtes arrivé"+(m.modifier&&m.modifier!=="straight"?(m.modifier.includes("left")?", sur votre gauche":", sur votre droite"):""),0,"end"];
+ if(m.type==="depart")return["Partez"+nm,0,"start"];if(m.type==="arrive")return["Arrivée"+(m.modifier&&m.modifier!=="straight"?(m.modifier.includes("left")?", sur votre gauche":", sur votre droite"):""),0,"end"];
  if(m.type==="roundabout"||m.type==="rotary")return[`Au rond-point, prenez la ${m.exit||1}${(m.exit||1)===1?"re":"e"} sortie${nm}`,md[1],"turn"];
  if(m.type==="continue"||m.type==="new name")return[(m.modifier&&m.modifier!=="straight"?md[0]:"Continuez")+nm,md[1],"turn"];
  return[md[0]+nm,md[1],"turn"]}
-async function fetchRoute(a,b){
+async function fetchRoute(a,b,prof){const car=prof==="vespa";
  const ctl=new AbortController();const tm=setTimeout(()=>ctl.abort(),12000);
- try{const r=await fetch(`https://routing.openstreetmap.de/routed-foot/route/v1/driving/${a[1]},${a[0]};${b[1]},${b[0]}?overview=full&geometries=geojson&steps=true`,{signal:ctl.signal});const j=await r.json();
+ try{const r=await fetch(`https://routing.openstreetmap.de/${car?"routed-car":"routed-foot"}/route/v1/driving/${a[1]},${a[0]};${b[1]},${b[0]}?overview=full&geometries=geojson&steps=true`,{signal:ctl.signal});const j=await r.json();
   if(j.code!=="Ok"||!j.routes||!j.routes[0])throw 0;const rt=j.routes[0],co=rt.geometry.coordinates.map(c=>[c[1],c[0]]);
   const steps=[];rt.legs[0].steps.forEach(st=>{const [t,ang,k]=osrmText(st);const loc=[st.maneuver.location[1],st.maneuver.location[0]];steps.push({t,ang,k,loc,len:st.distance})});
-  clearTimeout(tm);return{co,steps,dist:rt.distance,src:"OSRM"}}catch(e){}
- try{const q={locations:[{lat:a[0],lon:a[1]},{lat:b[0],lon:b[1]}],costing:"pedestrian",directions_options:{units:"kilometers",language:"fr-FR"}};
+  clearTimeout(tm);return{co,steps,dist:rt.distance,dur:rt.duration,src:"OSRM"}}catch(e){}
+ try{const q={locations:[{lat:a[0],lon:a[1]},{lat:b[0],lon:b[1]}],costing:car?"motor_scooter":"pedestrian",directions_options:{units:"kilometers",language:"fr-FR"}};
   const r=await fetch("https://valhalla1.openstreetmap.de/route?json="+encodeURIComponent(JSON.stringify(q)),{signal:ctl.signal});const j=await r.json();const lg=j.trip.legs[0],co=decode6(lg.shape);
   const VA={9:45,10:90,11:135,12:180,13:180,14:-135,15:-90,16:-45};
   const steps=lg.maneuvers.map(m=>({t:m.instruction,ang:VA[m.type]||0,k:[1,2,3].includes(m.type)?"start":[4,5,6].includes(m.type)?"end":"turn",loc:co[m.begin_shape_index],len:m.length*1000}));
-  clearTimeout(tm);return{co,steps,dist:j.trip.summary.length*1000,src:"Valhalla"}}catch(e){}
+  clearTimeout(tm);return{co,steps,dist:j.trip.summary.length*1000,dur:j.trip.summary.time,src:"Valhalla"}}catch(e){}
  clearTimeout(tm);return null;
 }
 function prep(rt){const cum=[0];for(let i=1;i<rt.co.length;i++)cum.push(cum[i-1]+hav(rt.co[i-1],rt.co[i]));rt.cum=cum;rt.dist=cum[cum.length-1];
@@ -1151,13 +1276,13 @@ function say(t){if(!NAV||!NAV.voice||!("speechSynthesis" in window))return;try{s
 const arrowSvg=(ang,k)=>k==="end"?'<span style="font-size:34px">🏁</span>':`<svg viewBox="0 0 24 24" width="44" height="44" style="transform:rotate(${ang}deg)"><path d="M12 2l7 9h-4.5v11h-5V11H5z" fill="#fff"/></svg>`;
 const fmtT=s=>{const m=Math.max(1,Math.round(s/60));return m<60?m+" min":Math.floor(m/60)+" h "+String(m%60).padStart(2,"0")};
 window.navTo=async function(id,opts){
- const tg=navTarget(id);if(!tg)return toast("Destination inconnue");
+ const tg=(opts&&opts.tg)||navTarget(id);if(!tg)return toast("Destination inconnue");
  closeFiche();$("#near").classList.remove("on");
  if(location.hash!=="#map")location.hash="map";initMap();
  if(!map){toast("Carte indisponible — ouverture de Google Maps");return openUrl(gmDir(llS(tg.ll),myPos?llS(myPos):null,"walking"))}
  if(!map._navHook){map.on("dragstart",()=>{if(NAV)NAV.follow=false});map._navHook=1}
  setTimeout(()=>map.invalidateSize(),100);
- NAV={tg,rt:null,voice:NAV?NAV.voice:(S.navVoice!==0),follow:true,off:0,lastReq:0,said:{},circuit:opts&&opts.circuit,arrived:false,compass:false};
+ NAV={tg,rt:null,voice:NAV?NAV.voice:(S.navVoice!==0),follow:true,off:0,lastReq:0,said:{},circuit:opts&&opts.circuit,arrived:false,compass:false,prof:(opts&&opts.prof)||"foot",vespa:opts&&opts.vespa};
  navUI();startGeo(true);reqWake();startCompass();
  $("#navTxt").textContent="Calcul de l'itinéraire…";$("#navSub").textContent=tg.n;
  const p=myPos||await getPos(10000);
@@ -1167,7 +1292,7 @@ window.navTo=async function(id,opts){
 window.navNext=d=>{const nx=nextStop(d);if(!nx){toast("Journée terminée — direction l'hôtel");return navTo("hotel")}navTo(nx.id,{circuit:d})};
 async function navRoute(p){
  if(!NAV)return;NAV.lastReq=Date.now();NAV.off=0;
- let rt=await fetchRoute(p,NAV.tg.ll);
+ let rt=await fetchRoute(p,NAV.tg.ll,NAV.prof);
  if(!NAV)return;
  if(!rt){rt={co:[p,NAV.tg.ll],steps:[{t:"Dirigez-vous vers "+NAV.tg.n,ang:0,k:"start",loc:p,len:hav(p,NAV.tg.ll)},{t:"Vous êtes arrivé",ang:0,k:"end",loc:NAV.tg.ll,len:0}],src:"boussole"};NAV.compass=true;toast("Itinéraire indisponible (réseau) — mode boussole")}else NAV.compass=false;
  NAV.rt=prep(rt);NAV.said={};
@@ -1179,13 +1304,13 @@ async function navRoute(p){
  say((NAV.compass?"Mode boussole. ":"")+"Itinéraire vers "+NAV.tg.n+", "+fmtD(rt.dist)+". "+(rt.steps[0]?rt.steps[0].t:""));
 }
 function navUpdate(force){
- if(!NAV||!NAV.rt||!myPos)return;const rt=NAV.rt,p=myPos;
+ if(!NAV||!NAV.rt||!myPos)return;const rt=NAV.rt,p=myPos,V=NAV.prof==="vespa";
  const pr=NAV.compass?{d:0,along:Math.max(0,rt.dist-hav(p,NAV.tg.ll))}:project(rt,p);
  const left=NAV.compass?hav(p,NAV.tg.ll):Math.max(0,rt.dist-pr.along+pr.d*0);
  // arrivée
- if(!NAV.arrived&&(hav(p,NAV.tg.ll)<25||left<12)){NAV.arrived=true;arrive();return}
+ if(!NAV.arrived&&(hav(p,NAV.tg.ll)<(V?45:25)||left<(V?25:12))){NAV.arrived=true;arrive();return}
  // hors itinéraire
- if(!NAV.compass&&pr.d>35&&(!myAcc||myAcc<50)){NAV.off++;if(NAV.off>=2&&Date.now()-NAV.lastReq>15000){toast("Recalcul de l'itinéraire…");say("Recalcul de l'itinéraire");navRoute(p);return}}else NAV.off=0;
+ if(!NAV.compass&&pr.d>(V?50:35)&&(!myAcc||myAcc<50)){NAV.off++;if(NAV.off>=2&&Date.now()-NAV.lastReq>(V?8000:15000)){toast("Recalcul de l'itinéraire…");say("Recalcul de l'itinéraire");navRoute(p);return}}else NAV.off=0;
  if(NAV.compass&&Date.now()-NAV.lastReq>60000&&navigator.onLine)navRoute(p);
  // étape suivante
  const st=NAV.compass?rt.steps[0]:(rt.steps.find(s=>s.at>pr.along+4)||rt.steps[rt.steps.length-1]);
@@ -1194,11 +1319,11 @@ function navUpdate(force){
  $("#navArr").innerHTML=arrowSvg(ang,st.k);
  $("#navTxt").textContent=NAV.compass?`${NAV.tg.n} · ${Math.round(brg(p,NAV.tg.ll))}°`:st.t;
  $("#navSub").textContent=NAV.compass?(NAV.head!=null?"Suivez la flèche":"Activez la boussole / marchez pour orienter la flèche"):`dans ${fmtD(dTo)}`;
- $("#navLeft").textContent=fmtD(left);$("#navTime").textContent=fmtT(left/1.25);
- $("#navEta").textContent=new Date(Date.now()+left/1.25*1000).toLocaleTimeString("fr-FR",{hour:"2-digit",minute:"2-digit"});
+ $("#navLeft").textContent=fmtD(left);const tl=V&&rt.dur?rt.dur*left/Math.max(1,rt.dist):left/1.25;$("#navTime").textContent=fmtT(tl);
+ $("#navEta").textContent=new Date(Date.now()+tl*1000).toLocaleTimeString("fr-FR",{hour:"2-digit",minute:"2-digit"});
  if(!NAV.compass){const key=rt.steps.indexOf(st);
-  if(dTo<120&&dTo>45&&!NAV.said[key+"p"]&&st.len!==undefined){NAV.said[key+"p"]=1;say(`Dans ${Math.round(dTo/10)*10} mètres, ${st.t.charAt(0).toLowerCase()+st.t.slice(1)}`)}
-  if(dTo<=30&&!NAV.said[key]){NAV.said[key]=1;say(st.t);try{navigator.vibrate&&navigator.vibrate(120)}catch(e){}}
+  if(dTo<(V?300:120)&&dTo>(V?90:45)&&!NAV.said[key+"p"]&&st.len!==undefined){NAV.said[key+"p"]=1;say(`Dans ${Math.round(dTo/10)*10} mètres, ${st.t.charAt(0).toLowerCase()+st.t.slice(1)}`)}
+  if(dTo<=(V?70:30)&&!NAV.said[key]){NAV.said[key]=1;say(st.t);try{navigator.vibrate&&navigator.vibrate(120)}catch(e){}}
   if(pr.i!=null)navDone.setLatLngs(rt.co.slice(0,pr.i+1).concat([p]));
   document.querySelectorAll("#navSteps li").forEach((li,i)=>li.classList.toggle("cur",i===key))}
  // marqueur
@@ -1206,9 +1331,10 @@ function navUpdate(force){
  if(!navMk)navMk=L.marker(p,{icon:L.divIcon({className:"",html:'<div class="navme"><svg viewBox="0 0 24 24" width="34" height="34"><circle cx="12" cy="12" r="11" fill="#2563eb" stroke="#fff" stroke-width="2"/><path d="M12 5l5 12-5-3-5 3z" fill="#fff"/></svg></div>',iconSize:[34,34],iconAnchor:[17,17]}),zIndexOffset:3000}).addTo(map);
  navMk.setLatLng(p);const el=navMk.getElement();if(el)el.firstChild.style.transform=`rotate(${h}deg)`;
  if(meMk){map.removeLayer(meMk);meMk=null}
- if(NAV.follow)map.setView(p,Math.max(map.getZoom(),17),{animate:true});
+ if(NAV.follow)map.setView(p,V?16:Math.max(map.getZoom(),17),{animate:true});
 }
 function arrive(){
+ if(NAV.vespa)return vespaArrive();
  say("Vous êtes arrivé à "+NAV.tg.n);try{navigator.vibrate&&navigator.vibrate([200,100,200])}catch(e){}
  const tg=NAV.tg;
  $("#navArr").innerHTML='<span style="font-size:34px">🏁</span>';$("#navTxt").textContent="Vous êtes arrivé";$("#navSub").textContent=tg.n;
@@ -1220,6 +1346,7 @@ function renderSteps(){const rt=NAV.rt;$("#navSteps").innerHTML=`<div class="sm 
 function navUI(){
  $("#mapWrap").classList.add("navon");$("#navTop").style.display="flex";$("#navBot").style.display="block";$("#navArrive").style.display="none";$("#navSteps").classList.remove("on");
  $("#navVoice").textContent=NAV.voice?"🔊":"🔇";
+ const V=NAV.prof==="vespa";$("#navSpeed").style.display=V?"flex":"none";$("#navTimeL").textContent=V?"trajet":"à pied";$("#mapWrap").classList.toggle("vespa",V);if(V)rentTick();
 }
 window.navStop=function(){
  NAV=null;try{speechSynthesis.cancel()}catch(e){}
@@ -1272,14 +1399,16 @@ window.openPoi=async function(id){
  <h2 style="font-size:26px;margin-top:6px">${x.n} ${food?`<span class="mut sm">${x.p}</span>`:""}</h2><div class="mut">${food?x.q+" · ":""}${esc(x.addr)}</div><div class="mut sm">📏 ${distTxt(x.ll)} · ≈ ${walkMin(hav(myPos||HOTEL.ll,x.ll))} min à pied</div>
  <div class="card" style="margin-top:12px"><h3>${food?"Pourquoi y aller":"Histoire"}</h3><p>${x.d}</p><div id="frx" class="sm" style="margin-top:8px"></div></div>
  <div class="warn">🕘 ${x.when}</div>
+ ${food?`<a class="btn blk" style="margin-top:12px;background:#15803d" target="_blank" rel="noopener" href="${gSearch(x)}">📸 VOIR LES VRAIES PHOTOS, LA CARTE & LES AVIS</a>`:""}
  ${food?menuHtml(x.m):""}
  <button class="btn blk" style="margin-top:12px;background:#2563eb" onclick="navTo('${x.id}')">🧭 NAVIGUER DANS L'APPLI</button>
  <div class="btns"><a class="btn red" target="_blank" rel="noopener" href="${gmDir(pq(x),myPos?llS(myPos):null,"walking")}">Y ALLER</a><button class="btn lt" data-copy="${esc(pq(x))}">COPIER L'ADRESSE</button>
  <a class="btn" target="_blank" rel="noopener" href="${gSearch(x)}">${food?"⭐ AVIS, PHOTOS & CARTE":"⭐ AVIS & PHOTOS"}</a><a class="btn lt" target="_blank" rel="noopener" href="${gmDir(pq(x),myPos?llS(myPos):null,"transit")}">EN TRANSPORTS</a></div>
- <p class="sm mut" style="margin:14px 0 20px">${food?"Photo : plat typique (Wikimedia Commons).":"Photos et texte : Wikipédia / Wikimedia Commons."}</p></div>`;
+ <p class="sm mut" style="margin:14px 0 20px">Photos libres : Wikimedia Commons${food?" (photo réelle si disponible, sinon plat typique)":""}.</p></div>`;
  $("#modal").classList.add("on");document.body.style.overflow="hidden";
- const p=await photos(x.wiki);setImg($("#fBig"),p.main,true);
- const g=$("#fGal");if(g){const gal=[...new Set(p.gal)].slice(0,8);g.innerHTML=gal.length?gal.map(u=>`<img loading="lazy" src="${u.replace(/\/\d+px-/,"/320px-")}" data-full="${u}" onerror="this.remove()">`).join(""):"";g.onclick=e=>{const im=e.target.closest("img");if(im)setImg($("#fBig"),im.dataset.full,true)}}
+ const p=await photos(x.wiki);let real=food?await realPhotos(x.id):[];
+ if(real.length){setImg($("#fBig"),real[0],true);badge($("#fBig"),"📸 Photo réelle de l'établissement","#15803d")}else{setImg($("#fBig"),p.main,true);if(food)badge($("#fBig"),"🍽️ Plat typique — vraies photos via le bouton vert","#6b645c")}
+ const g=$("#fGal");if(g){const gal=[...new Set(real.length?real:p.gal)].slice(0,8);g.innerHTML=gal.length?gal.map(u=>`<img loading="lazy" src="${u.replace(/\/\d+px-/,"/320px-")}" data-full="${u}" onerror="this.remove()">`).join(""):"";g.onclick=e=>{const im=e.target.closest("img");if(im)setImg($("#fBig"),im.dataset.full,true)}}
  if(!food){const t=await frText(x.wiki);const el=$("#frx");if(el&&t)el.innerHTML=`<b>En savoir plus (Wikipédia)</b><br>${esc(t)}`}
 };
 function popPoi(x){return `<div class="pp"><img data-pimg="${x.wiki||""}" alt=""><div class="b"><h4>${x.n}${x.p?` <span class="mut sm">${x.p}</span>`:""}</h4><div class="mut sm">${esc(x.addr)}</div><div class="sm" style="margin-top:4px">${esc(x.d).slice(0,130)}…</div><div class="sm mut" style="margin-top:4px">📏 ${distTxt(x.ll)}</div><div class="btns"><button class="btn" style="background:#2563eb;color:#fff" onclick="navTo('${x.id}')">🧭 Naviguer</button><button class="btn lt" onclick="openPoi('${x.id}')">${x.kind==="food"?"Fiche & menu":"Fiche"}</button></div></div></div>`}
@@ -1289,7 +1418,7 @@ function renderExplore(){
  const rf=window._rf||"all",sf=window._sf||"big";
  $("#rChips").innerHTML=[["all","Tout"],["star","⭐ Coups de cœur"],...Object.entries(RT)].map(([k,l])=>`<button data-k="${k}" class="${k===rf?"on":""}">${l}</button>`).join("");
  const rs=RESTOS.filter(r=>rf==="all"||(rf==="star"?r.star:r.t.includes(rf))).map(r=>({r,dm:hav(myPos||HOTEL.ll,r.ll)}));if(myPos)rs.sort((a,b)=>a.dm-b.dm);
- $("#rList").innerHTML=rs.map(({r})=>`<div class="card stopc"><div class="ph" style="height:120px" data-img="${r.dish}" onclick="openPoi('${r.id}')"></div><div class="bd"><div>${r.t.map(t=>`<span class="tag" style="margin:0 4px 4px 0">${RT[t]}</span>`).join("")}</div><h3 style="margin-top:4px;font-size:18px">${r.star?"⭐ ":""}${r.n} <span class="mut sm">${r.p}</span></h3><div class="mut sm">${r.q} · 📏 ${distTxt(r.ll)}</div><p class="sm" style="margin-top:6px">${r.d}</p><p class="sm mut">À commander : ${r.m.filter(k=>MK[k]&&k!=="coperto").slice(0,3).map(k=>`<b>${MK[k][0]}</b> (${MK[k][2]})`).join(", ")}</p><div class="warn" style="margin-top:6px">🕘 ${r.when}</div><div class="btns"><a class="btn red" target="_blank" rel="noopener" href="${gmDir(pq(r),myPos?llS(myPos):null,"walking")}">Y ALLER</a><button class="btn lt" onclick="openPoi('${r.id}')">MENU TRADUIT</button></div><a class="btn out blk" style="margin-top:8px" target="_blank" rel="noopener" href="${gSearch(r)}">⭐ Avis, vraies photos & carte (Google)</a></div></div>`).join("");
+ $("#rList").innerHTML=rs.map(({r})=>`<div class="card stopc"><div class="ph" style="height:170px" data-img="${r.dish}" data-rid="${r.id}" onclick="openPoi('${r.id}')"></div><div class="bd"><div>${r.t.map(t=>`<span class="tag" style="margin:0 4px 4px 0">${RT[t]}</span>`).join("")}</div><h3 style="margin-top:4px;font-size:18px">${r.star?"⭐ ":""}${r.n} <span class="mut sm">${r.p}</span></h3><div class="mut sm">${r.q} · 📏 ${distTxt(r.ll)}</div><p class="sm" style="margin-top:6px">${r.d}</p><p class="sm mut">À commander : ${r.m.filter(k=>MK[k]&&k!=="coperto").slice(0,3).map(k=>`<b>${MK[k][0]}</b> (${MK[k][2]})`).join(", ")}</p><div class="warn" style="margin-top:6px">🕘 ${r.when}</div><div class="btns"><a class="btn red" target="_blank" rel="noopener" href="${gmDir(pq(r),myPos?llS(myPos):null,"walking")}">Y ALLER</a><button class="btn lt" onclick="openPoi('${r.id}')">MENU TRADUIT</button></div><a class="btn blk" style="margin-top:8px;background:#15803d" target="_blank" rel="noopener" href="${gSearch(r)}">📸 VRAIES PHOTOS, AVIS & CARTE (GOOGLE)</a></div></div>`).join("");
  $("#sChips").innerHTML=[["big","🏛️ Grands monuments"],["romance","♥ Romantique"],["voir","★ Tous les lieux"]].map(([k,l])=>`<button data-k="${k}" class="${k===sf?"on":""}">${l}</button>`).join("");
  const ss=SPOTS.filter(x=>sf==="big"?x.big:x.k.includes(sf)).map(x=>({x,dm:hav(myPos||HOTEL.ll,x.ll)}));if(myPos)ss.sort((a,b)=>a.dm-b.dm);
  $("#sList").innerHTML=ss.map(({x})=>`<div class="card stopc"><div class="ph" style="height:140px" data-img="${x.wiki||""}" onclick="openPoi('${x.id}')"></div><div class="bd"><h3 style="font-size:18px">${x.n}</h3><div class="mut sm">${x.it} · 📏 ${distTxt(x.ll)}</div><p class="sm" style="margin-top:6px">${x.d}</p><p class="sm mut">${x.when}</p><div class="btns"><a class="btn red" target="_blank" rel="noopener" href="${gmDir(pq(x),myPos?llS(myPos):null,"walking")}">Y ALLER</a><button class="btn lt" onclick="openPoi('${x.id}')">📖 HISTOIRE</button></div></div></div>`).join("");
@@ -1298,8 +1427,8 @@ function renderExplore(){
 }
 function lazyImgs(root){
  const els=[...root.querySelectorAll("[data-img]:not([data-done])")];
- const io=window._io||(window._io="IntersectionObserver" in window?new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){const el=e.target;io.unobserve(el);photos(el.dataset.img).then(p=>setImg(el,p.main,true))}}),{rootMargin:"300px"}):null);
- els.forEach(el=>{el.dataset.done=1;if(io)io.observe(el);else photos(el.dataset.img).then(p=>setImg(el,p.main,true))});
+ const io=window._io||(window._io="IntersectionObserver" in window?new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){const el=e.target;io.unobserve(el);loadImg(el)}}),{rootMargin:"300px"}):null);
+ els.forEach(el=>{el.dataset.done=1;if(io)io.observe(el);else loadImg(el)});
 }
 
 /* ============ AUTOUR DE MOI / LOCALISATION EN DIRECT ============ */
@@ -1315,7 +1444,7 @@ function renderAround(force){
  $("#aRef").innerHTML=myPos?`📍 Position en direct${myAcc?` (± ${Math.round(myAcc)} m)`:""}`:`<span style="color:var(--red)">Localisation inactive</span> — distances calculées depuis l'hôtel. Activez le mode explorateur.`;
  let l=POIS().filter(x=>afMatch(x,f)).map(x=>({x,dm:hav(ref,x.ll)})).sort((a,b)=>a.dm-b.dm);
  const inR=l.filter(o=>o.dm<=R);l=(inR.length?inR:l.slice(0,10)).slice(0,40);
- box.innerHTML=(inR.length?"":`<p class="mut sm">Rien dans ce rayon : voici les plus proches.</p>`)+l.map(({x,dm})=>`<div class="card" style="display:flex;gap:12px;padding:10px;align-items:center" onclick="openPoi('${x.id}')"><div class="ph" data-img="${x.wiki||""}" style="width:84px;height:84px;flex:0 0 84px;border-radius:12px;background:#ddd center/cover;position:relative;overflow:hidden"></div><div style="flex:1;min-width:0"><div class="sm" style="font-weight:800;color:${poiCol(x)}">${poiIc(x)} ${fmtD(dm)} · ${walkMin(dm)} min</div><b>${x.n}</b>${x.p?` <span class="mut sm">${x.p}</span>`:""}<div class="sm mut" style="overflow:hidden;text-overflow:ellipsis;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical">${esc(x.d)}</div></div><button class="btn" style="min-height:40px;padding:8px 10px;background:#2563eb" onclick="event.stopPropagation();navTo('${x.id}')">🧭</button></div>`).join("");
+ box.innerHTML=(inR.length?"":`<p class="mut sm">Rien dans ce rayon : voici les plus proches.</p>`)+l.map(({x,dm})=>`<div class="card" style="display:flex;gap:12px;padding:10px;align-items:center" onclick="openPoi('${x.id}')"><div class="ph" data-img="${x.wiki||""}"${x.kind==="food"?` data-rid="${x.id}"`:""} style="width:84px;height:84px;flex:0 0 84px;border-radius:12px;background:#ddd center/cover;position:relative;overflow:hidden"></div><div style="flex:1;min-width:0"><div class="sm" style="font-weight:800;color:${poiCol(x)}">${poiIc(x)} ${fmtD(dm)} · ${walkMin(dm)} min</div><b>${x.n}</b>${x.p?` <span class="mut sm">${x.p}</span>`:""}<div class="sm mut" style="overflow:hidden;text-overflow:ellipsis;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical">${esc(x.d)}</div></div><button class="btn" style="min-height:40px;padding:8px 10px;background:#2563eb" onclick="event.stopPropagation();navTo('${x.id}')">🧭</button></div>`).join("");
  lazyImgs(box);
 }
 document.addEventListener("click",e=>{const b=e.target.closest("#aChips button");if(!b)return;window._af=b.dataset.k;renderAround(true)});
@@ -1325,7 +1454,7 @@ function onPos(p){
  showMe(myPos);document.querySelectorAll("#bLoc,#hExp").forEach(b=>b.classList.add("on"));
  if(first){if(map&&$("#p-map").classList.contains("on"))map.setView(myPos,16);renderLegs();renderExplore()}
  if($("#p-around").classList.contains("on"))renderAround();
- if(NAV){const c=p.coords;if(c.heading!=null&&!isNaN(c.heading)&&c.speed>0.6){NAV.head=c.heading;NAV.gpsHead=Date.now()}navUpdate()}else checkNear();
+ if(NAV){const c=p.coords;if(NAV.prof==="vespa")vespaTick(c);if(c.heading!=null&&!isNaN(c.heading)&&c.speed>0.6){NAV.head=c.heading;NAV.gpsHead=Date.now()}navUpdate()}else checkNear();
 }
 function startGeo(silent){
  if(watchId!==null)return;if(!navigator.geolocation){toast("Géolocalisation non supportée");return}
@@ -1348,7 +1477,7 @@ function checkNear(){
 }
 function showNear(x,dm,nm,nf){
  const el=$("#near");
- el.innerHTML=`<div class="nph" data-img="${x.wiki||""}"></div><div class="nb"><button class="x2" onclick="document.getElementById('near').classList.remove('on')">✕</button><div class="sm" style="font-weight:800;color:${poiCol(x)}">📍 Vous êtes à ${fmtD(dm)} de</div><b style="font-size:17px">${x.n}</b><div class="sm" style="margin-top:3px;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden">${esc(x.d)}</div>
+ el.innerHTML=`<div class="nph" data-img="${x.wiki||""}"${x.kind==="food"?` data-rid="${x.id}"`:""}></div><div class="nb"><button class="x2" onclick="document.getElementById('near').classList.remove('on')">✕</button><div class="sm" style="font-weight:800;color:${poiCol(x)}">📍 Vous êtes à ${fmtD(dm)} de</div><b style="font-size:17px">${x.n}</b><div class="sm" style="margin-top:3px;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden">${esc(x.d)}</div>
  <div class="sm mut" style="margin-top:4px">${nm>1?`🏛️ ${nm} lieux à voir`:""}${nm>1&&nf?" · ":""}${nf?`🍽️ ${nf} bonnes adresses`:""} autour</div>
  <div class="btns" style="grid-template-columns:1fr 1fr 1fr;margin-top:8px"><button class="btn red" style="min-height:38px;padding:6px" onclick="openPoi('${x.id}')">HISTOIRE</button><button class="btn" style="min-height:38px;padding:6px;background:#2563eb" onclick="navTo('${x.id}')">🧭 GUIDER</button><a class="btn lt" style="min-height:38px;padding:6px" href="#around" onclick="document.getElementById('near').classList.remove('on')">AUTOUR</a></div></div>`;
  el.classList.add("on");lazyImgs(el);
