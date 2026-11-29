@@ -182,6 +182,10 @@ svg.schema{width:100%;height:auto;background:#fff;border-radius:14px}
 .hbtn.on{background:var(--blue)!important}
 nav.bnav a{font-size:10px}
 #navTop,#navBot,#navArrive{display:none}
+#retAlert{position:fixed;top:64px;left:10px;right:10px;max-width:560px;margin:0 auto;z-index:3500;background:#fff;border-radius:18px;padding:14px;box-shadow:0 12px 40px rgba(0,0,0,.35);border:3px solid #f97316;display:none}
+#retAlert.on{display:block;animation:up .3s}
+#retAlert.urg{border-color:var(--red);background:#fff5f6}
+.nbtns{flex-wrap:wrap}.nbtns button{min-width:56px}
 #map3d{position:absolute;inset:0;z-index:650;display:none;background:#e5e1d8}
 .m3me svg{filter:drop-shadow(0 3px 6px rgba(0,0,0,.45))}
 .m3dest{font-size:34px;filter:drop-shadow(0 2px 3px rgba(0,0,0,.4))}
@@ -301,8 +305,8 @@ nav.bnav a{font-size:10px}
     <div id="navTop"><div id="navArr"></div><div style="flex:1;min-width:0"><div id="navTxt"></div><div id="navSub"></div></div></div>
     <div id="navSteps"></div>
     <div id="navArrive"></div>
-    <div id="navBot"><div id="navSpeed"><div class="spd"><b id="spdV">0</b><span>km/h</span></div><div class="vst"><div>⏱ Location : <b id="vRent">–</b></div><div>📏 <b id="vDist">0 m</b> · max <b id="vMax">0</b> km/h</div><button class="btn lt" style="min-height:32px;padding:4px 10px;margin-top:4px" onclick="vespaHome()">🏁 Retour loueur</button></div></div><div class="nstats"><div><b id="navLeft">–</b><span>restant</span></div><div><b id="navTime">–</b><span id="navTimeL">à pied</span></div><div><b id="navEta">–</b><span>arrivée</span></div></div>
-      <div class="nbtns"><button id="navSt">☰ Étapes</button><button id="navRe">◎ Suivre</button><button id="navV3">3D</button><button id="navVoice">🔊</button><button id="navGm" title="Ouvrir dans Google Maps">G</button><button id="navEnd" class="end">✕ Arrêter</button></div></div>
+    <div id="navBot"><div id="navSpeed"><div class="spd"><b id="spdV">0</b><span>km/h</span></div><div class="vst"><div>⏱ Location : <b id="vRent">–</b></div><div>📏 <b id="vDist">0 m</b> · max <b id="vMax">0</b> km/h</div><div id="vRet" class="sm" style="font-weight:600"></div><button class="btn lt" style="min-height:32px;padding:4px 10px;margin-top:4px" onclick="vespaHome()">🏁 Retour loueur</button></div></div><div class="nstats"><div><b id="navLeft">–</b><span>restant</span></div><div><b id="navTime">–</b><span id="navTimeL">à pied</span></div><div><b id="navEta">–</b><span>arrivée</span></div></div>
+      <div class="nbtns"><button id="navSt">☰ Étapes</button><button id="navRe">◎ Suivre</button><button id="navSkip" style="display:none">⏭ Passer</button><button id="navV3">3D</button><button id="navVoice">🔊</button><button id="navGm" title="Ouvrir dans Google Maps">G</button><button id="navEnd" class="end">✕ Arrêter</button></div></div>
     <details class="legend" id="legend"><summary>Légende ▾</summary><ul>
       <li><span class="lg" style="background:#111">H</span>Hôtel</li>
       <li><span class="lg" style="background:var(--red)">1</span>Jour 1</li>
@@ -544,6 +548,7 @@ nav.bnav a{font-size:10px}
 <div class="modal" id="modal"><div class="sheet" id="sheet"></div></div>
 <div class="toast" id="toast"></div>
 <div id="near"></div>
+<div id="retAlert"></div>
 
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script>
@@ -900,7 +905,7 @@ function route(){
  if(pg==="map")initMap();
  if(pg==="infos")loadWx();
  if(pg==="around")renderAround(true);
- if(pg==="vespa")renderVespa();
+ if(pg==="vespa"){renderVespa();retCheck();updReturn()}
  if(pg==="explore")lazyImgs($("#p-explore"));
  window.scrollTo(0,0);
 }
@@ -1154,6 +1159,44 @@ async function geocodeHotel(){
   if(j[0]){const ll=[+j[0].lat,+j[0].lon];if(hav(ll,HOTEL.ll)<2500){S.hotelLL=ll;HOTEL.ll=ll;save();if(map){const h=items.find(i=>i.layer.__hotel);h&&h.layer.setLatLng(ll)}renderLegs()}}}catch(e){}
 }
 /*UI*/
+/* ============ PASSER UNE ÉTAPE ============ */
+window.navSkip=function(){
+ if(!NAV)return;
+ if(NAV.vespa&&!NAV.vespa.home){const v=NAV.vespa;toast("⏭ Étape passée : "+NAV.tg.n);return v.i+1<v.N?vespaGo(v.rid,v.i+1):vespaHome()}
+ if(NAV.circuit){const st=D[NAV.circuit].stops,i=st.findIndex(s=>s.id===NAV.tg.id),nx=st.slice(i+1).find(s=>!S.done[s.id]);toast("⏭ Étape passée : "+NAV.tg.n);return nx?navTo(nx.id,{circuit:NAV.circuit}):navTo("hotel")}
+};
+/* ============ ALERTE RETOUR LOUEUR INTELLIGENTE ============ */
+let retInfo=null,retBusy=false;
+async function updReturn(force){
+ if(!S.vrent||!S.vrent.t0||!S.vrent.home||!myPos||retBusy)return;
+ if(!force&&retInfo&&Date.now()-retInfo.t<180000&&hav(retInfo.p,myPos)<400){retCheck();return}
+ retBusy=true;const p=myPos.slice();let rt=null;try{rt=await fetchRoute(p,S.vrent.home,"vespa")}catch(e){}
+ const dist=rt?rt.dist:hav(p,S.vrent.home)*1.4;const dur=rt&&rt.dur?rt.dur:dist/5;
+ retInfo={dur,dist,t:Date.now(),p,est:!rt};retBusy=false;retCheck();
+}
+function retCheck(){
+ if(!retInfo||!S.vrent||!S.vrent.t0)return;const ms=rentLeft();
+ const need=retInfo.dur*1.3*1000+5*60000; // trafic +30 % et 5 min pour se garer / rendre
+ const slack=ms-need,leave=new Date(Date.now()+slack),hm=leave.toLocaleTimeString("fr-FR",{hour:"2-digit",minute:"2-digit"});
+ const tr=`trajet ≈ ${fmtT(retInfo.dur*1.3)} (${fmtD(retInfo.dist)})${retInfo.est?" estimé":""}`;
+ const txt=slack>0?`🏁 Partir avant <b>${hm}</b> · ${tr}`:`⚠️ <b>Rentrez maintenant</b> · ${tr}${slack<-60000?` · retard prévu ≈ ${fmtT(-slack/1000)}`:""}`;
+ const col=slack<5*60000?"var(--red)":slack<15*60000?"#c2410c":"var(--grn)";
+ ["vRet","vRetBig"].forEach(i=>{const e=$("#"+i);if(e){e.innerHTML=txt;e.style.color=col}});
+ S.vrent.ral=S.vrent.ral||{};const A=S.vrent.ral;
+ const fire=(k,msg,urgent)=>{if(A[k])return;A[k]=1;save();retAlert(msg,urgent)};
+ if(slack<=0)fire("now",`Partez maintenant pour rendre le scooter à l'heure. Le trajet retour prend environ ${fmtT(retInfo.dur*1.3)}.`,true);
+ else if(slack<10*60000)fire("10",`Dans ${Math.max(1,Math.round(slack/60000))} minutes il faudra repartir vers le loueur (avant ${hm}).`,true);
+ else if(slack<20*60000)fire("20",`Pensez au retour : départ conseillé avant ${hm}, trajet environ ${fmtT(retInfo.dur*1.3)}.`,false);
+ if(slack>25*60000){delete A["20"];delete A["10"]}if(slack>12*60000)delete A["now"];
+}
+function retAlert(msg,urgent){
+ const el=$("#retAlert");el.innerHTML=`<div style="font-weight:800">${urgent?"⏰ ":"🛵 "}Retour du scooter</div><div class="sm" style="margin-top:4px">${esc(msg)}</div><div class="btns"><button class="btn red" onclick="document.getElementById('retAlert').classList.remove('on');vespaHome()">🏁 GPS RETOUR</button><button class="btn lt" onclick="document.getElementById('retAlert').classList.remove('on')">OK</button></div>`;
+ el.classList.toggle("urg",urgent);el.classList.add("on");
+ try{navigator.vibrate&&navigator.vibrate(urgent?[400,150,400,150,400]:[200,100,200])}catch(e){}
+ try{if("speechSynthesis" in window){speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(msg);u.lang="fr-FR";speechSynthesis.speak(u)}}catch(e){}
+ if(document.hidden&&"Notification" in window&&Notification.permission==="granted"){try{new Notification("🛵 Retour du scooter",{body:msg,icon:"icon-192.png",tag:"ret"})}catch(e){}}
+}
+
 /* ============ VUE 3D DE NAVIGATION (MapLibre + OpenFreeMap) ============ */
 let m3=null,m3ready=false,m3me=null,m3dest=null,m3bear=0;
 function loadML(){return window.maplibregl?Promise.resolve():new Promise((res,rej)=>{
@@ -1247,12 +1290,12 @@ function fmtLeft(ms){if(ms==null)return"non démarrée";if(ms<=0)return"⚠️ d
 function rentTick(){
  const ms=rentLeft();["vRent","vRentBig"].forEach(i=>{const e=$("#"+i);if(e){e.textContent=fmtLeft(ms);e.style.color=ms!=null&&ms<30*60000?"var(--red)":""}});
  if(ms==null)return;S.vrent.al=S.vrent.al||{};
- for(const m of[30,15,5]){if(ms<m*60000&&ms>0&&!S.vrent.al[m]){S.vrent.al[m]=1;save();const t=`Location : plus que ${m} minutes. Pensez à rentrer chez le loueur.`;toast("⏰ "+t);if(NAV)say(t);else if("speechSynthesis" in window){try{const u=new SpeechSynthesisUtterance(t);u.lang="fr-FR";speechSynthesis.speak(u)}catch(e){}}try{navigator.vibrate&&navigator.vibrate([300,150,300])}catch(e){}}}
+ updReturn();for(const m of[5]){if(ms<m*60000&&ms>0&&!S.vrent.al[m]){S.vrent.al[m]=1;save();const t=`Location : plus que ${m} minutes. Pensez à rentrer chez le loueur.`;toast("⏰ "+t);if(NAV)say(t);else if("speechSynthesis" in window){try{const u=new SpeechSynthesisUtterance(t);u.lang="fr-FR";speechSynthesis.speak(u)}catch(e){}}try{navigator.vibrate&&navigator.vibrate([300,150,300])}catch(e){}}}
 }
 setInterval(rentTick,15000);
 window.vespaSetHome=async()=>{toast("Localisation…");const p=myPos||await getPos(10000);if(!p)return toast("Position indisponible");S.vrent=S.vrent||{t0:null,end:null};S.vrent.home=p;save();renderVespa();toast("📍 Point de location enregistré")};
 window.vespaStart=async()=>{const h=+$("#vDur").value;const home=(S.vrent&&S.vrent.home)||myPos||await getPos(10000);
- S.vrent={t0:Date.now(),end:Date.now()+h*3600e3,home:home||null,al:{}};S.vstat={d:0,max:0};save();startGeo(true);renderVespa();rentTick();
+ S.vrent={t0:Date.now(),end:Date.now()+h*3600e3,home:home||null,al:{},ral:{}};S.vstat={d:0,max:0};retInfo=null;save();startGeo(true);renderVespa();rentTick();setTimeout(()=>updReturn(true),3000);
  toast(`🛵 Location démarrée — retour avant ${new Date(S.vrent.end).toLocaleTimeString("fr-FR",{hour:"2-digit",minute:"2-digit"})}`)};
 window.vespaEnd=()=>{navStop();const s=vStatTxt();S.vrent=null;S.vcur=null;save();renderVespa();toast("Location terminée — "+s)};
 window.vespaPreview=rid=>{const r=VROUTES.find(v=>v.id===rid);location.hash="map";setTimeout(()=>{if(!map)return;if(varLayer)map.removeLayer(varLayer);const pts=r.pts.map(vpt),lls=pts.map(p=>p.ll);
@@ -1260,7 +1303,7 @@ window.vespaPreview=rid=>{const r=VROUTES.find(v=>v.id===rid);location.hash="map
  map.fitBounds(varLayer.getBounds(),{padding:[60,60]});toast("Aperçu (tracé simplifié) : "+r.t)},350)};
 function renderVespa(){
  const box=$("#vespaBox");if(!box)return;const R=S.vrent,cur=S.vcur&&VROUTES.find(v=>v.id===S.vcur.rid);
- $("#vRentCard").innerHTML=R&&R.t0?`<div class="row" style="align-items:center"><div><div class="mut sm">Temps restant</div><div class="big-n" id="vRentBig">${fmtLeft(rentLeft())}</div><div class="sm mut">Retour avant ${new Date(R.end).toLocaleTimeString("fr-FR",{hour:"2-digit",minute:"2-digit"})} · ${vStatTxt()}</div></div></div>
+ $("#vRentCard").innerHTML=R&&R.t0?`<div class="row" style="align-items:center"><div><div class="mut sm">Temps restant</div><div class="big-n" id="vRentBig">${fmtLeft(rentLeft())}</div><div class="sm mut">Retour avant ${new Date(R.end).toLocaleTimeString("fr-FR",{hour:"2-digit",minute:"2-digit"})} · ${vStatTxt()}</div><div id="vRetBig" class="sm" style="margin-top:6px;font-weight:600">${S.vrent.home?"Calcul du temps de retour…":"⚠️ Point de location non enregistré : alerte retour impossible"}</div></div></div>
   <div class="btns"><button class="btn red" onclick="vespaHome()">🏁 GPS RETOUR AU LOUEUR</button><button class="btn out" onclick="vespaEnd()">TERMINER</button></div>${cur?`<button class="btn blk" style="margin-top:8px;background:#f97316" onclick="vespaGo('${cur.id}',${S.vcur.i})">▶ REPRENDRE : ${esc(cur.t)} (étape ${S.vcur.i+1})</button>`:""}`
  :`<p class="sm">1. Chez le loueur, enregistrez sa position (pour le GPS retour). 2. Lancez le minuteur.</p><div class="row" style="margin-top:8px;align-items:center"><select class="in" id="vDur"><option value="2">2 h</option><option value="3" selected>3 h</option><option value="4">4 h</option></select><button class="btn red" onclick="vespaStart()">▶ DÉMARRER LA LOCATION</button></div><button class="btn lt blk" style="margin-top:8px" onclick="vespaSetHome()">📍 ${R&&R.home?"Point de location enregistré ✓ (redéfinir ici)":"Enregistrer le point de location ici"}</button>`;
  box.innerHTML=VROUTES.map(r=>{const pts=r.pts.map(vpt);return `<div class="card var" style="--dc:#f97316"><span class="tag o">${r.tag}</span><h3 style="margin-top:6px;font-size:19px">${r.t}</h3><div class="sm mut">${r.km} · ${r.dur}</div><p class="sm" style="margin-top:6px">${r.d}</p><ol>${pts.map((p,k)=>`<li><a href="javascript:void 0" onclick="vespaGo('${r.id}',${k})">${esc(p.n)}</a></li>`).join("")}</ol>
@@ -1390,7 +1433,7 @@ function renderSteps(){const rt=NAV.rt;$("#navSteps").innerHTML=`<div class="sm 
 function navUI(){
  $("#mapWrap").classList.add("navon");$("#navTop").style.display="flex";$("#navBot").style.display="block";$("#navArrive").style.display="none";$("#navSteps").classList.remove("on");
  $("#navVoice").textContent=NAV.voice?"🔊":"🔇";
- const V=NAV.prof==="vespa";$("#navSpeed").style.display=V?"flex":"none";$("#navTimeL").textContent=V?"trajet":"à pied";$("#mapWrap").classList.toggle("vespa",V);if(V)rentTick();
+ const V=NAV.prof==="vespa";$("#navSkip").style.display=(NAV.vespa&&!NAV.vespa.home)||NAV.circuit?"block":"none";$("#navSpeed").style.display=V?"flex":"none";if(V)setTimeout(()=>{retCheck();updReturn()},1500);$("#navTimeL").textContent=V?"trajet":"à pied";$("#mapWrap").classList.toggle("vespa",V);if(V)rentTick();
 }
 window.navStop=function(){
  close3d();NAV=null;try{speechSynthesis.cancel()}catch(e){}
@@ -1410,6 +1453,7 @@ $("#navRe").onclick=()=>{if(!NAV)return;NAV.follow=true;if(myPos){if(NAV.view3d)
 $("#navV3").onclick=()=>{if(!NAV)return;if(NAV.view3d){close3d();S.nav3d=0;save();if(myPos)map.setView(myPos,18)}else open3d()};
 $("#navVoice").onclick=()=>{if(!NAV)return;NAV.voice=!NAV.voice;S.navVoice=NAV.voice?1:0;save();$("#navVoice").textContent=NAV.voice?"🔊":"🔇";if(NAV.voice)say("Guidage vocal activé")};
 $("#navEnd").onclick=()=>navStop();
+$("#navSkip").onclick=()=>navSkip();
 $("#navGm").onclick=()=>{if(NAV)openUrl(gmDir(llS(NAV.tg.ll),myPos?llS(myPos):null,"walking"))};
 
 /* ============ POI unifiés : monuments, lieux, adresses ============ */
