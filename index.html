@@ -173,6 +173,14 @@ svg.schema{width:100%;height:auto;background:#fff;border-radius:14px}
 .tag.p{background:#fce7f3;color:#be185d}.tag.t{background:#ccfbf1;color:#0f766e}
 .var{border-left:5px solid var(--dc,#db2777)}
 .var ol{margin:8px 0 0 20px;font-size:14px;display:grid;gap:3px}
+#near{position:fixed;left:10px;right:10px;bottom:calc(var(--nav) + 10px + env(safe-area-inset-bottom));z-index:2500;background:#fff;border-radius:18px;box-shadow:0 10px 40px rgba(0,0,0,.3);display:none;overflow:hidden;max-width:560px;margin:0 auto}
+#near.on{display:flex;animation:up .3s}
+#near .nph{width:110px;flex:0 0 110px;background:#ddd center/cover}
+#near .nb{padding:12px;position:relative;flex:1;min-width:0}
+#near .x2{position:absolute;top:6px;right:8px;font-size:18px;color:#888}
+@media(min-width:900px){#near{bottom:20px}}
+.hbtn.on{background:var(--blue)!important}
+nav.bnav a{font-size:10px}
 .air{display:grid;gap:10px}
 .air .opt{border:1px solid var(--line);border-radius:14px;padding:12px;background:#fbf8f3}
 .air .opt.best{border:2px solid var(--grn);background:#fff}
@@ -184,6 +192,7 @@ svg.schema{width:100%;height:auto;background:#fff;border-radius:14px}
   <div class="logo">ROME <b>TRIP</b> 2026</div>
   <nav class="dnav" id="dnav"></nav>
   <div class="hbtns">
+    <button class="hbtn" id="hExp" onclick="toggleGeo()" title="Mode explorateur (localisation en direct)">📡</button>
     <a class="hbtn" href="#explore" title="Bonnes adresses">♥</a>
     <a class="hbtn" href="#budget" title="Budget">€</a>
     <a class="hbtn" href="#infos" title="Infos pratiques">ℹ︎</a>
@@ -375,13 +384,34 @@ svg.schema{width:100%;height:auto;background:#fff;border-radius:14px}
   <div class="foot">Ne jamais se fier à un tarif affiché ici sans reconfirmation : <a href="https://www.atac.roma.it" target="_blank" rel="noopener">atac.roma.it</a> · grèves (« sciopero ») annoncées sur le site ATAC.</div>
 </div></section>
 
+<!-- AUTOUR -->
+<section class="page" id="p-around"><div class="wrap">
+  <div class="sec"><h2>Autour de moi</h2><div class="bar"></div></div>
+  <div class="card">
+    <p class="sm">Le <b>mode explorateur</b> suit votre position en direct : quand vous passez près d'un monument, une fiche s'affiche avec photo et histoire. Gardez l'appli ouverte (écran allumé ou en poche).</p>
+    <button id="expBtn" class="btn red blk" style="margin-top:10px" onclick="toggleGeo()">📡 ACTIVER LE MODE EXPLORATEUR</button>
+    <div class="row" style="margin-top:10px;align-items:center">
+      <label class="sm" style="flex:0 0 auto">Rayon</label>
+      <select class="in" id="aRadius"><option value="300">300 m</option><option value="600">600 m</option><option value="1000">1 km</option><option value="2000">2 km</option></select>
+      <button class="btn lt" id="aNotif" style="flex:0 0 auto">🔔 Notifications</button>
+    </div>
+    <label class="chk"><input type="checkbox" id="aFood"> M'alerter aussi pour les restaurants, pâtisseries et bars</label>
+    <p class="sm mut" id="aRef" style="margin-top:8px"></p>
+  </div>
+  <div class="fchips" id="aChips" style="margin-top:12px"></div>
+  <div class="grid" id="aroundList"></div>
+</div></section>
+
 <!-- EXPLORER -->
 <section class="page" id="p-explore"><div class="wrap">
   <div class="sec"><h2>Bien manger</h2><div class="bar"></div></div>
-  <p class="mut sm">Sélection d'adresses reconnues (Gambero Rosso, 50 Top Pizza, Time Out…). Réservez le soir. Horaires à vérifier sur Google Maps.</p>
+  <p class="mut sm">Adresses réputées et habituellement très bien notées (au-dessus de 4/5), choisies le long de vos parcours. Avec la localisation active, la liste est triée par distance. Bouton « Avis » : note du jour, vraies photos et carte sur Google Maps.</p>
   <div class="fchips" id="rChips" style="margin-top:8px"></div>
   <div class="grid g2" id="rList"></div>
-  <div class="sec"><h2>Lieux bonus &amp; romantiques</h2><div class="bar"></div></div>
+  <div class="sec"><h2>🇮🇹 → 🇫🇷 Lexique du menu</h2><div class="bar"></div></div>
+  <p class="mut sm">Les plats, pâtisseries et boissons typiques, traduits, avec les prix moyens. « Coperto » = couvert facturé par personne, c'est normal.</p>
+  <div id="lexique"></div>
+  <div class="sec"><h2>Monuments &amp; lieux à voir</h2><div class="bar"></div></div>
   <div class="fchips" id="sChips"></div>
   <div class="grid g2" id="sList"></div>
   <div class="foot">Pour varier les journées : voir « Variantes d'itinéraire » en bas des pages Jour 1 et Jour 2.</div>
@@ -452,6 +482,7 @@ svg.schema{width:100%;height:auto;background:#fff;border-radius:14px}
 
 <div class="modal" id="modal"><div class="sheet" id="sheet"></div></div>
 <div class="toast" id="toast"></div>
+<div id="near"></div>
 
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script>
@@ -568,30 +599,65 @@ const D={
   metro:[["tib","bol","pol","cas","ter"],["ter","rep","bar","spa","fla","lep","ott"],["bar","rep","ter"],["ter","cas","pol","bol","tib"]],
   walk:[["ott","v1","v2","v3","v4","v5","v6","bar"]]}
 };
-const RT={charc:"🥓 Charcuterie",burrata:"🧀 Burrata & fromages",pizza:"🍕 Pizza",trattoria:"🍝 Trattoria",street:"🥪 Street food",sweet:"🍦 Glace & café"};
+const RT={trattoria:"🍝 Trattoria",pizza:"🍕 Pizza",takeaway:"🥡 À emporter",charc:"🥓 Charcuterie",burrata:"🧀 Burrata & fromages",pastry:"🥐 Pâtisseries",gelato:"🍦 Glaces",cafe:"☕ Cafés",drink:"🍷 Bars & apéro"};
+const MENU={
+ "🍕 Pizzas & fritures":{margherita:["Margherita","Tomate, mozzarella, basilic","7–9 €"],marinara:["Marinara","Tomate, ail, origan (sans fromage)","6–8 €"],diavola:["Diavola","Tomate, mozzarella, salami piquant","8–11 €"],capricciosa:["Capricciosa","Jambon, champignons, artichauts, olives","9–12 €"],fiori:["Fiori di zucca e alici","Fleurs de courgette et anchois","9–12 €"],bianca:["Pizza bianca","Focaccia romaine à l'huile d'olive et au sel","2–4 € la part"],taglio:["Pizza al taglio","Pizza en plaque, vendue au poids","3–6 € la part (≈ 20–30 €/kg)"],suppli:["Supplì","Croquette de riz à la tomate, cœur de mozzarella filante","2–3 €"],fritti:["Fritti misti","Assortiment de fritures (supplì, fleurs de courgette, olives)","6–10 €"]},
+ "🍝 Plats romains":{carbonara:["Carbonara","Pâtes, jaune d'œuf, pecorino, guanciale (joue de porc), poivre","12–16 €"],cacio:["Cacio e pepe","Pâtes au pecorino romano et poivre noir","11–15 €"],amatriciana:["Amatriciana","Sauce tomate, guanciale, pecorino","12–15 €"],gricia:["Gricia","Guanciale et pecorino, sans tomate","12–15 €"],carciofi:["Carciofi alla giudia / alla romana","Artichaut frit entier (à la juive) / braisé à la menthe","7–10 €"],saltimbocca:["Saltimbocca alla romana","Escalope de veau, jambon cru et sauge","16–20 €"],coda:["Coda alla vaccinara","Queue de bœuf mijotée à la tomate","16–20 €"],abbacchio:["Abbacchio scottadito","Côtelettes d'agneau de lait grillées","18–24 €"],polpette:["Polpette al sugo","Boulettes de viande en sauce tomate","10–14 €"],coperto:["Coperto","Couvert (pain + service) facturé par personne — normal en Italie","2–3 € /pers."]},
+ "🥓 Charcuterie & fromages":{tagliere:["Tagliere misto","Planche de charcuteries et fromages","15–25 €"],burrata:["Burrata","Mozzarella fourrée de crème (Pouilles)","10–15 €"],bufala:["Mozzarella di bufala","Mozzarella de bufflonne","9–13 €"],crudo:["Prosciutto crudo","Jambon cru (Parme, San Daniele)","10–16 €"],mortadella:["Mortadella","Mortadelle de Bologne (souvent à la pistache)","—"],porchetta:["Porchetta","Rôti de porc farci aux herbes, en sandwich","5–8 € le panino"],guanciale:["Guanciale","Joue de porc séchée, base de la carbonara","au poids"],pecorino:["Pecorino romano","Fromage de brebis salé, typique de Rome","au poids"],panino:["Panino","Sandwich garni","5–9 €"]},
+ "🥐 Pâtisseries & glaces":{maritozzo:["Maritozzo con la panna","Brioche fendue garnie de crème fouettée — LA douceur romaine","2,50–4 €"],cornetto:["Cornetto","Croissant italien (nature, crème, confiture, pistache)","1,20–2 €"],ricotta:["Crostata ricotta e visciole","Tarte ricotta et griottes (Ghetto juif)","4–6 € la part"],pizzaebraica:["Pizza ebraica","Biscuit dense aux fruits confits et amandes","2–4 €"],tiramisu:["Tiramisù","Mascarpone, café, biscuits, cacao","5–8 €"],cannolo:["Cannolo siciliano","Tube croustillant fourré de ricotta sucrée","3–4 €"],bigne:["Bignè","Chou à la crème","1,50–3 €"],coppetta:["Coppetta / cono","Pot / cornet, 2–3 parfums","3–5 €"],pistacchio:["Pistacchio","Pistache","—"],nocciola:["Nocciola","Noisette","—"],fiordilatte:["Fior di latte","Crème de lait","—"],panna:["Con panna","Avec chantilly (souvent offerte)","0–1 €"]},
+ "☕ Boissons":{caffe:["Caffè","Expresso, au comptoir","1,20–1,50 €"],cappuccino:["Cappuccino","Expresso + lait moussé (se boit le matin)","1,50–2,50 €"],macchiato:["Caffè macchiato","Expresso avec une touche de mousse de lait","1,30–1,80 €"],granita:["Granita di caffè con panna","Granité de café et chantilly","3–4 €"],banco:["Al banco / al tavolo","Au comptoir (moins cher) / assis en salle (plus cher)","—"],spritz:["Spritz","Apérol ou Campari, prosecco, eau gazeuse","7–10 €"],negroni:["Negroni","Gin, vermouth rouge, Campari","9–14 €"],calice:["Calice di vino","Verre de vin","6–10 €"],vino:["Vino della casa","Vin maison (¼ ou ½ litre)","5–12 €"],birra:["Birra alla spina","Bière pression","5–7 €"],acqua:["Acqua naturale / frizzante","Eau plate / gazeuse","2–4 €"],limoncello:["Limoncello / amaro","Digestif au citron / liqueur d'herbes","4–6 €"],aperitivo:["Aperitivo","Apéritif servi avec amuse-bouches","8–15 €"]}
+};
+const MK={};Object.values(MENU).forEach(g=>Object.assign(MK,g));
 const RESTOS=[
- {id:"r_roscioli",n:"Salumeria Roscioli",q:"Campo de' Fiori",addr:"Via dei Giubbonari 21, Roma",ll:[41.8940,12.4738],t:["charc","burrata","trattoria"],p:"€€€",star:1,when:"Lun–sam 12h30–16h et 19h–minuit · FERMÉ DIMANCHE → idéal lundi soir. Réservation indispensable.",d:"La référence : charcuteries d'exception, burrata des Pouilles aux tomates confites, carbonara. Élue meilleure trattoria d'Italie (50 Top Italy 2026)."},
- {id:"r_viola",n:"Antica Norcineria Viola",q:"Campo de' Fiori",addr:"Campo de' Fiori 43, Roma",ll:[41.8957,12.4721],t:["charc"],p:"€",when:"Horaires à vérifier.",d:"Charcuterie historique (depuis 1890) : salami à la truffe, guanciale, prosciutto. Dégustation et achats au comptoir."},
- {id:"r_forno",n:"Antico Forno Roscioli",q:"Campo de' Fiori",addr:"Via dei Chiavari 34, Roma",ll:[41.8944,12.4742],t:["pizza","street"],p:"€",when:"Horaires à vérifier.",d:"Boulangerie mythique : pizza bianca, pizza rossa al taglio. L'en-cas parfait en balade."},
- {id:"r_emma",n:"Emma",q:"Campo de' Fiori",addr:"Via del Monte della Farina 28, Roma",ll:[41.8947,12.4754],t:["pizza","burrata","charc"],p:"€€",when:"Réserver. Horaires à vérifier.",d:"Pizza romaine fine et croustillante saluée par Gambero Rosso, antipasti de salumi et burrata."},
- {id:"r_seu",n:"Seu Pizza (Illuminati)",q:"Trastevere",addr:"Via Angelo Bargoni 10, Roma",ll:[41.8819,12.4736],t:["pizza"],p:"€€",star:1,when:"Soir · réservation fortement conseillée.",d:"2e meilleure pizzeria d'Italie (50 Top Pizza 2026). Pizza contemporaine, pâte aérienne, garnitures créatives."},
- {id:"r_remo",n:"Da Remo",q:"Testaccio",addr:"Piazza di Santa Maria Liberatrice 44, Roma",ll:[41.8797,12.4761],t:["pizza"],p:"€",when:"Soir · sans réservation (file d'attente). À vérifier.",d:"Pizzeria romaine historique (1976) : pâte ultra-fine, nappes en papier, ambiance populaire."},
- {id:"r_marmi",n:"Ai Marmi",q:"Trastevere",addr:"Viale di Trastevere 53, Roma",ll:[41.8862,12.4728],t:["pizza"],p:"€",when:"Horaires à vérifier.",d:"Depuis 1933, longues tables de marbre, pizza fine au feu de bois (la diavola)."},
- {id:"r_volpetti",n:"Volpetti",q:"Testaccio",addr:"Via Marmorata 47, Roma",ll:[41.8789,12.4775],t:["charc","burrata"],p:"€€",when:"Épicerie · horaires à vérifier (fermé dimanche probable).",d:"Épicerie fine mythique : jambons, fromages, burrata — à goûter ou à rapporter."},
- {id:"r_trapizzino",n:"Trapizzino",q:"Testaccio",addr:"Via Giovanni Branca 88, Roma",ll:[41.8798,12.4752],t:["street"],p:"€",when:"Horaires à vérifier.",d:"Le triangle de pizza garni de plats romains mijotés (poulet cacciatora, tripes…)."},
- {id:"r_sorpasso",n:"Il Sorpasso",q:"Prati (Vatican)",addr:"Via Properzio 31, Roma",ll:[41.9063,12.4643],t:["charc","burrata","trattoria"],p:"€€",star:1,when:"Idéal déjeuner Jour 2 · horaires à vérifier.",d:"Bistrot-bar à vin près du Vatican : grandes planches de salumi, burrata, pâtes maison."},
- {id:"r_pizzarium",n:"Pizzarium Bonci",q:"Prati (Vatican)",addr:"Via della Meloria 43, Roma",ll:[41.9070,12.4475],t:["pizza","street"],p:"€",when:"Horaires à vérifier · peu de places assises.",d:"La pizza al taglio de Gabriele Bonci, à 10 min des Musées du Vatican."},
- {id:"r_enzo",n:"Da Enzo al 29",q:"Trastevere",addr:"Via dei Vascellari 29, Roma",ll:[41.8881,12.4778],t:["trattoria"],p:"€€",when:"FERMÉ DIMANCHE · sans réservation, arriver 30 min avant l'ouverture.",d:"Trattoria culte du Trastevere : carbonara, cacio e pepe, tiramisù maison."},
- {id:"r_felice",n:"Felice a Testaccio",q:"Testaccio",addr:"Via Mastro Giorgio 29, Roma",ll:[41.8790,12.4747],t:["trattoria"],p:"€€",when:"Réserver · horaires à vérifier.",d:"La star de Testaccio : tonnarelli cacio e pepe mélangés à table."},
- {id:"r_supplizio",n:"Supplizio",q:"Navona",addr:"Via dei Banchi Vecchi 143, Roma",ll:[41.8986,12.4683],t:["street"],p:"€",when:"Horaires à vérifier.",d:"Le temple du supplì (croquette de riz romaine) — idéal entre Saint-Ange et Navona."},
- {id:"r_mercato",n:"Mercato Centrale Roma",q:"Termini",addr:"Via Giovanni Giolitti 36, Roma",ll:[41.8994,12.5011],t:["pizza","charc","street"],p:"€",when:"Dans la gare Termini · horaires à vérifier.",d:"Halle gourmande avec comptoirs d'artisans, sur la ligne de métro : pratique le samedi soir à l'arrivée ou mardi avant de partir."},
- {id:"r_carbonara",n:"La Carbonara",q:"Monti",addr:"Via Panisperna 214, Roma",ll:[41.8968,12.4918],t:["trattoria"],p:"€€",when:"Horaires à vérifier.",d:"Trattoria historique de Monti (dîner Jour 1)."},
- {id:"r_trescalini",n:"Ai Tre Scalini",q:"Monti",addr:"Via Panisperna 251, Roma",ll:[41.8962,12.4928],t:["charc","burrata"],p:"€€",when:"Soir · horaires à vérifier.",d:"Bar à vin couvert de lierre : planches de salumi et fromages, apéritif romantique."},
- {id:"r_armando",n:"Armando al Pantheon",q:"Panthéon",addr:"Salita de' Crescenzi 31, Roma",ll:[41.8990,12.4763],t:["trattoria"],p:"€€",when:"Réservation indispensable · horaires à vérifier.",d:"Trattoria familiale classique à 50 m du Panthéon."},
- {id:"r_francesco",n:"Da Francesco",q:"Navona",addr:"Piazza del Fico 29, Roma",ll:[41.8998,12.4707],t:["pizza","trattoria"],p:"€",when:"Horaires à vérifier.",d:"Pizzas et plats romains sur une jolie placette près de Navona."},
- {id:"r_giolitti",n:"Giolitti",q:"Panthéon",addr:"Via degli Uffici del Vicario 40, Roma",ll:[41.9008,12.4782],t:["sweet"],p:"€",when:"Horaires à vérifier.",d:"Glacier historique (depuis 1900)."},
- {id:"r_eustachio",n:"Sant'Eustachio Il Caffè",q:"Panthéon",addr:"Piazza di Sant'Eustachio 82, Roma",ll:[41.8983,12.4752],t:["sweet"],p:"€",when:"Horaires à vérifier.",d:"Café historique : le « gran caffè » crémeux, à boire au comptoir."},
- {id:"r_teatro",n:"Gelateria del Teatro",q:"Navona",addr:"Via dei Coronari 65, Roma",ll:[41.9012,12.4707],t:["sweet"],p:"€",when:"Horaires à vérifier.",d:"Glaces artisanales originales dans la ruelle la plus charmante du centre."}
+ {id:"r_roscioli",n:"Salumeria Roscioli",q:"Campo de' Fiori",addr:"Via dei Giubbonari 21, Roma",ll:[41.8940,12.4738],t:["charc","burrata","trattoria"],p:"€€€",star:1,dish:"Burrata",m:["burrata","tagliere","crudo","carbonara","coperto"],when:"Lun–sam 12h30–16h et 19h–minuit · FERMÉ DIMANCHE. Réservation indispensable.",d:"La référence : charcuteries d'exception, burrata des Pouilles, carbonara. Élue meilleure trattoria d'Italie (50 Top Italy 2026)."},
+ {id:"r_viola",n:"Antica Norcineria Viola",q:"Campo de' Fiori",addr:"Campo de' Fiori 43, Roma",ll:[41.8957,12.4721],t:["charc","takeaway"],p:"€",dish:"Prosciutto",m:["crudo","guanciale","pecorino","panino"],when:"Horaires à vérifier.",d:"Charcuterie historique (depuis 1890) : salami à la truffe, guanciale, prosciutto, panini."},
+ {id:"r_forno",n:"Antico Forno Roscioli",q:"Campo de' Fiori",addr:"Via dei Chiavari 34, Roma",ll:[41.8944,12.4742],t:["pizza","takeaway","pastry"],p:"€",star:1,dish:"Pizza_al_taglio",m:["bianca","taglio","suppli","maritozzo"],when:"Horaires à vérifier.",d:"Boulangerie mythique : pizza bianca, pizza rossa al taglio, maritozzi."},
+ {id:"r_campo",n:"Forno Campo de' Fiori",q:"Campo de' Fiori",addr:"Campo de' Fiori 22, Roma",ll:[41.8958,12.4719],t:["pizza","takeaway"],p:"€",dish:"Pizza_al_taglio",m:["bianca","taglio"],when:"Fermé dimanche (à vérifier).",d:"Four historique de la place : pizza bianca chaude à manger en marchant."},
+ {id:"r_emma",n:"Emma",q:"Campo de' Fiori",addr:"Via del Monte della Farina 28, Roma",ll:[41.8947,12.4754],t:["pizza","burrata","charc"],p:"€€",dish:"Pizza",m:["margherita","fiori","burrata","fritti","coperto"],when:"Réserver · horaires à vérifier.",d:"Pizza romaine fine saluée par Gambero Rosso, antipasti de salumi et burrata."},
+ {id:"r_fortunata",n:"Osteria da Fortunata",q:"Campo de' Fiori",addr:"Via del Pellegrino 11, Roma",ll:[41.8963,12.4707],t:["trattoria"],p:"€€",dish:"Cacio_e_pepe",m:["cacio","carbonara","amatriciana","coperto"],when:"Horaires à vérifier · file fréquente.",d:"Pâtes fraîches roulées en vitrine par les « nonne »."},
+ {id:"r_goccetto",n:"Il Goccetto",q:"Navona",addr:"Via dei Banchi Vecchi 14, Roma",ll:[41.8976,12.4688],t:["drink","charc"],p:"€€",dish:"Prosciutto",m:["calice","tagliere","burrata"],when:"Soir · horaires à vérifier.",d:"Bar à vin à l'ancienne : des centaines de références, planches de charcuterie."},
+ {id:"r_supplizio",n:"Supplizio",q:"Navona",addr:"Via dei Banchi Vecchi 143, Roma",ll:[41.8986,12.4683],t:["takeaway"],p:"€",dish:"Supplì",m:["suppli","fritti"],when:"Horaires à vérifier.",d:"Le temple du supplì, entre Saint-Ange et Navona."},
+ {id:"r_francesco",n:"Da Francesco",q:"Navona",addr:"Piazza del Fico 29, Roma",ll:[41.8998,12.4707],t:["pizza","trattoria"],p:"€",dish:"Pizza",m:["margherita","diavola","amatriciana","coperto"],when:"Horaires à vérifier.",d:"Pizzas et plats romains sur une jolie placette près de Navona."},
+ {id:"r_teatro",n:"Gelateria del Teatro",q:"Navona",addr:"Via dei Coronari 65, Roma",ll:[41.9012,12.4707],t:["gelato"],p:"€",dish:"Gelato",m:["coppetta","pistacchio","nocciola"],when:"Horaires à vérifier.",d:"Glaces artisanales aux parfums originaux, dans la plus jolie ruelle du centre."},
+ {id:"r_armando",n:"Armando al Pantheon",q:"Panthéon",addr:"Salita de' Crescenzi 31, Roma",ll:[41.8990,12.4763],t:["trattoria"],p:"€€",dish:"Carbonara",m:["gricia","carciofi","coda","coperto"],when:"Réservation indispensable · fermé dimanche (à vérifier).",d:"Trattoria familiale classique depuis 1961, à 50 m du Panthéon."},
+ {id:"r_giolitti",n:"Giolitti",q:"Panthéon",addr:"Via degli Uffici del Vicario 40, Roma",ll:[41.9008,12.4782],t:["gelato","pastry"],p:"€",dish:"Gelato",m:["coppetta","pistacchio","panna"],when:"Horaires à vérifier.",d:"Glacier historique (depuis 1900), chantilly maison."},
+ {id:"r_eustachio",n:"Sant'Eustachio Il Caffè",q:"Panthéon",addr:"Piazza di Sant'Eustachio 82, Roma",ll:[41.8983,12.4752],t:["cafe"],p:"€",star:1,dish:"Espresso",m:["caffe","cappuccino","banco"],when:"Horaires à vérifier.",d:"Café torréfié au feu de bois depuis 1938 : le « gran caffè » crémeux."},
+ {id:"r_tazza",n:"Tazza d'Oro",q:"Panthéon",addr:"Via degli Orfani 84, Roma",ll:[41.8994,12.4771],t:["cafe"],p:"€",dish:"Granita",m:["granita","caffe","banco"],when:"Horaires à vérifier.",d:"Torréfacteur à côté du Panthéon, célèbre pour sa granita di caffè con panna."},
+ {id:"r_boccione",n:"Pasticceria Boccione",q:"Ghetto",addr:"Via del Portico d'Ottavia 1, Roma",ll:[41.8924,12.4782],t:["pastry"],p:"€",star:1,dish:"Crostata",m:["ricotta","pizzaebraica"],when:"FERMÉ LE SAMEDI (shabbat) · horaires à vérifier.",d:"Minuscule pâtisserie juive romaine : tarte ricotta-griottes et « pizza ebraica »."},
+ {id:"r_pompi",n:"Pompi",q:"Place d'Espagne",addr:"Via della Croce 82, Roma",ll:[41.9061,12.4805],t:["pastry","takeaway"],p:"€",dish:"Tiramisu",m:["tiramisu"],when:"Horaires à vérifier.",d:"Le tiramisù le plus connu de Rome, en pot à emporter (classique, fraise, pistache)."},
+ {id:"r_guerra",n:"Pastificio Guerra",q:"Place d'Espagne",addr:"Via della Croce 8, Roma",ll:[41.9067,12.4786],t:["takeaway","trattoria"],p:"€",dish:"Cacio_e_pepe",m:["cacio","amatriciana","acqua"],when:"Midi et soir · horaires à vérifier.",d:"Pâtes fraîches du jour en barquette, très bon marché (≈ 5–6 €), près de la place d'Espagne."},
+ {id:"r_hostaria",n:"Hostaria Romana",q:"Trevi",addr:"Via del Boccaccio 1, Roma",ll:[41.9030,12.4876],t:["trattoria"],p:"€€",dish:"Saltimbocca",m:["carbonara","saltimbocca","carciofi","coperto"],when:"Réserver · horaires à vérifier.",d:"Cuisine romaine généreuse entre Trevi et Barberini (idéal J2 soir)."},
+ {id:"r_romana",n:"La Romana",q:"Repubblica",addr:"Via Venti Settembre 60, Roma",ll:[41.9058,12.4979],t:["gelato"],p:"€",dish:"Gelato",m:["coppetta","panna","pistacchio"],when:"Horaires à vérifier.",d:"Gelateria réputée : cornet nappé de chocolat fondu, chantilly offerte."},
+ {id:"r_comeillatte",n:"Come il Latte",q:"Repubblica",addr:"Via Silvio Spaventa 24, Roma",ll:[41.9051,12.4964],t:["gelato"],p:"€",dish:"Gelato",m:["coppetta","fiordilatte","panna"],when:"Horaires à vérifier.",d:"Glaces très crémeuses, cornet tapissé de chocolat chaud."},
+ {id:"r_pinsere",n:"Pinsere",q:"Repubblica",addr:"Via Flavia 98, Roma",ll:[41.9068,12.4962],t:["pizza","takeaway"],p:"€",dish:"Pizza_al_taglio",m:["taglio"],when:"Midi surtout · horaires à vérifier.",d:"Pinsa romaine individuelle à emporter, près de Termini."},
+ {id:"r_mercato",n:"Mercato Centrale Roma",q:"Termini",addr:"Via Giovanni Giolitti 36, Roma",ll:[41.8994,12.5011],t:["pizza","takeaway","charc"],p:"€",dish:"Pizza_al_taglio",m:["taglio","panino","porchetta","birra"],when:"Dans la gare Termini · horaires à vérifier.",d:"Halle gourmande d'artisans sur la ligne de métro : pratique tard le soir."},
+ {id:"r_regoli",n:"Pasticceria Regoli",q:"Esquilino",addr:"Via dello Statuto 60, Roma",ll:[41.8949,12.5033],t:["pastry"],p:"€",star:1,dish:"Maritozzo",m:["maritozzo","cornetto","bigne","cappuccino"],when:"Fermé le mardi (à vérifier) · métro A Vittorio Emanuele.",d:"Pâtisserie historique (1916), réputée pour avoir les meilleurs maritozzi de Rome."},
+ {id:"r_carbonara",n:"La Carbonara",q:"Monti",addr:"Via Panisperna 214, Roma",ll:[41.8968,12.4918],t:["trattoria"],p:"€€",dish:"Carbonara",m:["carbonara","amatriciana","saltimbocca","coperto"],when:"Horaires à vérifier.",d:"Trattoria historique de Monti (dîner J1)."},
+ {id:"r_trescalini",n:"Ai Tre Scalini",q:"Monti",addr:"Via Panisperna 251, Roma",ll:[41.8962,12.4928],t:["drink","charc","burrata"],p:"€€",dish:"Prosciutto",m:["calice","tagliere","burrata","spritz"],when:"Soir · horaires à vérifier.",d:"Bar à vin couvert de lierre : planches de salumi et fromages, apéro romantique."},
+ {id:"r_taverna",n:"La Taverna dei Fori Imperiali",q:"Monti",addr:"Via della Madonna dei Monti 9, Roma",ll:[41.8946,12.4891],t:["trattoria"],p:"€€",star:1,dish:"Carbonara",m:["carbonara","cacio","saltimbocca","tiramisu","coperto"],when:"Réserver · fermé le mardi (à vérifier).",d:"Trattoria familiale très prisée entre le Forum et Monti (idéal J1)."},
+ {id:"r_fatamorgana",n:"Fatamorgana Monti",q:"Monti",addr:"Piazza degli Zingari 5, Roma",ll:[41.8962,12.4934],t:["gelato"],p:"€",dish:"Gelato",m:["coppetta","pistacchio"],when:"Horaires à vérifier.",d:"Glaces artisanales aux ingrédients naturels, parfums originaux."},
+ {id:"r_drinkkong",n:"Drink Kong",q:"Monti",addr:"Piazza di San Martino ai Monti 8, Roma",ll:[41.8958,12.4977],t:["drink"],p:"€€€",star:1,dish:"Negroni",m:["negroni","spritz"],when:"Soir uniquement · horaires à vérifier.",d:"Bar à cocktails classé parmi les meilleurs du monde, ambiance néon."},
+ {id:"r_cavour313",n:"Cavour 313",q:"Monti / Forum",addr:"Via Cavour 313, Roma",ll:[41.8930,12.4908],t:["drink","charc"],p:"€€",dish:"Prosciutto",m:["calice","tagliere","vino"],when:"Horaires à vérifier.",d:"Enoteca historique à deux pas du Forum, parfaite après la visite."},
+ {id:"r_rioni",n:"Li Rioni",q:"Colisée",addr:"Via dei Santi Quattro 24, Roma",ll:[41.8886,12.4967],t:["pizza"],p:"€",dish:"Pizza",m:["margherita","fritti","suppli","birra"],when:"Soir · horaires à vérifier.",d:"Pizzeria romaine animée à 5 min du Colisée."},
+ {id:"r_luzzi",n:"Trattoria Luzzi",q:"Colisée",addr:"Via di S. Giovanni in Laterano 88, Roma",ll:[41.8891,12.4960],t:["trattoria","pizza"],p:"€",dish:"Amatriciana",m:["carbonara","amatriciana","margherita","coperto"],when:"Horaires à vérifier · bondé.",d:"Trattoria populaire et bon marché près du Colisée."},
+ {id:"r_sorpasso",n:"Il Sorpasso",q:"Prati (Vatican)",addr:"Via Properzio 31, Roma",ll:[41.9063,12.4643],t:["charc","burrata","trattoria","drink"],p:"€€",star:1,dish:"Burrata",m:["tagliere","burrata","carbonara","calice"],when:"Idéal déjeuner J2 · horaires à vérifier.",d:"Bistrot-bar à vin : grandes planches de salumi, burrata, pâtes maison."},
+ {id:"r_pizzarium",n:"Pizzarium Bonci",q:"Prati (Vatican)",addr:"Via della Meloria 43, Roma",ll:[41.9070,12.4475],t:["pizza","takeaway"],p:"€",star:1,dish:"Pizza_al_taglio",m:["taglio","suppli"],when:"Horaires à vérifier · peu de places assises.",d:"La pizza al taglio de Gabriele Bonci, à 10 min des Musées du Vatican."},
+ {id:"r_sciascia",n:"Sciascia Caffè 1919",q:"Prati (Vatican)",addr:"Via Fabio Massimo 80/A, Roma",ll:[41.9075,12.4625],t:["cafe","pastry"],p:"€",dish:"Espresso",m:["caffe","cappuccino","cornetto"],when:"Matin idéal (J2 avant les Musées) · horaires à vérifier.",d:"Café historique : caffè au chocolat fondu, cornetti."},
+ {id:"r_enzo",n:"Da Enzo al 29",q:"Trastevere",addr:"Via dei Vascellari 29, Roma",ll:[41.8881,12.4778],t:["trattoria"],p:"€€",star:1,dish:"Carbonara",m:["carbonara","cacio","carciofi","tiramisu","coperto"],when:"FERMÉ DIMANCHE · sans réservation, arriver avant l'ouverture.",d:"Trattoria culte du Trastevere."},
+ {id:"r_tonnarello",n:"Tonnarello",q:"Trastevere",addr:"Via della Paglia 1, Roma",ll:[41.8894,12.4692],t:["trattoria"],p:"€€",dish:"Cacio_e_pepe",m:["cacio","carbonara","polpette","coperto"],when:"Sans réservation (file) · horaires à vérifier.",d:"Trattoria animée, tonnarelli maison servis dans la poêle."},
+ {id:"r_seu",n:"Seu Pizza (Illuminati)",q:"Trastevere",addr:"Via Angelo Bargoni 10, Roma",ll:[41.8819,12.4736],t:["pizza"],p:"€€",star:1,dish:"Pizza",m:["margherita","fritti","suppli"],when:"Soir · réservation conseillée.",d:"2e meilleure pizzeria d'Italie (50 Top Pizza 2026). Pâte aérienne, garnitures créatives."},
+ {id:"r_marmi",n:"Ai Marmi",q:"Trastevere",addr:"Viale di Trastevere 53, Roma",ll:[41.8862,12.4728],t:["pizza"],p:"€",dish:"Pizza",m:["diavola","margherita","fritti"],when:"Horaires à vérifier.",d:"Depuis 1933, tables de marbre, pizza fine au feu de bois."},
+ {id:"r_darpoeta",n:"Dar Poeta",q:"Trastevere",addr:"Vicolo del Bologna 45, Roma",ll:[41.8923,12.4691],t:["pizza"],p:"€",dish:"Pizza",m:["margherita","diavola","bufala"],when:"Horaires à vérifier.",d:"Pizzeria populaire du Trastevere, calzone Nutella-ricotta en dessert."},
+ {id:"r_suppliroma",n:"Supplì Roma",q:"Trastevere",addr:"Via di San Francesco a Ripa 137, Roma",ll:[41.8874,12.4740],t:["takeaway","pizza"],p:"€",dish:"Supplì",m:["suppli","taglio"],when:"Fermé dimanche (à vérifier).",d:"Supplì et pizza au poids, adresse culte du Trastevere."},
+ {id:"r_trapitrast",n:"Trapizzino Trastevere",q:"Trastevere",addr:"Piazza Trilussa 46, Roma",ll:[41.8916,12.4696],t:["takeaway"],p:"€",dish:"Supplì",m:["suppli","polpette"],when:"Horaires à vérifier.",d:"Triangles de pizza garnis de plats romains mijotés."},
+ {id:"r_freni",n:"Freni e Frizioni",q:"Trastevere",addr:"Via del Politeama 4, Roma",ll:[41.8910,12.4705],t:["drink"],p:"€€",dish:"Negroni",m:["spritz","aperitivo","negroni"],when:"Soir · horaires à vérifier.",d:"Ancien garage devenu le QG de l'aperitivo du Trastevere."},
+ {id:"r_maritozzaro",n:"Il Maritozzaro",q:"Trastevere",addr:"Via Ettore Rolli 50, Roma",ll:[41.8785,12.4712],t:["pastry"],p:"€",dish:"Maritozzo",m:["maritozzo","cornetto"],when:"Ouvert tard · horaires à vérifier.",d:"Spécialiste du maritozzo à la crème, le soir après la fête."},
+ {id:"r_remo",n:"Da Remo",q:"Testaccio",addr:"Piazza di Santa Maria Liberatrice 44, Roma",ll:[41.8797,12.4761],t:["pizza"],p:"€",dish:"Pizza",m:["marinara","margherita","diavola","suppli"],when:"Soir · sans réservation (file).",d:"Pizzeria romaine historique (1976), pâte ultra-fine."},
+ {id:"r_felice",n:"Felice a Testaccio",q:"Testaccio",addr:"Via Mastro Giorgio 29, Roma",ll:[41.8790,12.4747],t:["trattoria"],p:"€€",star:1,dish:"Cacio_e_pepe",m:["cacio","abbacchio","tiramisu","coperto"],when:"Réserver · horaires à vérifier.",d:"La star de Testaccio : cacio e pepe mélangée à table."},
+ {id:"r_volpetti",n:"Volpetti",q:"Testaccio",addr:"Via Marmorata 47, Roma",ll:[41.8789,12.4775],t:["charc","burrata","takeaway"],p:"€€",dish:"Prosciutto",m:["crudo","burrata","pecorino","mortadella"],when:"Épicerie · fermé dimanche probable.",d:"Épicerie fine mythique : jambons, fromages, burrata — à goûter ou à rapporter."},
+ {id:"r_trapizzino",n:"Trapizzino Testaccio",q:"Testaccio",addr:"Via Giovanni Branca 88, Roma",ll:[41.8798,12.4752],t:["takeaway"],p:"€",dish:"Supplì",m:["suppli","polpette"],when:"Horaires à vérifier.",d:"L'adresse d'origine du trapizzino."},
+ {id:"r_mordievai",n:"Mordi e Vai",q:"Testaccio",addr:"Mercato di Testaccio, Via Beniamino Franklin, Roma",ll:[41.8762,12.4740],t:["takeaway"],p:"€",dish:"Porchetta",m:["panino","porchetta"],when:"Marché : lun–sam journée, FERMÉ DIMANCHE.",d:"Panini garnis de plats romains mijotés, au marché couvert de Testaccio."},
+ {id:"r_formula",n:"Formula Uno",q:"San Lorenzo (près hôtel)",addr:"Via degli Equi 13, Roma",ll:[41.8970,12.5136],t:["pizza"],p:"€",dish:"Pizza",m:["margherita","fritti","suppli","birra"],when:"Soir uniquement · à vérifier.",d:"Pizzeria romaine populaire de San Lorenzo, sur le chemin de l'hôtel."}
 ];
 const SPOTS=[
  {id:"s_aranci",n:"Jardin des Orangers",it:"Giardino degli Aranci",addr:"Piazza Pietro d'Illiria, Roma",ll:[41.8850,12.4797],k:["romance"],d:"Terrasse plantée d'orangers sur l'Aventin, vue sur les coupoles et Saint-Pierre. LE spot du coucher de soleil (≈ 16h40).",when:"Accès libre · horaires d'ouverture à vérifier."},
@@ -620,6 +686,53 @@ const SPOTS=[
  {id:"s_torlonia",n:"Villa Torlonia",it:"Villa Torlonia",addr:"Via Nomentana 70, Roma",ll:[41.9145,12.5115],k:["voir"],d:"Parc et villas (Casina delle Civette) tout près de l'hôtel.",when:"Parc libre · musées : horaires à vérifier."},
  {id:"s_santangelo",n:"Pont Saint-Ange de nuit",it:"Ponte Sant'Angelo",addr:"Ponte Sant'Angelo, Roma",ll:[41.9019,12.4663],k:["romance"],d:"Les anges du Bernin et le château illuminé : magique le soir.",when:"Accès libre."}
 ];
+const SPOT_WIKI={s_aranci:"Giardino_degli_Aranci",s_serrure:"Villa_del_Priorato_di_Malta",s_gianicolo:"Janiculum",s_fontanone:"Fontana_dell'Acqua_Paola",s_pincio:"Pincian_Hill",s_sisto:"Ponte_Sisto",s_tiberina:"Tiber_Island",s_coronari:"Via_dei_Coronari",s_tartarughe:"Turtle_Fountain",s_smt:"Santa_Maria_in_Trastevere",s_bocca:"Bocca_della_Verità",s_circo:"Circus_Maximus",s_ghetto:"Roman_Ghetto",s_argentina:"Largo_di_Torre_Argentina",s_campo:"Campo_de'_Fiori",s_spagna:"Spanish_Steps",s_borghese:"Villa_Borghese_gardens",s_vincoli:"San_Pietro_in_Vincoli",s_traiano:"Trajan's_Market",s_clemente:"Basilica_of_San_Clemente",s_smm:"Santa_Maria_Maggiore",s_vittoria:"Santa_Maria_della_Vittoria",s_coppede:"Quartiere_Coppedè",s_torlonia:"Villa_Torlonia,_Rome",s_santangelo:"Ponte_Sant'Angelo"};
+SPOTS.forEach(s=>{s.wiki=SPOT_WIKI[s.id];if(["s_bocca","s_circo","s_spagna","s_smm","s_clemente","s_vincoli","s_traiano","s_argentina"].includes(s.id))s.big=1});
+const MONS=[
+ ["m_palatin","Mont Palatin","Palatino","Via di San Gregorio 30",41.8892,12.4875,"Palatine_Hill","Colline où Rome serait née (Romulus, 753 av. J.-C.) ; ruines des palais impériaux et vue sur le Cirque Maxime.","Inclus dans le billet Colisée-Forum."],
+ ["m_constantin","Arc de Constantin","Arco di Costantino","Piazza del Colosseo",41.8898,12.4906,"Arch_of_Constantine","Arc de triomphe de 315 apr. J.-C. célébrant la victoire de Constantin au pont Milvius ; réemploie des reliefs plus anciens.","Visible librement."],
+ ["m_domus","Domus Aurea","Domus Aurea","Via della Domus Aurea 1",41.8913,12.4952,"Domus_Aurea","Le « palais doré » de Néron (après l'incendie de 64), enfoui sous la colline Oppius ; visites guidées en réalité virtuelle.","Sur réservation, jours limités — à vérifier."],
+ ["m_fori","Forums impériaux","Fori Imperiali","Via dei Fori Imperiali",41.8946,12.4874,"Imperial_fora","Forums de César, Auguste, Nerva et Trajan, construits entre 46 av. et 113 apr. J.-C., visibles depuis l'avenue.","Vue libre depuis la rue."],
+ ["m_colonne","Colonne Trajane","Colonna Traiana","Via dei Fori Imperiali",41.8958,12.4843,"Trajan's_Column","Colonne de 113 apr. J.-C. : une frise sculptée de 200 m raconte la conquête de la Dacie.","Visible librement."],
+ ["m_musei","Musées du Capitole","Musei Capitolini","Piazza del Campidoglio 1",41.8930,12.4826,"Capitoline_Museums","Plus anciens musées publics du monde (1471) : Louve capitoline, statue équestre de Marc Aurèle.","Payant — horaires à vérifier."],
+ ["m_aracoeli","Santa Maria in Aracoeli","Santa Maria in Aracoeli","Scala dell'Arce Capitolina 12",41.8937,12.4834,"Santa_Maria_in_Aracoeli","Église au sommet de 124 marches sur le Capitole, plafond à caissons dorés.","Entrée gratuite."],
+ ["m_mamertine","Prison Mamertine","Carcere Mamertino","Clivo Argentario 1",41.8932,12.4846,"Mamertine_Prison","Cachot antique au pied du Capitole où, selon la tradition, saint Pierre fut enfermé.","Payant — à vérifier."],
+ ["m_marcello","Théâtre de Marcellus","Teatro di Marcello","Via del Teatro di Marcello",41.8918,12.4797,"Theatre_of_Marcellus","Théâtre inauguré par Auguste (13 av. J.-C.), modèle du Colisée, surmonté d'un palais Renaissance.","Vue extérieure libre."],
+ ["m_ercole","Temple d'Hercule Vainqueur","Tempio di Ercole Vincitore","Piazza della Bocca della Verità",41.8887,12.4807,"Temple_of_Hercules_Victor","Temple rond du IIe siècle av. J.-C., le plus ancien édifice en marbre conservé à Rome.","Vue extérieure."],
+ ["m_caracalla","Thermes de Caracalla","Terme di Caracalla","Viale delle Terme di Caracalla",41.8790,12.4924,"Baths_of_Caracalla","Thermes géants de 216 apr. J.-C. pour 1 600 baigneurs ; murs de 30 m et mosaïques.","Payant — fermé lundi, horaires d'hiver à vérifier."],
+ ["m_gesu","Église du Gesù","Chiesa del Gesù","Piazza del Gesù",41.8958,12.4799,"Church_of_the_Gesù","Église-mère des jésuites (1584), plafond en trompe-l'œil qui semble s'ouvrir sur le ciel.","Entrée gratuite."],
+ ["m_minerva","Santa Maria sopra Minerva","Santa Maria sopra Minerva","Piazza della Minerva 42",41.8979,12.4778,"Santa_Maria_sopra_Minerva","Seule église gothique de Rome : voûte bleue étoilée, Christ de Michel-Ange ; éléphant du Bernin sur la place.","Entrée gratuite."],
+ ["m_luigi","Saint-Louis-des-Français","San Luigi dei Francesi","Piazza di San Luigi de' Francesi 5",41.8996,12.4746,"San_Luigi_dei_Francesi","Église nationale française : trois chefs-d'œuvre du Caravage sur la vie de saint Matthieu.","Gratuit — fermé pendant les offices, pièces pour éclairer les toiles."],
+ ["m_ignazio","Saint-Ignace-de-Loyola","Sant'Ignazio","Piazza di Sant'Ignazio",41.8990,12.4797,"Sant'Ignazio,_Rome","Fausse coupole peinte en trompe-l'œil par Andrea Pozzo : placez-vous sur le disque au sol.","Entrée gratuite."],
+ ["m_colonna","Colonne de Marc Aurèle","Piazza Colonna","Piazza Colonna",41.9008,12.4800,"Column_of_Marcus_Aurelius","Colonne de 193 apr. J.-C. sculptée des campagnes de Marc Aurèle, devant le palais Chigi.","Visible librement."],
+ ["m_montecitorio","Palais Montecitorio","Palazzo Montecitorio","Piazza di Monte Citorio",41.9010,12.4788,"Palazzo_Montecitorio","Chambre des députés, façade du Bernin et obélisque qui servait de cadran solaire à Auguste.","Visites ponctuelles."],
+ ["m_doria","Galerie Doria Pamphilj","Galleria Doria Pamphilj","Via del Corso 305",41.8977,12.4815,"Doria_Pamphilj_Gallery","Collection princière privée : portrait d'Innocent X par Vélasquez, Caravage, galerie des glaces.","Payant — horaires à vérifier."],
+ ["m_farnese","Palais Farnèse","Palazzo Farnese","Piazza Farnese",41.8949,12.4709,"Palazzo_Farnese","Palais Renaissance achevé par Michel-Ange, siège de l'ambassade de France.","Visites guidées sur réservation."],
+ ["m_farnesina","Villa Farnesina","Villa Farnesina","Via della Lungara 230",41.8935,12.4670,"Villa_Farnesina","Villa Renaissance aux fresques de Raphaël (Triomphe de Galatée).","Payant — horaires à vérifier."],
+ ["m_altemps","Palazzo Altemps","Palazzo Altemps","Piazza di Sant'Apollinare 46",41.9010,12.4736,"Palazzo_Altemps","Musée national romain : sculptures antiques (trône Ludovisi) près de Navona.","Payant — fermé lundi."],
+ ["m_arapacis","Ara Pacis","Ara Pacis Augustae","Lungotevere in Augusta",41.9062,12.4755,"Ara_Pacis","Autel de la Paix d'Auguste (9 av. J.-C.), protégé par le pavillon moderne de Richard Meier.","Payant — horaires à vérifier."],
+ ["m_augusto","Mausolée d'Auguste","Mausoleo di Augusto","Piazza Augusto Imperatore",41.9060,12.4763,"Mausoleum_of_Augustus","Tombeau circulaire du premier empereur, rouvert après une longue restauration.","Réservation — à vérifier."],
+ ["m_popolo","Piazza del Popolo","Piazza del Popolo","Piazza del Popolo",41.9107,12.4763,"Piazza_del_Popolo","Grande place néoclassique, obélisque égyptien, églises jumelles ; Caravage à Santa Maria del Popolo.","Accès libre."],
+ ["m_trinita","Trinité-des-Monts","Trinità dei Monti","Piazza della Trinità dei Monti",41.9062,12.4836,"Trinità_dei_Monti","Église française au sommet de l'escalier d'Espagne, vue plongeante sur la Via Condotti.","Entrée gratuite."],
+ ["m_galborghese","Galerie Borghèse","Galleria Borghese","Piazzale Scipione Borghese 5",41.9142,12.4922,"Galleria_Borghese","Le Bernin (Apollon et Daphné, Enlèvement de Proserpine) et six Caravage dans une villa de 1613.","Réservation obligatoire — fermé lundi."],
+ ["m_barberini","Palazzo Barberini","Palazzo Barberini","Via delle Quattro Fontane 13",41.9034,12.4903,"Palazzo_Barberini","Galerie d'art ancien : la Fornarina de Raphaël, Judith du Caravage, plafond de Pierre de Cortone.","Payant — fermé lundi."],
+ ["m_cappuccini","Crypte des Capucins","Cripta dei Cappuccini","Via Vittorio Veneto 27",41.9046,12.4885,"Capuchin_Crypt","Chapelles décorées avec les ossements de 3 700 frères capucins.","Payant — à vérifier."],
+ ["m_tritone","Fontaine du Triton","Fontana del Tritone","Piazza Barberini",41.9037,12.4886,"Triton_Fountain","Fontaine du Bernin (1643), juste à la sortie du métro Barberini.","Visible librement."],
+ ["m_quattro","San Carlo alle Quattro Fontane","San Carlino","Via del Quirinale 23",41.9015,12.4904,"San_Carlo_alle_Quattro_Fontane","Petite église ovale de Borromini, chef-d'œuvre baroque, au carrefour des Quatre Fontaines.","Horaires à vérifier."],
+ ["m_andrea","Sant'Andrea al Quirinale","Sant'Andrea al Quirinale","Via del Quirinale 30",41.9007,12.4881,"Sant'Andrea_al_Quirinale","La « perle du Bernin » : église ovale dorée et lumineuse.","Horaires à vérifier."],
+ ["m_quirinal","Palais du Quirinal","Palazzo del Quirinale","Piazza del Quirinale",41.8996,12.4871,"Quirinal_Palace","Résidence du président de la République ; place panoramique avec obélisque et statues des Dioscures.","Place libre ; palais sur réservation."],
+ ["m_angeli","Santa Maria degli Angeli","Santa Maria degli Angeli e dei Martiri","Piazza della Repubblica",41.9030,12.4972,"Santa_Maria_degli_Angeli_e_dei_Martiri","Église aménagée par Michel-Ange dans la grande salle des thermes de Dioclétien ; méridienne au sol.","Entrée gratuite."],
+ ["m_massimo","Palazzo Massimo","Museo Nazionale Romano","Largo di Villa Peretti 2",41.9014,12.4985,"Palazzo_Massimo_alle_Terme","Musée national romain : fresques de la villa de Livie, Boxeur au repos.","Payant — fermé lundi."],
+ ["m_lateran","Saint-Jean-de-Latran","San Giovanni in Laterano","Piazza di San Giovanni in Laterano 4",41.8859,12.5057,"Archbasilica_of_Saint_John_Lateran","Cathédrale de Rome, « mère de toutes les églises », plus ancienne basilique d'Occident.","Entrée gratuite."],
+ ["m_scala","Scala Santa","Scala Santa","Piazza di San Giovanni in Laterano 14",41.8873,12.5068,"Scala_Sancta","28 marches qu'on monte à genoux, réputées venir du palais de Ponce Pilate.","Horaires à vérifier."],
+ ["m_sabina","Santa Sabina","Santa Sabina","Piazza Pietro d'Illiria 1",41.8844,12.4797,"Santa_Sabina","Basilique paléochrétienne du Ve siècle, porte en cyprès sculptée, voisine du Jardin des Orangers.","Entrée gratuite."],
+ ["m_piramide","Pyramide de Cestius","Piramide Cestia","Piazzale Ostiense",41.8764,12.4808,"Pyramid_of_Cestius","Tombeau en forme de pyramide d'un magistrat romain (vers 12 av. J.-C.), sortie du métro Piramide.","Visible librement."],
+ ["m_testaccio","Marché de Testaccio","Mercato di Testaccio","Via Beniamino Franklin",41.8762,12.4740,"Testaccio","Marché couvert populaire, stands de street food romaine.","Lun–sam, fermé dimanche."],
+ ["m_lorenzo","Saint-Laurent-hors-les-Murs","San Lorenzo fuori le Mura","Piazzale del Verano 3",41.9025,12.5214,"Basilica_of_Saint_Lawrence_outside_the_Walls","Basilique sur la tombe du martyr saint Laurent, à 15 min à pied de l'hôtel.","Entrée gratuite."],
+ ["m_verano","Cimetière du Verano","Cimitero del Verano","Piazzale del Verano",41.9033,12.5245,"Campo_Verano","Cimetière monumental du XIXe siècle, véritable musée de sculptures en plein air.","Accès libre."],
+ ["m_portapia","Porta Pia","Porta Pia","Piazzale di Porta Pia",41.9093,12.5011,"Porta_Pia","Dernière œuvre architecturale de Michel-Ange ; la brèche de 1870 marque l'unité italienne.","Visible librement."]
+];
+MONS.forEach(([id,n,it,addr,a,b,wiki,d,when])=>SPOTS.push({id,n,it,addr:addr+", Roma",ll:[a,b],k:["voir"],big:1,wiki,d,when}));
 const VARS={
  1:[
   {t:"Aventin romantique au coucher du soleil",tag:"❤️ Romantique",d:"Après Piazza Venezia (≈15h30), au lieu de Monti : Bouche de la Vérité, Cirque Maxime, coucher de soleil au Jardin des Orangers (≈16h40), trou de serrure, puis dîner à Testaccio. Retour : métro B Piramide direction Rebibbia → Tiburtina (8 arrêts, 1 BIT).",pts:["c4","s_bocca","s_circo","s_aranci","s_serrure","r_felice","pir"]},
@@ -716,7 +829,7 @@ function setImg(el,url,bg){
 }
 
 /* ============ ROUTER ============ */
-const PAGES=[["home","Accueil",'<path d="M3 11l9-8 9 8v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/>'],["map","Carte",'<path d="M9 4L3 6v14l6-2 6 2 6-2V4l-6 2-6-2zM9 4v14M15 6v14"/>'],["j1","Jour 1",'<circle cx="12" cy="12" r="9"/><path d="M12 8v8"/>'],["j2","Jour 2",'<circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.5 2.5 0 1 1 4 2L9.5 16h5"/>'],["transports","Transports",'<rect x="5" y="3" width="14" height="14" rx="3"/><path d="M5 11h14M8 21l2-4M16 21l-2-4"/><circle cx="9" cy="14" r=".8"/><circle cx="15" cy="14" r=".8"/>']];
+const PAGES=[["home","Accueil",'<path d="M3 11l9-8 9 8v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/>'],["map","Carte",'<path d="M9 4L3 6v14l6-2 6 2 6-2V4l-6 2-6-2zM9 4v14M15 6v14"/>'],["around","Autour",'<circle cx="12" cy="12" r="3"/><circle cx="12" cy="12" r="8" stroke-dasharray="3 3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/>'],["j1","Jour 1",'<circle cx="12" cy="12" r="9"/><path d="M12 8v8"/>'],["j2","Jour 2",'<circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.5 2.5 0 1 1 4 2L9.5 16h5"/>'],["transports","Transports",'<rect x="5" y="3" width="14" height="14" rx="3"/><path d="M5 11h14M8 21l2-4M16 21l-2-4"/><circle cx="9" cy="14" r=".8"/><circle cx="15" cy="14" r=".8"/>']];
 $("#bnav").innerHTML=PAGES.map(([id,l,ic])=>`<a href="#${id}" data-p="${id}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${ic}</svg>${l}</a>`).join("");
 $("#dnav").innerHTML=[...PAGES.map(p=>[p[0],p[1]]),["explore","Adresses"],["budget","Budget"],["infos","Infos"]].map(([id,l])=>`<a href="#${id}" data-p="${id}">${l}</a>`).join("");
 function route(){
@@ -725,6 +838,8 @@ function route(){
  document.querySelectorAll("[data-p]").forEach(a=>a.classList.toggle("on",a.dataset.p===pg));
  if(pg==="map")initMap();
  if(pg==="infos")loadWx();
+ if(pg==="around")renderAround(true);
+ if(pg==="explore")lazyImgs($("#p-explore"));
  window.scrollTo(0,0);
 }
 addEventListener("hashchange",route);
@@ -786,13 +901,6 @@ let varLayer=null;
 window.varMap=(d,i)=>{location.hash="map";setTimeout(()=>{if(!map)return;if(varLayer)map.removeLayer(varLayer);const v=VARS[d][i],lls=v.pts.map(id=>byId(id).ll);
  varLayer=L.featureGroup([L.polyline(lls,{color:"#db2777",weight:6,dashArray:"10 8"}),...lls.map((ll,k)=>L.marker(ll,{icon:icon(k+1,"","#db2777"),zIndexOffset:1500}).bindPopup(`<div class="pp"><div class="b"><span class="tag p">${v.t}</span><h4 style="margin-top:4px">${byId(v.pts[k]).name}</h4></div></div>`))]).addTo(map);
  map.fitBounds(varLayer.getBounds(),{padding:[60,60]});toast("Variante : "+v.t)},350)};
-function renderExplore(){
- const rf=window._rf||"all",sf=window._sf||"all";
- $("#rChips").innerHTML=[["all","Tout"],...Object.entries(RT),["star","⭐ Coups de cœur"]].map(([k,l])=>`<button data-k="${k}" class="${k===rf?"on":""}">${l}</button>`).join("");
- $("#rList").innerHTML=RESTOS.filter(r=>rf==="all"||(rf==="star"?r.star:r.t.includes(rf))).map(r=>`<div class="card"><div>${r.t.map(t=>`<span class="tag" style="margin:0 4px 4px 0">${RT[t]}</span>`).join("")}</div><h3 style="margin-top:4px;font-size:18px">${r.star?"⭐ ":""}${r.n} <span class="mut sm">${r.p}</span></h3><div class="mut sm">${r.q} · ${esc(r.addr)} · 📏 ${distTxt(r.ll)}</div><p class="sm" style="margin-top:6px">${r.d}</p><div class="warn" style="margin-top:6px">🕘 ${r.when}</div><div class="btns"><a class="btn red" target="_blank" rel="noopener" href="${gmDir(r.n+", "+r.addr,myPos?llS(myPos):null,"walking")}">Y ALLER</a><button class="btn lt" data-copy="${esc(r.n+", "+r.addr)}">COPIER L'ADRESSE</button></div></div>`).join("");
- $("#sChips").innerHTML=[["all","Tout"],["romance","♥ Romantique"],["voir","★ À voir"]].map(([k,l])=>`<button data-k="${k}" class="${k===sf?"on":""}">${l}</button>`).join("");
- $("#sList").innerHTML=SPOTS.filter(x=>sf==="all"||x.k.includes(sf)).map(x=>`<div class="card"><div>${x.k.map(k=>`<span class="tag ${k==="romance"?"p":"t"}" style="margin-right:4px">${k==="romance"?"♥ Romantique":"★ À voir"}</span>`).join("")}</div><h3 style="margin-top:6px;font-size:18px">${x.n}</h3><div class="mut sm">${x.it} · ${esc(x.addr)} · 📏 ${distTxt(x.ll)}</div><p class="sm" style="margin-top:6px">${x.d}</p><p class="sm mut">${x.when}</p><div class="btns"><a class="btn red" target="_blank" rel="noopener" href="${gmDir(x.it+", "+x.addr,myPos?llS(myPos):null,"walking")}">Y ALLER</a><button class="btn lt" data-copy="${esc(x.it+", "+x.addr)}">COPIER L'ADRESSE</button></div></div>`).join("");
-}
 document.addEventListener("click",e=>{const b=e.target.closest("#rChips button,#sChips button");if(!b)return;if(b.parentNode.id==="rChips")window._rf=b.dataset.k;else window._sf=b.dataset.k;renderExplore()});
 function renderAir(k){
  const a=AIR[k];k=k||"FCO";
@@ -850,7 +958,7 @@ addEventListener("keydown",e=>{if(e.key==="Escape")closeFiche()});
 
 /* ============ CARTE ============ */
 let map,items=[],meMk=null,curF="all",mapOk=false;
-const FILTERS=[["all","Tout"],["d1","Jour 1"],["d2","Jour 2"],["metro","Métro"],["tram","Tramway"],["mon","Monuments"],["resto","Restaurants"],["voir","★ À voir"],["romance","♥ Romantique"]];
+const FILTERS=[["all","Tout"],["d1","Jour 1"],["d2","Jour 2"],["metro","Métro"],["tram","Tramway"],["mon","Monuments"],["resto","Restaurants"],["voir","★ À voir"],["romance","♥ Romantique"],["douceur","🥐 Pâtisseries & boissons"]];
 $("#mfilters").innerHTML=FILTERS.map(([k,l])=>`<button data-f="${k}" class="${k==="all"?"on":""}">${l}</button>`).join("");
 $("#mfilters").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;curF=b.dataset.f;document.querySelectorAll("#mfilters button").forEach(x=>x.classList.toggle("on",x===b));applyF(true)});
 function icon(html,cls,bg){return L.divIcon({className:"",html:`<div class="mk ${cls||""}" style="background:${bg}">${html}</div>`,iconSize:[30,30],iconAnchor:[15,15],popupAnchor:[0,-14]})}
@@ -878,9 +986,8 @@ function initMap(){
    add(L.marker(s.ll,{icon:icon("M","sq","#7c3aed")}).bindPopup(()=>popSimple("Métro "+s.n,"Ligne "+s.l,null,s.ll,"Stazione metro "+s.n+", Roma")),tags);
   });
   TRAMS.forEach(t=>add(L.marker(t.ll,{icon:icon("T","sq","#f97316")}).bindPopup(()=>popSimple(t.n,null,t.d,t.ll)),["all","tram"]));
-  const rIc=r=>r.t.includes("pizza")?"🍕":r.t.includes("charc")?"🥓":r.t.includes("sweet")?"🍦":r.t.includes("street")?"🥪":"🍝";
-  RESTOS.forEach(r=>add(L.marker(r.ll,{icon:icon(rIc(r),"","#8a6d3b")}).bindPopup(()=>popSimple(r.n+" "+r.p,r.addr+" · "+r.q,r.d+" — "+r.when,r.ll,r.n+", "+r.addr)),["all","resto"]));
-  SPOTS.forEach(sp=>{const rom=sp.k.includes("romance");add(L.marker(sp.ll,{icon:icon(rom?"♥":"★","",rom?"#db2777":"#0f766e")}).bindPopup(()=>popSimple(sp.n,sp.it+" · "+sp.addr,sp.d+" "+sp.when,sp.ll,sp.it+", "+sp.addr)),["all",...sp.k])});
+  POIS().filter(x=>!x.stop).forEach(x=>{const tags=["all"];if(x.kind==="food"){tags.push("resto");if(x.t.some(t=>["pastry","gelato","cafe","drink"].includes(t)))tags.push("douceur")}else{if(x.big)tags.push("mon");tags.push("voir");if(x.rom)tags.push("romance")}
+   add(L.marker(x.ll,{icon:icon(poiIc(x),x.kind==="food"?"":"",poiCol(x))}).bindPopup(()=>popPoi(x),{maxWidth:280}),tags)});
   QUARTIERS.forEach(q=>add(L.marker(q.ll,{icon:icon("◎","","#6b645c")}).bindPopup(()=>popSimple("Quartier "+q.n,null,q.d,q.ll,q.n+", Roma")),["all","resto"]));
   // parcours
   [1,2].forEach(d=>{
@@ -909,16 +1016,8 @@ $("#bFs").onclick=()=>{const w=$("#mapWrap");
  setTimeout(()=>map&&map.invalidateSize(),150)};
 document.addEventListener("fullscreenchange",()=>setTimeout(()=>map&&map.invalidateSize(),150));
 function showMe(ll,acc){if(!map)return;if(!meMk){meMk=L.marker(ll,{icon:L.divIcon({className:"",html:'<div class="me"></div>',iconSize:[18,18],iconAnchor:[9,9]}),zIndexOffset:2000}).addTo(map).bindPopup("Vous êtes ici")}else meMk.setLatLng(ll)}
-$("#bLoc").onclick=()=>{
- const b=$("#bLoc");
- if(watchId!==null){navigator.geolocation.clearWatch(watchId);watchId=null;b.classList.remove("on");if(meMk){map.removeLayer(meMk);meMk=null}myPos=null;renderLegs();toast("Géolocalisation désactivée");return}
- if(!navigator.geolocation)return toast("Géolocalisation non supportée");
- if(location.protocol==="file:")toast("Astuce : certains navigateurs bloquent la position en fichier local");
- let first=true;
- watchId=navigator.geolocation.watchPosition(p=>{myPos=[p.coords.latitude,p.coords.longitude];showMe(myPos);b.classList.add("on");if(first){first=false;map.setView(myPos,16);renderLegs()}},
-  e=>{toast(e.code===1?"Position refusée — autorisez la localisation":"Position indisponible");b.classList.remove("on");navigator.geolocation.clearWatch(watchId);watchId=null},{enableHighAccuracy:true,maximumAge:10000,timeout:15000});
-};
-$("#bMe").onclick=async()=>{if(myPos){map.setView(myPos,17);return}toast("Recherche de votre position…");const p=await getPos(8000);if(p){showMe(p);map.setView(p,17);renderLegs()}else toast("Position indisponible")};
+$("#bLoc").onclick=()=>toggleGeo();
+$("#bMe").onclick=async()=>{if(myPos){map.setView(myPos,17);return}toast("Recherche de votre position…");const p=await getPos(8000);if(p){showMe(p);map.setView(p,17);renderLegs();startGeo(true)}else toast("Position indisponible")};
 function renderLegs(){
  let h="";[1,2].forEach(d=>{const ds=D[d];const pts=[HOTEL,...ds.stops,HOTEL];let tot=0,rows="";
   ds.stops.forEach((s,i)=>{if(i===0)return;const a=ds.stops[i-1],m=hav(a.ll,s.ll);tot+=m;rows+=`<tr><td>${i}→${i+1}</td><td>${a.name} → ${s.name}</td><td>${fmtD(m)}</td><td>≈ ${walkMin(m)} min</td></tr>`});
@@ -991,11 +1090,132 @@ async function geocodeHotel(){
  try{const r=await fetch("https://nominatim.openstreetmap.org/search?format=json&limit=1&q="+encodeURIComponent("Circonvallazione Nomentana 488, 00162 Roma, Italia"));const j=await r.json();
   if(j[0]){const ll=[+j[0].lat,+j[0].lon];if(hav(ll,HOTEL.ll)<2500){S.hotelLL=ll;HOTEL.ll=ll;save();if(map){const h=items.find(i=>i.layer.__hotel);h&&h.layer.setLatLng(ll)}renderLegs()}}}catch(e){}
 }
+/*UI*/
+/* ============ POI unifiés : monuments, lieux, adresses ============ */
+let _pois=null;
+function POIS(){return _pois||(_pois=[
+ ...allStops().map(s=>({id:s.id,kind:"mon",stop:1,day:s.day,n:s.name,it:s.it,addr:s.addr,ll:s.ll,d:strip(s.desc),when:strip(s.hours),price:strip(s.price),wiki:s.wiki,big:1})),
+ ...SPOTS.map(x=>({id:x.id,kind:x.big||x.k.includes("voir")?"mon":"romance",rom:x.k.includes("romance"),big:x.big,n:x.n,it:x.it,addr:x.addr,ll:x.ll,d:x.d,when:x.when,wiki:x.wiki})),
+ ...RESTOS.map(r=>({id:r.id,kind:"food",n:r.n,it:r.n,addr:r.addr,ll:r.ll,d:r.d,when:r.when,wiki:r.dish,t:r.t,p:r.p,m:r.m,q:r.q,star:r.star}))])}
+const poi=id=>POIS().find(x=>x.id===id);
+const pq=x=>x.it&&x.it!==x.n?`${x.it}, ${x.addr}`:`${x.n}, ${x.addr}`;
+const gSearch=x=>"https://www.google.com/maps/search/?api=1&query="+encodeURIComponent(x.n+", "+x.addr);
+const foodIc=t=>t.includes("pastry")?"🥐":t.includes("gelato")?"🍦":t.includes("cafe")?"☕":t.includes("drink")?"🍷":t.includes("pizza")?"🍕":t.includes("takeaway")?"🥡":t.includes("charc")?"🥓":"🍝";
+const poiIc=x=>x.kind==="food"?foodIc(x.t):x.rom&&!x.big?"♥":x.big?"🏛":"★";
+const poiCol=x=>x.kind==="food"?"#8a6d3b":x.rom&&!x.big?"#db2777":"#0f766e";
+async function frText(wiki){
+ if(!wiki)return null;S.fr=S.fr||{};if(wiki in S.fr)return S.fr[wiki];
+ try{const j=await(await fetch("https://en.wikipedia.org/w/api.php?action=query&prop=langlinks&lllang=fr&redirects=1&format=json&origin=*&titles="+encodeURIComponent(wiki))).json();
+  const pg=Object.values(j.query.pages)[0],t=pg.langlinks&&pg.langlinks[0]&&pg.langlinks[0]["*"];
+  let ex=null;if(t){const s=await(await fetch("https://fr.wikipedia.org/api/rest_v1/page/summary/"+encodeURIComponent(t.replace(/ /g,"_")))).json();ex=s.extract||null}
+  S.fr[wiki]=ex;save();return ex}catch(e){return null}
+}
+function menuHtml(keys){
+ if(!keys||!keys.length)return"";
+ return `<div class="card" style="margin-top:12px"><h3>📜 Menu typique traduit</h3><div class="tbl"><table><tr><th>Italien</th><th>En français</th><th>Prix indicatif</th></tr>${keys.filter(k=>MK[k]).map(k=>`<tr><td><b>${MK[k][0]}</b></td><td>${MK[k][1]}</td><td style="white-space:nowrap">${MK[k][2]}</td></tr>`).join("")}</table></div><p class="sm mut" style="margin-top:6px">Prix moyens constatés à Rome, à titre indicatif. La carte exacte, les vraies photos et la note du jour sont sur Google Maps.</p></div>`;
+}
+window.openPoi=async function(id){
+ const x=poi(id);if(!x)return;if(x.stop)return openFiche(id);
+ const sh=$("#sheet");const food=x.kind==="food";
+ sh.innerHTML=`<div class="big" id="fBig"><button class="x" onclick="closeFiche()">✕</button></div><div class="gal" id="fGal"></div>
+ <div class="wrap" style="padding-top:4px">
+ <div>${food?x.t.map(t=>`<span class="tag" style="margin:0 4px 4px 0">${RT[t]}</span>`).join(""):`<span class="tag ${x.rom&&!x.big?"p":"t"}">${x.big?"🏛️ Monument":x.rom?"♥ Romantique":"★ À voir"}</span>`}${x.star?' <span class="tag w">⭐ Coup de cœur</span>':""}</div>
+ <h2 style="font-size:26px;margin-top:6px">${x.n} ${food?`<span class="mut sm">${x.p}</span>`:""}</h2><div class="mut">${food?x.q+" · ":""}${esc(x.addr)}</div><div class="mut sm">📏 ${distTxt(x.ll)} · ≈ ${walkMin(hav(myPos||HOTEL.ll,x.ll))} min à pied</div>
+ <div class="card" style="margin-top:12px"><h3>${food?"Pourquoi y aller":"Histoire"}</h3><p>${x.d}</p><div id="frx" class="sm" style="margin-top:8px"></div></div>
+ <div class="warn">🕘 ${x.when}</div>
+ ${food?menuHtml(x.m):""}
+ <div class="btns"><a class="btn red" target="_blank" rel="noopener" href="${gmDir(pq(x),myPos?llS(myPos):null,"walking")}">Y ALLER</a><button class="btn lt" data-copy="${esc(pq(x))}">COPIER L'ADRESSE</button>
+ <a class="btn" target="_blank" rel="noopener" href="${gSearch(x)}">${food?"⭐ AVIS, PHOTOS & CARTE":"⭐ AVIS & PHOTOS"}</a><a class="btn lt" target="_blank" rel="noopener" href="${gmDir(pq(x),myPos?llS(myPos):null,"transit")}">EN TRANSPORTS</a></div>
+ <p class="sm mut" style="margin:14px 0 20px">${food?"Photo : plat typique (Wikimedia Commons).":"Photos et texte : Wikipédia / Wikimedia Commons."}</p></div>`;
+ $("#modal").classList.add("on");document.body.style.overflow="hidden";
+ const p=await photos(x.wiki);setImg($("#fBig"),p.main,true);
+ const g=$("#fGal");if(g){const gal=[...new Set(p.gal)].slice(0,8);g.innerHTML=gal.length?gal.map(u=>`<img loading="lazy" src="${u.replace(/\/\d+px-/,"/320px-")}" data-full="${u}" onerror="this.remove()">`).join(""):"";g.onclick=e=>{const im=e.target.closest("img");if(im)setImg($("#fBig"),im.dataset.full,true)}}
+ if(!food){const t=await frText(x.wiki);const el=$("#frx");if(el&&t)el.innerHTML=`<b>En savoir plus (Wikipédia)</b><br>${esc(t)}`}
+};
+function popPoi(x){return `<div class="pp"><img data-pimg="${x.wiki||""}" alt=""><div class="b"><h4>${x.n}${x.p?` <span class="mut sm">${x.p}</span>`:""}</h4><div class="mut sm">${esc(x.addr)}</div><div class="sm" style="margin-top:4px">${esc(x.d).slice(0,130)}…</div><div class="sm mut" style="margin-top:4px">📏 ${distTxt(x.ll)}</div><div class="btns"><a class="btn red" href="${gmDir(pq(x),myPos?llS(myPos):null,"walking")}" target="_blank" rel="noopener">Y ALLER</a><button class="btn lt" onclick="openPoi('${x.id}')">${x.kind==="food"?"Fiche & menu":"Fiche"}</button></div></div></div>`}
+
+/* ============ EXPLORER ============ */
+function renderExplore(){
+ const rf=window._rf||"all",sf=window._sf||"big";
+ $("#rChips").innerHTML=[["all","Tout"],["star","⭐ Coups de cœur"],...Object.entries(RT)].map(([k,l])=>`<button data-k="${k}" class="${k===rf?"on":""}">${l}</button>`).join("");
+ const rs=RESTOS.filter(r=>rf==="all"||(rf==="star"?r.star:r.t.includes(rf))).map(r=>({r,dm:hav(myPos||HOTEL.ll,r.ll)}));if(myPos)rs.sort((a,b)=>a.dm-b.dm);
+ $("#rList").innerHTML=rs.map(({r})=>`<div class="card stopc"><div class="ph" style="height:120px" data-img="${r.dish}" onclick="openPoi('${r.id}')"></div><div class="bd"><div>${r.t.map(t=>`<span class="tag" style="margin:0 4px 4px 0">${RT[t]}</span>`).join("")}</div><h3 style="margin-top:4px;font-size:18px">${r.star?"⭐ ":""}${r.n} <span class="mut sm">${r.p}</span></h3><div class="mut sm">${r.q} · 📏 ${distTxt(r.ll)}</div><p class="sm" style="margin-top:6px">${r.d}</p><p class="sm mut">À commander : ${r.m.filter(k=>MK[k]&&k!=="coperto").slice(0,3).map(k=>`<b>${MK[k][0]}</b> (${MK[k][2]})`).join(", ")}</p><div class="warn" style="margin-top:6px">🕘 ${r.when}</div><div class="btns"><a class="btn red" target="_blank" rel="noopener" href="${gmDir(pq(r),myPos?llS(myPos):null,"walking")}">Y ALLER</a><button class="btn lt" onclick="openPoi('${r.id}')">MENU TRADUIT</button></div><a class="btn out blk" style="margin-top:8px" target="_blank" rel="noopener" href="${gSearch(r)}">⭐ Avis, vraies photos & carte (Google)</a></div></div>`).join("");
+ $("#sChips").innerHTML=[["big","🏛️ Grands monuments"],["romance","♥ Romantique"],["voir","★ Tous les lieux"]].map(([k,l])=>`<button data-k="${k}" class="${k===sf?"on":""}">${l}</button>`).join("");
+ const ss=SPOTS.filter(x=>sf==="big"?x.big:x.k.includes(sf)).map(x=>({x,dm:hav(myPos||HOTEL.ll,x.ll)}));if(myPos)ss.sort((a,b)=>a.dm-b.dm);
+ $("#sList").innerHTML=ss.map(({x})=>`<div class="card stopc"><div class="ph" style="height:140px" data-img="${x.wiki||""}" onclick="openPoi('${x.id}')"></div><div class="bd"><h3 style="font-size:18px">${x.n}</h3><div class="mut sm">${x.it} · 📏 ${distTxt(x.ll)}</div><p class="sm" style="margin-top:6px">${x.d}</p><p class="sm mut">${x.when}</p><div class="btns"><a class="btn red" target="_blank" rel="noopener" href="${gmDir(pq(x),myPos?llS(myPos):null,"walking")}">Y ALLER</a><button class="btn lt" onclick="openPoi('${x.id}')">📖 HISTOIRE</button></div></div></div>`).join("");
+ if($("#p-explore").classList.contains("on"))lazyImgs($("#p-explore"));
+ $("#lexique").innerHTML=Object.entries(MENU).map(([g,o])=>`<details class="card" style="margin-top:8px"><summary style="font-weight:700;cursor:pointer">${g}</summary><div class="tbl"><table>${Object.values(o).map(v=>`<tr><td><b>${v[0]}</b></td><td>${v[1]}</td><td style="white-space:nowrap">${v[2]}</td></tr>`).join("")}</table></div></details>`).join("");
+}
+function lazyImgs(root){
+ const els=[...root.querySelectorAll("[data-img]:not([data-done])")];
+ const io=window._io||(window._io="IntersectionObserver" in window?new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){const el=e.target;io.unobserve(el);photos(el.dataset.img).then(p=>setImg(el,p.main,true))}}),{rootMargin:"300px"}):null);
+ els.forEach(el=>{el.dataset.done=1;if(io)io.observe(el);else photos(el.dataset.img).then(p=>setImg(el,p.main,true))});
+}
+
+/* ============ AUTOUR DE MOI / LOCALISATION EN DIRECT ============ */
+const AF=[["all","Tout"],["mon","🏛️ Monuments"],["romance","♥ Romantique"],["eat","🍝 Manger"],["take","🥡 À emporter"],["sweet","🥐 Pâtisseries & glaces"],["drink","☕🍷 Boire"]];
+function afMatch(x,f){if(f==="all")return true;if(f==="mon")return x.kind==="mon";if(f==="romance")return !!x.rom;if(x.kind!=="food")return false;const t=x.t;
+ if(f==="eat")return t.some(k=>["trattoria","pizza","charc","burrata"].includes(k));if(f==="take")return t.includes("takeaway");if(f==="sweet")return t.includes("pastry")||t.includes("gelato");if(f==="drink")return t.includes("cafe")||t.includes("drink")}
+let lastAroundPos=null;
+function renderAround(force){
+ const box=$("#aroundList");if(!box)return;
+ if(!force&&lastAroundPos&&myPos&&hav(lastAroundPos,myPos)<30)return;lastAroundPos=myPos;
+ const f=window._af||"all",R=+(S.radius||600),ref=myPos||HOTEL.ll;
+ $("#aChips").innerHTML=AF.map(([k,l])=>`<button data-k="${k}" class="${k===f?"on":""}">${l}</button>`).join("");
+ $("#aRef").innerHTML=myPos?`📍 Position en direct${myAcc?` (± ${Math.round(myAcc)} m)`:""}`:`<span style="color:var(--red)">Localisation inactive</span> — distances calculées depuis l'hôtel. Activez le mode explorateur.`;
+ let l=POIS().filter(x=>afMatch(x,f)).map(x=>({x,dm:hav(ref,x.ll)})).sort((a,b)=>a.dm-b.dm);
+ const inR=l.filter(o=>o.dm<=R);l=(inR.length?inR:l.slice(0,10)).slice(0,40);
+ box.innerHTML=(inR.length?"":`<p class="mut sm">Rien dans ce rayon : voici les plus proches.</p>`)+l.map(({x,dm})=>`<div class="card" style="display:flex;gap:12px;padding:10px;align-items:center" onclick="openPoi('${x.id}')"><div class="ph" data-img="${x.wiki||""}" style="width:84px;height:84px;flex:0 0 84px;border-radius:12px;background:#ddd center/cover;position:relative;overflow:hidden"></div><div style="flex:1;min-width:0"><div class="sm" style="font-weight:800;color:${poiCol(x)}">${poiIc(x)} ${fmtD(dm)} · ${walkMin(dm)} min</div><b>${x.n}</b>${x.p?` <span class="mut sm">${x.p}</span>`:""}<div class="sm mut" style="overflow:hidden;text-overflow:ellipsis;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical">${esc(x.d)}</div></div><a class="btn red" style="min-height:40px;padding:8px 10px" onclick="event.stopPropagation()" target="_blank" rel="noopener" href="${gmDir(pq(x),myPos?llS(myPos):null,"walking")}">Y ALLER</a></div>`).join("");
+ lazyImgs(box);
+}
+document.addEventListener("click",e=>{const b=e.target.closest("#aChips button");if(!b)return;window._af=b.dataset.k;renderAround(true)});
+let myAcc=null,alerted={};try{alerted=JSON.parse(sessionStorage.getItem("romeAlerts")||"{}")}catch(e){}
+function onPos(p){
+ const first=!myPos;myPos=[p.coords.latitude,p.coords.longitude];myAcc=p.coords.accuracy;
+ showMe(myPos);document.querySelectorAll("#bLoc,#hExp").forEach(b=>b.classList.add("on"));
+ if(first){if(map&&$("#p-map").classList.contains("on"))map.setView(myPos,16);renderLegs();renderExplore()}
+ if($("#p-around").classList.contains("on"))renderAround();
+ checkNear();
+}
+function startGeo(silent){
+ if(watchId!==null)return;if(!navigator.geolocation){toast("Géolocalisation non supportée");return}
+ S.geo=1;save();updExpBtn();
+ watchId=navigator.geolocation.watchPosition(onPos,e=>{if(e.code===1){toast("Localisation refusée — autorisez-la dans les réglages du navigateur");stopGeo()}else if(!myPos&&!silent)toast("Recherche du signal GPS…")},{enableHighAccuracy:true,maximumAge:5000,timeout:30000});updExpBtn();
+ if(!silent)toast("📡 Mode explorateur activé — je vous préviens des lieux autour de vous");
+}
+function stopGeo(){if(watchId!==null)navigator.geolocation.clearWatch(watchId);watchId=null;S.geo=0;save();myPos=null;myAcc=null;if(meMk&&map){map.removeLayer(meMk);meMk=null}document.querySelectorAll("#bLoc,#hExp").forEach(b=>b.classList.remove("on"));updExpBtn();renderAround(true)}
+function updExpBtn(){const b=$("#expBtn");if(b){b.textContent=watchId!==null?"⏸ DÉSACTIVER LE MODE EXPLORATEUR":"📡 ACTIVER LE MODE EXPLORATEUR";b.className="btn blk "+(watchId!==null?"out":"red")}}
+window.toggleGeo=()=>watchId!==null?stopGeo():startGeo();
+function checkNear(){
+ if(!myPos||(myAcc&&myAcc>150))return;const now=Date.now();
+ const near=POIS().map(x=>({x,dm:hav(myPos,x.ll)}));
+ const mon=near.filter(o=>o.x.kind!=="food"&&o.dm<=(o.x.big?250:150)).sort((a,b)=>a.dm-b.dm);
+ const food=near.filter(o=>o.x.kind==="food"&&o.dm<=200).sort((a,b)=>a.dm-b.dm);
+ let o=mon.find(o=>!(alerted[o.x.id]>now-3*36e5));
+ if(!o&&S.alertFood)o=food.find(o=>!(alerted[o.x.id]>now-3*36e5));
+ if(!o)return;alerted[o.x.id]=now;try{sessionStorage.setItem("romeAlerts",JSON.stringify(alerted))}catch(e){}
+ showNear(o.x,o.dm,mon.length,food.length);
+}
+function showNear(x,dm,nm,nf){
+ const el=$("#near");
+ el.innerHTML=`<div class="nph" data-img="${x.wiki||""}"></div><div class="nb"><button class="x2" onclick="document.getElementById('near').classList.remove('on')">✕</button><div class="sm" style="font-weight:800;color:${poiCol(x)}">📍 Vous êtes à ${fmtD(dm)} de</div><b style="font-size:17px">${x.n}</b><div class="sm" style="margin-top:3px;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden">${esc(x.d)}</div>
+ <div class="sm mut" style="margin-top:4px">${nm>1?`🏛️ ${nm} lieux à voir`:""}${nm>1&&nf?" · ":""}${nf?`🍽️ ${nf} bonnes adresses`:""} autour</div>
+ <div class="btns" style="grid-template-columns:1fr 1fr 1fr;margin-top:8px"><button class="btn red" style="min-height:38px;padding:6px" onclick="openPoi('${x.id}')">HISTOIRE</button><a class="btn" style="min-height:38px;padding:6px" target="_blank" rel="noopener" href="${gmDir(pq(x),llS(myPos),"walking")}">Y ALLER</a><a class="btn lt" style="min-height:38px;padding:6px" href="#around" onclick="document.getElementById('near').classList.remove('on')">AUTOUR</a></div></div>`;
+ el.classList.add("on");lazyImgs(el);
+ try{navigator.vibrate&&navigator.vibrate([60,40,60])}catch(e){}
+ if(document.hidden&&"Notification" in window&&Notification.permission==="granted"){try{new Notification("📍 "+x.n,{body:x.d.slice(0,120),icon:"icon-192.png",tag:x.id})}catch(e){}}
+ clearTimeout(el._t);el._t=setTimeout(()=>el.classList.remove("on"),25000);
+}
+$("#aRadius").value=S.radius||600;$("#aRadius").onchange=e=>{S.radius=+e.target.value;save();renderAround(true)};
+$("#aFood").checked=!!S.alertFood;$("#aFood").onchange=e=>{S.alertFood=e.target.checked;save()};
+$("#aNotif").onclick=async()=>{if(!("Notification" in window))return toast("Notifications non supportées ici");const r=await Notification.requestPermission();toast(r==="granted"?"Notifications activées ✓":"Notifications refusées")};
+
 net();renderTrips();renderAir("FCO");renderAll();route();
 photos("Rome").then(p=>p.main&&setImg($("#heroImg"),p.main.replace(/\/\d+px-/,"/1280px-")));
 photos(D[1].wiki).then(p=>setImg($("#hc1"),p.main));
 photos(D[2].wiki).then(p=>setImg($("#hc2"),p.main));
 geocodeHotel();
+if(S.geo)startGeo(true);
 setInterval(renderHome,60000);
 if("serviceWorker" in navigator&&(location.protocol==="https:"||location.hostname==="localhost"))navigator.serviceWorker.register("sw.js").catch(()=>{});
 // Précharger les photos des fiches pour le hors-ligne
