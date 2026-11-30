@@ -182,6 +182,43 @@ svg.schema{width:100%;height:auto;background:#fff;border-radius:14px}
 .hbtn.on{background:var(--blue)!important}
 nav.bnav a{font-size:10px}
 #navTop,#navBot,#navArrive{display:none}
+#mSearchW{position:absolute;top:10px;left:10px;right:10px;z-index:560;background:#fff;border-radius:14px;box-shadow:0 2px 12px rgba(0,0,0,.2);display:flex;align-items:center}
+#mSearchW .mic{padding:0 4px 0 12px}
+#mSearch{flex:1;border:0;outline:0;padding:12px 8px;font-size:16px;background:transparent;min-width:0}
+#mClear{display:none;padding:0 14px;font-size:16px;color:#888;min-height:44px}
+#mRes{display:none;position:absolute;top:100%;left:0;right:0;margin-top:6px;background:#fff;border-radius:14px;box-shadow:0 8px 30px rgba(0,0,0,.25);max-height:55vh;overflow:auto}
+.mr{display:flex;gap:10px;align-items:center;padding:10px 12px;border-top:1px solid var(--line);cursor:pointer}
+.mr:first-child{border-top:0}.mr.th{background:#fbf8f3}
+.mr .ic{width:30px;height:30px;flex:0 0 30px;border-radius:50%;display:flex;align-items:center;justify-content:center;color:#fff;font-size:13px;font-weight:800;background:#111}
+.mr.th .ic{background:#f1e9de}
+.mfilters{top:64px!important}
+.leaflet-top{top:110px!important}
+#mapWrap.navon #mSearchW{display:none}
+#peek{position:absolute;left:10px;right:66px;bottom:24px;z-index:560;background:#fff;border-radius:16px;box-shadow:0 6px 24px rgba(0,0,0,.25);display:none;overflow:hidden;min-height:96px}
+#peek.on{display:flex;animation:up .25s}
+#peek .pk-img{width:96px;flex:0 0 96px;background:#ddd center/cover;position:relative}
+#peek .pk-b{flex:1;min-width:0;padding:8px 10px;cursor:pointer}
+#peek .pk-go{width:46px;flex:0 0 46px;background:#2563eb;color:#fff;font-size:20px}
+#peek .pk-x{position:absolute;top:2px;right:52px;color:#999;font-size:14px;padding:4px}
+#mapWrap.peeking .legend{display:none}
+#metro{display:none}
+#metro.on{display:block;position:fixed;left:8px;right:8px;bottom:calc(var(--nav) + 8px + env(safe-area-inset-bottom));z-index:2900;background:#fff;border-radius:20px;box-shadow:0 12px 40px rgba(0,0,0,.35);max-width:560px;margin:0 auto;overflow:hidden;max-height:78vh;display:flex;flex-direction:column}
+#metro.on.min{background:transparent;box-shadow:none;overflow:visible}
+.mpill{color:#fff;font-weight:800;padding:12px 16px;border-radius:999px;text-align:center;box-shadow:0 6px 20px rgba(0,0,0,.3);cursor:pointer}
+.mhead{color:#fff;padding:10px 14px;display:flex;justify-content:space-between;align-items:center;font-size:14px}
+.mhead button{color:#fff;font-size:16px;padding:4px 8px}
+.mline{display:inline-flex;width:26px;height:26px;border-radius:50%;background:#fff;color:#111;font-weight:900;align-items:center;justify-content:center;margin-right:4px}
+.mbody{padding:12px 14px;overflow:auto}
+.mbig{font-size:21px;font-weight:900;line-height:1.2}
+.msub{font-size:14px;color:var(--mut);margin-top:3px}
+.mbar{height:6px;background:#eee;border-radius:6px;overflow:hidden;margin-top:10px}.mbar i{display:block;height:100%;background:#7c3aed;transition:width 1s linear}
+.mst{list-style:none;margin:10px 0 0;padding:0;max-height:30vh;overflow:auto}
+.mst li{position:relative;padding:6px 0 6px 26px;font-size:14px;border-left:4px solid var(--lc);margin-left:8px}
+.mst li .dot{position:absolute;left:-9px;top:9px;width:14px;height:14px;border-radius:50%;background:#fff;border:3px solid var(--lc)}
+.mst li.past{color:#aaa;border-left-color:#ddd}.mst li.past .dot{border-color:#ddd}
+.mst li.cur{font-weight:900}.mst li.cur .dot{background:var(--lc);box-shadow:0 0 0 4px rgba(124,58,237,.2)}
+.mst li.dst{font-weight:800}
+.mst li em{font-weight:400;color:var(--mut);font-style:normal;font-size:12px}
 .scrow{display:flex;gap:10px;padding:10px 12px;border-top:1px solid var(--line);align-items:flex-start}
 .scrow:first-child{border-top:0}
 .scrow .fr{font-weight:700;font-size:15px}
@@ -307,7 +344,9 @@ nav.bnav a{font-size:9.5px}nav.bnav a svg{width:21px;height:21px}
   <div id="mapWrap">
     <div id="map"></div>
     <div class="mapmsg" id="mapMsg"><div><div style="font-size:40px">🗺️</div><b>Carte indisponible</b><p class="mut">Connexion requise pour charger la carte. Le programme et les boutons Google Maps restent utilisables.</p><button class="btn" style="margin-top:12px" onclick="location.reload()">Réessayer</button></div></div>
+    <div id="mSearchW"><span class="mic">🔎</span><input id="mSearch" type="search" placeholder="Monument, thème (pizza, glace, église…)" autocomplete="off"><button id="mClear" onclick="clearSearch()">✕</button><div id="mRes"></div></div>
     <div class="mfilters" id="mfilters"></div>
+    <div id="peek"></div>
     <div id="map3d"></div>
     <div id="navTop"><div id="navArr"></div><div style="flex:1;min-width:0"><div id="navTxt"></div><div id="navSub"></div></div></div>
     <div id="navSteps"></div>
@@ -373,6 +412,10 @@ nav.bnav a{font-size:9.5px}nav.bnav a svg{width:21px;height:21px}
   </table>
   <p class="sm mut" style="margin-top:8px">Tarifs ATAC en vigueur (hausse des pass au 1<sup>er</sup> juillet, BIT inchangé). Achat : distributeurs en station, tabacs, appli (MooneyGo, Trenitalia…), Tap&amp;Go. Source : <a href="https://www.atac.roma.it/en/tickets-and-passes/bit" target="_blank" rel="noopener">atac.roma.it</a></p></div>
 
+  <div class="sec" id="metroFree"><h2>🚇 Mode métro</h2><div class="bar"></div></div>
+  <div class="card"><p class="sm">Comme Google : choisissez vos stations, l'appli compte les arrêts restants, annonce chaque station à la voix et vous dit quand descendre et où changer de ligne (lignes A, B et B1).</p>
+   <div class="row" style="margin-top:8px"><select class="in" id="mfA"></select><select class="in" id="mfB"></select></div>
+   <button class="btn blk" style="margin-top:8px;background:#7c3aed" onclick="metroFree()">🚇 DÉMARRER LE DÉCOMPTE</button></div>
   <div class="sec"><h2>Nos trajets</h2><div class="bar"></div></div>
   <div class="grid g2" id="trips"></div>
   <div class="warn">⚠️ Retour vers l'hôtel : prendre la ligne B <b>direction Rebibbia</b>. Les rames <b>direction Jonio</b> (branche B1) bifurquent à Bologna et <b>ne desservent pas Tiburtina</b>.</div>
@@ -578,6 +621,7 @@ nav.bnav a{font-size:9.5px}nav.bnav a svg{width:21px;height:21px}
 <div class="modal" id="modal"><div class="sheet" id="sheet"></div></div>
 <div class="toast" id="toast"></div>
 <div id="near"></div>
+<div id="metro"></div>
 <div id="retAlert"></div>
 
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
@@ -702,13 +746,13 @@ const D={
   ],
   tl:[
    {t:"08:00",k:"move",h:"Départ hôtel → Roma Tiburtina",s:"À pied.",from:"hotel",to:"tib",mode:"walking"},
-   {t:"08:10",k:"move",h:"Métro B direction Laurentina → Termini",s:"Tiburtina → <b>Termini</b> · 4 arrêts · ≈ 8 min.",from:"tib",to:"ter",mode:"transit"},
+   {t:"08:10",k:"move",mt:"ott",h:"Métro B direction Laurentina → Termini",s:"Tiburtina → <b>Termini</b> · 4 arrêts · ≈ 8 min.",from:"tib",to:"ter",mode:"transit"},
    {t:"08:20",k:"move",h:"Correspondance Métro A direction Battistini",s:"Termini → <b>Ottaviano</b> · 6 arrêts · ≈ 12 min. Même BIT.",from:"ter",to:"ott",mode:"transit"},
    {t:"08:45",k:"move",h:"Ottaviano → entrée des Musées",s:"≈ 10 min à pied.",from:"ott",to:"v1",mode:"walking"},
    {k:"stop",i:0},
    {t:"12:00",k:"pause",h:"🍽️ Pause déjeuner",s:"Prati : Il Sorpasso (charcuterie, burrata) ou Pizzarium Bonci."},
    {k:"stop",i:1},{k:"stop",i:2},
-   {t:"14:45",k:"move",h:"Saint-Ange → Lepanto → Métro A direction Anagnina → Spagna",s:"≈ 12 min à pied jusqu'à Lepanto · Lepanto → <b>Spagna</b> · 2 arrêts · 1 BIT. Sortie vers le parking Villa Borghese.",from:"v3",to:"spa",mode:"transit"},
+   {t:"14:45",k:"move",mf:"lep",h:"Saint-Ange → Lepanto → Métro A direction Anagnina → Spagna",s:"≈ 12 min à pied jusqu'à Lepanto · Lepanto → <b>Spagna</b> · 2 arrêts · 1 BIT. Sortie vers le parking Villa Borghese.",from:"v3",to:"spa",mode:"transit"},
    {k:"stop",i:3},{k:"stop",i:4},{k:"stop",i:5},{k:"stop",i:6},{k:"stop",i:7},{k:"stop",i:8},{k:"stop",i:9},{k:"stop",i:10},
    {t:"21:20",k:"pause",h:"🍷 Dîner au Trastevere",s:"Da Enzo al 29 (ouvert le lundi, sans réservation), Tonnarello ou Seu Pizza."},
    {t:"22:30",k:"move",h:"Retour à l'hôtel",s:"Taxi conseillé (compteur). Sinon transports : itinéraire en direct via Google Maps. Métro jusqu'à 23h30.",from:"v11",to:"hotel",mode:"transit"}
@@ -1040,7 +1084,7 @@ function renderDay(d){
   if(it.k==="pause"){h+=`<div class="tli"><div class="time">${it.t}</div><div class="move"><b>${it.h}</b><div class="mut">${it.s}</div></div></div>`;return}
   const a=byId(it.from),b=byId(it.to);
   h+=`<div class="tli"><div class="time">${it.t}</div><div class="move"><b>${it.mode==="transit"?"🚇":"🚶"} ${it.h}</b><div>${it.s}</div>
-  <div class="btns" style="margin-top:8px"><a class="btn lt" style="min-height:38px" target="_blank" rel="noopener" href="${gmDir(place(b),place(a),it.mode)}">Itinéraire Google Maps</a><span class="mut sm" style="align-self:center">≈ ${fmtD(hav(a.ll,b.ll))} à vol d'oiseau</span></div></div></div>`;
+  ${isSta(it.mf||it.from)&&isSta(it.mt||it.to)?`<button class="btn blk" style="margin-top:8px;background:#7c3aed" onclick="metroStart('${it.mf||it.from}','${it.mt||it.to}')">🚇 DÉCOMPTE DES ARRÊTS (MODE MÉTRO)</button>`:""}<div class="btns" style="margin-top:8px"><a class="btn lt" style="min-height:38px" target="_blank" rel="noopener" href="${gmDir(place(b),place(a),it.mode)}">Itinéraire Google Maps</a><span class="mut sm" style="align-self:center">≈ ${fmtD(hav(a.ll,b.ll))} à vol d'oiseau</span></div></div></div>`;
  });
  h+=`</div><div class="card"><h3>Liste de contrôle</h3>${ds.stops.map((s,i)=>`<label class="chk"><input type="checkbox" ${S.done[s.id]?"checked":""} onchange="setDone('${s.id}',this.checked)"> ${i+1}. ${s.name} <span class="mut sm">· ${s.time}</span></label>`).join("")}</div>${varsHtml(d)}${d===2?`<div class="sec"><h2>Mardi 1<sup>er</sup> décembre</h2><div class="bar"></div></div><p class="mut sm">Matinée libre avant le retour (17h30). Hôtel → aéroport : voir Transports.</p>${varsHtml(3,true)}`:""}</div>`;
  const el=$("#p-j"+d);const y=el.classList.contains("on")?scrollY:null;el.innerHTML=h;if(y!==null)scrollTo(0,y);
@@ -1098,15 +1142,15 @@ function initMap(){
   const tl=L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",{maxZoom:19,attribution:"© OpenStreetMap"}).addTo(map);
   let errs=0;tl.on("tileerror",()=>{if(++errs===8)toast("Fond de carte indisponible (réseau)")});
   // hôtel
-  add(L.marker(HOTEL.ll,{icon:icon("H","sq","#111"),zIndexOffset:1000}).bindPopup(()=>popSimple(HOTEL.name,HOTEL.addr,"Point de départ et d'arrivée des deux journées.",HOTEL.ll,place(HOTEL))),["all","d1","d2","hotel"]).__hotel=true;
+  add(L.marker(HOTEL.ll,{icon:icon("H","sq","#111"),zIndexOffset:1000}).bindPopup(()=>popSimple(HOTEL.name,HOTEL.addr,"Point de départ et d'arrivée des deux journées.",HOTEL.ll,place(HOTEL))),["all","d1","d2","hotel"]).__hotel=true;MKR.hotel=items[items.length-1].layer;items[items.length-1].layer.__id="hotel";
   // stations
   Object.entries(ST).forEach(([k,s])=>{
    const tags=["all","metro"];if(D[1].metro.flat().includes(k))tags.push("d1");if(D[2].metro.flat().includes(k))tags.push("d2");
-   add(L.marker(s.ll,{icon:icon("M","sq","#7c3aed")}).bindPopup(()=>popSimple("Métro "+s.n,"Ligne "+s.l,null,s.ll,"Stazione metro "+s.n+", Roma")),tags);
+   {const l=add(L.marker(s.ll,{icon:icon("M","sq","#7c3aed")}).bindPopup(()=>popSimple("Métro "+s.n,"Ligne "+s.l,null,s.ll,"Stazione metro "+s.n+", Roma").replace(/<\/div><\/div><\/div>$/,(isSta(k)?`<button class="btn blk" style="margin-top:6px;background:#7c3aed;color:#fff;min-height:36px" onclick="metroFrom('${k}')">🚇 Décompte des arrêts d'ici</button>`:"")+"</div></div></div>")),tags);l.__id="st_"+k;MKR["st_"+k]=l}
   });
   TRAMS.forEach(t=>add(L.marker(t.ll,{icon:icon("T","sq","#f97316")}).bindPopup(()=>popSimple(t.n,null,t.d,t.ll)),["all","tram"]));
   POIS().filter(x=>!x.stop).forEach(x=>{const tags=["all"];if(x.kind==="food"){tags.push("resto");if(x.t.some(t=>["pastry","gelato","cafe","drink"].includes(t)))tags.push("douceur")}else{if(x.big)tags.push("mon");tags.push("voir");if(x.rom)tags.push("romance")}
-   add(L.marker(x.ll,{icon:icon(poiIc(x),x.kind==="food"?"":"",poiCol(x))}).bindPopup(()=>popPoi(x),{maxWidth:280}),tags)});
+   {const l=add(L.marker(x.ll,{icon:icon(poiIc(x),x.kind==="food"?"":"",poiCol(x))}).bindPopup(()=>popPoi(x),{maxWidth:280}),tags);l.__id=x.id;MKR[x.id]=l}});
   QUARTIERS.forEach(q=>add(L.marker(q.ll,{icon:icon("◎","","#6b645c")}).bindPopup(()=>popSimple("Quartier "+q.n,null,q.d,q.ll,q.n+", Roma")),["all","resto"]));
   // parcours
   [1,2].forEach(d=>{
@@ -1114,16 +1158,16 @@ function initMap(){
    ds.metro.forEach(seq=>add(L.polyline(seq.map(k=>ST[k].ll),{color:"#7c3aed",weight:5,dashArray:"8 8",opacity:.85}),[...tg,"metro"]));
    add(L.polyline([HOTEL.ll,ST.tib.ll],{color:"#111",weight:3,dashArray:"2 6"}),tg);
    ds.walk.forEach(seq=>add(L.polyline(seq.map(k=>(ST[k]||ds.stops.find(s=>s.id===k)).ll),{color:ds.color,weight:5,opacity:.9}),tg));
-   ds.stops.forEach((s,i)=>{const m=L.marker(s.ll,{icon:icon(i+1,S.done[s.id]?"done":"",ds.color),zIndexOffset:500}).bindPopup(()=>popStop({...s,day:d}),{maxWidth:280});m.__stop=s.id;m.__day=d;m.__i=i;add(m,[...tg,"mon"])});
+   ds.stops.forEach((s,i)=>{const m=L.marker(s.ll,{icon:icon(i+1,S.done[s.id]?"done":"",ds.color),zIndexOffset:500}).bindPopup(()=>popStop({...s,day:d}),{maxWidth:280});m.__stop=s.id;m.__day=d;m.__i=i;m.__id=s.id;MKR[s.id]=m;add(m,[...tg,"mon"])});
   });
   map.on("popupopen",e=>{const im=e.popup.getElement().querySelector("[data-pimg]");if(im)photos(im.dataset.pimg).then(p=>setImg(im,p.main))});
-  applyF(true);mapOk=true;
+  applyF(true);mapOk=true;map.on("moveend",peek);map.on("click",()=>closeSearch());
   setTimeout(()=>map.invalidateSize(),100);
  }catch(err){console.error(err);$("#mapMsg").style.display="flex"}
 }
 function applyF(fit){
  if(!map)return;const vis=[];
- items.forEach(it=>{const on=curF==="all"||it.tags.includes(curF)||(it.layer.__hotel&&curF!=="tram"&&curF!=="resto"&&curF!=="metro"&&curF!=="mon");if(on){it.layer.addTo(map);vis.push(it.layer)}else map.removeLayer(it.layer)});
+ items.forEach(it=>{const on=curF==="__q"?!!(it.layer.__id&&QSET&&QSET.has(it.layer.__id)):curF==="all"||it.tags.includes(curF)||(it.layer.__hotel&&curF!=="tram"&&curF!=="resto"&&curF!=="metro"&&curF!=="mon");if(on){it.layer.addTo(map);vis.push(it.layer)}else map.removeLayer(it.layer)});
  if(fit&&vis.length){const b=L.featureGroup(vis).getBounds();if(b.isValid())map.fitBounds(b,{padding:[50,50],maxZoom:16})}
 }
 function refreshMarkers(){if(!map)return;items.forEach(it=>{const m=it.layer;if(m.__stop)m.setIcon(icon(m.__i+1,S.done[m.__stop]?"done":"",D[m.__day].color))})}
@@ -1150,9 +1194,9 @@ function renderTrips(){
   ["J1 aller","Tiburtina → Colosseo","B dir. Laurentina","6","≈ 15 min","tib","col"],
   ["J1 retour","Cavour → Tiburtina","B dir. Rebibbia","5","≈ 12 min","cav","tib"],
   ["J2 aller","Tiburtina → Termini → Ottaviano","B dir. Laurentina + A dir. Battistini","4 + 6","≈ 25 min (corresp. incluse)","tib","ott"],
-  ["J2 retour","Barberini → Termini → Tiburtina","A dir. Anagnina + B dir. Rebibbia","2 + 4","≈ 20–25 min","bar","tib"]
+  ["J2 après-midi","Lepanto → Spagna (Villa Borghèse)","A dir. Anagnina","2","≈ 5 min","lep","spa"]
  ];
- $("#trips").innerHTML=T.map(t=>`<div class="card"><span class="tag v">${t[0]}</span><h3 style="margin-top:6px;font-size:17px">${t[1]}</h3><dl class="kv"><dt>Ligne</dt><dd>${t[2]}</dd><dt>Arrêts</dt><dd>${t[3]}</dd><dt>Durée</dt><dd>${t[4]} <span class="mut sm">(estimation, à vérifier)</span></dd><dt>Prix</dt><dd>1 BIT = 1,50 € · <b>3,00 € pour 2</b></dd></dl><a class="btn lt blk" style="margin-top:10px" target="_blank" rel="noopener" href="${gmDir(place(byId(t[6])),place(byId(t[5])),"transit")}">Horaires en direct (Google Maps)</a></div>`).join("");
+ $("#trips").innerHTML=T.map(t=>`<div class="card"><span class="tag v">${t[0]}</span><h3 style="margin-top:6px;font-size:17px">${t[1]}</h3><dl class="kv"><dt>Ligne</dt><dd>${t[2]}</dd><dt>Arrêts</dt><dd>${t[3]}</dd><dt>Durée</dt><dd>${t[4]} <span class="mut sm">(estimation, à vérifier)</span></dd><dt>Prix</dt><dd>1 BIT = 1,50 € · <b>3,00 € pour 2</b></dd></dl><button class="btn blk" style="margin-top:10px;background:#7c3aed" onclick="metroStart('${t[5]}','${t[6]}')">🚇 DÉCOMPTE DES ARRÊTS</button><a class="btn lt blk" style="margin-top:10px" target="_blank" rel="noopener" href="${gmDir(place(byId(t[6])),place(byId(t[5])),"transit")}">Horaires en direct (Google Maps)</a></div>`).join("");
 }
 
 /* ============ BUDGET ============ */
@@ -1210,6 +1254,157 @@ async function geocodeHotel(){
   if(j[0]){const ll=[+j[0].lat,+j[0].lon];if(hav(ll,HOTEL.ll)<2500){S.hotelLL=ll;HOTEL.ll=ll;save();if(map){const h=items.find(i=>i.layer.__hotel);h&&h.layer.setLatLng(ll)}renderLegs()}}}catch(e){}
 }
 /*UI*/
+/* ============ MÉTRO : DÉCOMPTE DES ARRÊTS (style Google) ============ */
+Object.assign(ST,{
+ batt:{n:"Battistini",l:"A",ll:[41.9064,12.4068]},corn:{n:"Cornelia",l:"A",ll:[41.9045,12.4198]},bald:{n:"Baldo degli Ubaldi",l:"A",ll:[41.9037,12.4321]},vaur:{n:"Valle Aurelia",l:"A",ll:[41.9028,12.4428]},cipro:{n:"Cipro",l:"A",ll:[41.9073,12.4475]},
+ vem:{n:"Vittorio Emanuele",l:"A",ll:[41.8947,12.5046]},manz:{n:"Manzoni",l:"A",ll:[41.8896,12.5103]},sgio:{n:"San Giovanni",l:"A/C",ll:[41.8858,12.5108]},rdr:{n:"Re di Roma",l:"A",ll:[41.8817,12.5153]},plung:{n:"Ponte Lungo",l:"A",ll:[41.8783,12.5190]},fcam:{n:"Furio Camillo",l:"A",ll:[41.8733,12.5244]},calb:{n:"Colli Albani",l:"A",ll:[41.8665,12.5310]},atrav:{n:"Arco di Travertino",l:"A",ll:[41.8620,12.5386]},pfurba:{n:"Porta Furba",l:"A",ll:[41.8580,12.5460]},numq:{n:"Numidio Quadrato",l:"A",ll:[41.8545,12.5530]},lses:{n:"Lucio Sestio",l:"A",ll:[41.8520,12.5596]},gagr:{n:"Giulio Agricola",l:"A",ll:[41.8493,12.5640]},subaug:{n:"Subaugusta",l:"A",ll:[41.8468,12.5695]},cine:{n:"Cinecittà",l:"A",ll:[41.8442,12.5730]},anag:{n:"Anagnina",l:"A",ll:[41.8424,12.5866]},
+ laur:{n:"Laurentina",l:"B",ll:[41.8265,12.4800]},efermi:{n:"EUR Fermi",l:"B",ll:[41.8314,12.4683]},epal:{n:"EUR Palasport",l:"B",ll:[41.8346,12.4687]},emag:{n:"EUR Magliana",l:"B",ll:[41.8434,12.4669]},marc:{n:"Marconi",l:"B",ll:[41.8507,12.4729]},bsp:{n:"Basilica S. Paolo",l:"B",ll:[41.8556,12.4774]},garb:{n:"Garbatella",l:"B",ll:[41.8665,12.4846]},cmax:{n:"Circo Massimo",l:"B",ll:[41.8838,12.4880]},
+ quin:{n:"Quintiliani",l:"B",ll:[41.9122,12.5410]},mtib:{n:"Monti Tiburtini",l:"B",ll:[41.9168,12.5470]},pietr:{n:"Pietralata",l:"B",ll:[41.9210,12.5530]},smsoc:{n:"S. M. del Soccorso",l:"B",ll:[41.9230,12.5590]},pmam:{n:"Ponte Mammolo",l:"B",ll:[41.9228,12.5652]},reb:{n:"Rebibbia",l:"B",ll:[41.9268,12.5720]},
+ annib:{n:"S. Agnese/Annibaliano",l:"B1",ll:[41.9236,12.5194]},libia:{n:"Libia",l:"B1",ll:[41.9307,12.5226]},conca:{n:"Conca d'Oro",l:"B1",ll:[41.9396,12.5248]},jonio:{n:"Jonio",l:"B1",ll:[41.9462,12.5254]}
+});
+const LBc=["laur","efermi","epal","emag","marc","bsp","garb","pir","cmax","col","cav","ter","cas","pol","bol"];
+const LINES={A:{c:"#f26522",seq:["batt","corn","bald","vaur","cipro","ott","lep","fla","spa","bar","rep","ter","vem","manz","sgio","rdr","plung","fcam","calb","atrav","pfurba","numq","lses","gagr","subaug","cine","anag"],ends:["Battistini","Anagnina"]},
+ B:{c:"#1d4ed8",seq:[...LBc,"tib","quin","mtib","pietr","smsoc","pmam","reb"],ends:["Laurentina","Rebibbia"]},
+ B1:{c:"#1d4ed8",seq:[...LBc,"annib","libia","conca","jonio"],ends:["Laurentina","Jonio"]}};
+const isSta=k=>Object.values(LINES).some(L=>L.seq.includes(k));
+function legOn(line,a,b){const q=LINES[line].seq,i=q.indexOf(a),j=q.indexOf(b);if(i<0||j<0||i===j)return null;
+ const st=i<j?q.slice(i,j+1):q.slice(j,i+1).reverse(),north=i<j,dir=north?LINES[line].ends[1]:LINES[line].ends[0];
+ let warn="";const shared=st.every(k=>LBc.includes(k));
+ if(line!=="A"&&north&&!shared)warn=line==="B"?"⚠️ Prenez une rame direction Rebibbia (pas Jonio)":"⚠️ Prenez une rame direction Jonio (pas Rebibbia)";
+ return{line:line==="B1"&&shared?"B":line,dir:line!=="A"&&north&&shared?"Rebibbia ou Jonio":dir,st,warn,col:LINES[line].c}}
+function metroPlan(a,b){
+ let best=null;const ok=p=>{const n=p.reduce((s,l)=>s+l.st.length-1,0)+(p.length-1)*3;if(!best||n<best.n)best={legs:p,n}};
+ for(const L of Object.keys(LINES)){const g=legOn(L,a,b);if(g)ok([g])}
+ if(best)return best.legs;
+ for(const L1 of Object.keys(LINES))for(const L2 of Object.keys(LINES)){if(L1===L2)continue;
+  for(const h of LINES[L1].seq){if(!LINES[L2].seq.includes(h))continue;const g1=legOn(L1,a,h),g2=legOn(L2,h,b);if(g1&&g2&&(g1.line!==g2.line||g1.dir!==g2.dir))ok([g1,g2])}}
+ return best?best.legs:null;
+}
+const SEG=110; // secondes moyennes entre deux stations (trajet + arrêt)
+let MET=null,metTimer=null;
+window.metroStart=function(a,b){
+ const legs=metroPlan(a,b);if(!legs)return toast("Trajet non pris en charge (ligne C ou station inconnue)");
+ MET={a,b,legs,li:0,si:0,moving:false,t0:Date.now(),min:false,announced:{}};
+ try{if("wakeLock" in navigator)navigator.wakeLock.request("screen").then(w=>MET&&(MET.wl=w)).catch(()=>{})}catch(e){}
+ clearInterval(metTimer);metTimer=setInterval(metTick,1000);renderMetro();startGeo(true);
+ metSay(`Ligne ${legs[0].line}, direction ${legs[0].dir}. ${legs[0].st.length-1} arrêts jusqu'à ${ST[legs[0].st[legs[0].st.length-1]].n}.`);
+};
+function metSay(t){try{if("speechSynthesis" in window&&S.navVoice!==0){speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang="fr-FR";speechSynthesis.speak(u)}}catch(e){}}
+function metVib(p){try{navigator.vibrate&&navigator.vibrate(p)}catch(e){}}
+window.metroBoard=()=>{if(!MET)return;MET.moving=true;MET.t0=Date.now();renderMetro()};
+window.metroStep=d=>{if(!MET)return;const L=MET.legs[MET.li];MET.si=Math.max(0,Math.min(L.st.length-1,MET.si+d));MET.t0=Date.now();MET.moving=MET.si<L.st.length-1;metArrived();renderMetro()};
+window.metroNextLeg=()=>{if(!MET)return;MET.li++;MET.si=0;MET.moving=false;MET.announced={};const L=MET.legs[MET.li];metSay(`Correspondance : ligne ${L.line}, direction ${L.dir}.`);renderMetro()};
+window.metroEnd=()=>{clearInterval(metTimer);if(MET&&MET.wl){try{MET.wl.release()}catch(e){}}MET=null;$("#metro").className="";$("#metro").innerHTML=""};
+window.metroMin=v=>{if(!MET)return;MET.min=v;renderMetro()};
+function metArrived(){const L=MET.legs[MET.li],left=L.st.length-1-MET.si,nxt=ST[L.st[Math.min(MET.si+1,L.st.length-1)]];
+ if(left===1&&!MET.announced[MET.li+"d"]){MET.announced[MET.li+"d"]=1;metSay(`Prochain arrêt : ${nxt.n}. Descendez au prochain arrêt.`);metVib([300,150,300,150,300])}
+ else if(left===0&&!MET.announced[MET.li+"a"]){MET.announced[MET.li+"a"]=1;MET.moving=false;const last=MET.li===MET.legs.length-1;metSay(last?`Vous êtes arrivé à ${ST[L.st[MET.si]].n}.`:`Descendez à ${ST[L.st[MET.si]].n}. Correspondance ligne ${MET.legs[MET.li+1].line}, direction ${MET.legs[MET.li+1].dir}.`);metVib([500,200,500])}
+ else if(left>1)metSay(`${ST[L.st[MET.si]].n}. Encore ${left} arrêts.`)}
+function metTick(){
+ if(!MET)return;const L=MET.legs[MET.li];
+ if(MET.moving&&MET.si<L.st.length-1&&(Date.now()-MET.t0)/1000>=SEG){MET.si++;MET.t0=Date.now();if(MET.si>=L.st.length-1)MET.moving=false;metArrived()}
+ // recalage GPS si un signal passe (stations proches de la surface)
+ if(myPos&&(!myAcc||myAcc<250)){let bi=-1,bd=1e9;L.st.forEach((k,i)=>{const d=hav(myPos,ST[k].ll);if(d<bd){bd=d;bi=i}});if(bd<300&&bi>MET.si){MET.si=bi;MET.t0=Date.now();if(MET.si>=L.st.length-1)MET.moving=false;metArrived()}}
+ renderMetro(true);
+}
+function renderMetro(tick){
+ const el=$("#metro");if(!MET){el.className="";return}
+ const L=MET.legs[MET.li],last=L.st.length-1,left=last-MET.si,lastLeg=MET.li===MET.legs.length-1,dest=ST[L.st[last]];
+ const totLeft=left+MET.legs.slice(MET.li+1).reduce((s,g)=>s+g.st.length-1,0);
+ const pct=MET.moving?Math.min(100,(Date.now()-MET.t0)/10/SEG):0;
+ const eta=new Date(Date.now()+(totLeft*SEG-(MET.moving?(Date.now()-MET.t0)/1000:0)+(MET.legs.length-1-MET.li)*240)*1000).toLocaleTimeString("fr-FR",{hour:"2-digit",minute:"2-digit"});
+ let big,sub;
+ if(left===0){big=lastLeg?`🎉 Arrivé : ${dest.n}`:`🔁 Descendez : ${dest.n}`;sub=lastLeg?"Sortez de la station":`Correspondance ligne ${MET.legs[MET.li+1].line} → direction ${MET.legs[MET.li+1].dir}`}
+ else if(!MET.moving&&MET.si===0){big=`Montez : direction ${L.dir}`;sub=`${left} arrêt${left>1?"s":""} jusqu'à ${dest.n}`}
+ else{const nx=ST[L.st[MET.si+1]];big=left===1?`⬇️ Descendez au prochain : ${nx.n}`:`Prochain arrêt : ${nx.n}`;sub=`Encore ${left} arrêt${left>1?"s":""} avant ${dest.n}`}
+ if(MET.min){el.className="on min";el.innerHTML=`<div class="mpill" style="background:${L.col}" onclick="metroMin(false)">🚇 ${L.line} · ${left===0?"Arrivé":left+" arrêt"+(left>1?"s":"")} · ${esc(dest.n)} <span style="opacity:.8">▲</span></div>`;return}
+ if(tick&&el.dataset.k===`${MET.li}-${MET.si}-${MET.moving}`){const b=el.querySelector(".mbar i");if(b)b.style.width=pct+"%";return}
+ el.dataset.k=`${MET.li}-${MET.si}-${MET.moving}`;el.className="on";
+ el.innerHTML=`<div class="mhead" style="background:${L.col}"><div><span class="mline">${L.line}</span> direction <b>${esc(L.dir)}</b>${MET.legs.length>1?` · trajet ${MET.li+1}/${MET.legs.length}`:""}</div><button onclick="metroMin(true)">▼</button></div>
+ <div class="mbody"><div class="mbig">${big}</div><div class="msub">${sub} · arrivée ≈ ${eta}</div>${L.warn&&MET.si===0?`<div class="warn" style="margin-top:6px">${L.warn}</div>`:""}
+ <div class="mbar"><i style="width:${pct}%"></i></div>
+ <ol class="mst">${L.st.map((k,i)=>`<li class="${i<MET.si?"past":i===MET.si?"cur":""} ${i===last?"dst":""}" style="--lc:${L.col}"><span class="dot"></span>${esc(ST[k].n)}${i===MET.si&&!MET.moving?" <em>(à quai)</em>":""}${i===last?(lastLeg?" 🏁":" 🔁"):""}</li>`).join("")}</ol>
+ <div class="btns" style="grid-template-columns:${left===0?"1fr 1fr":"1fr 1fr 1fr"}">
+ ${left===0?(lastLeg?`<button class="btn red" onclick="metroEnd()">✓ TERMINER</button>`:`<button class="btn red" onclick="metroNextLeg()">🚇 JE SUIS DANS LA RAME ${MET.legs[MET.li+1].line}</button>`)
+  :(!MET.moving&&MET.si===0?`<button class="btn red" onclick="metroBoard()">🚇 C'EST PARTI</button>`:`<button class="btn red" onclick="metroStep(1)">✓ ARRÊT ATTEINT</button>`)}
+ ${left===0?"":`<button class="btn lt" onclick="metroStep(-1)">↩ −1</button>`}<button class="btn out" onclick="metroEnd()">✕ FIN</button></div>
+ <p class="sm mut" style="margin-top:6px">Décompte estimé (~${Math.round(SEG/60*10)/10} min par station) : touchez « Arrêt atteint » à chaque arrêt pour rester calé. Pas de GPS sous terre.</p></div>`;
+ const c=el.querySelector(".mst .cur");if(c)c.scrollIntoView({block:"nearest"});
+}
+const STA_OPTS=()=>["A","B","B1"].map(l=>`<optgroup label="Ligne ${l}">${LINES[l].seq.filter(k=>l!=="B1"||!LBc.includes(k)).map(k=>`<option value="${k}">${ST[k].n}</option>`).join("")}</optgroup>`).join("");
+window.metroFree=()=>{const a=$("#mfA").value,b=$("#mfB").value;if(a===b)return toast("Choisissez deux stations différentes");metroStart(a,b)};
+
+/* ============ RECHERCHE SUR LA CARTE + FICHE AU ZOOM ============ */
+const MKR={};let QSET=null,qTmp=null;
+const THEMES=[
+ {k:["pizza","pizzeria"],l:"🍕 Pizzas",f:x=>x.t&&x.t.includes("pizza")},
+ {k:["glace","glaces","gelato","gelateria"],l:"🍦 Glaces",f:x=>x.t&&x.t.includes("gelato")},
+ {k:["cafe","caffe","expresso","cappuccino"],l:"☕ Cafés",f:x=>x.t&&x.t.includes("cafe")},
+ {k:["bar","apero","aperitivo","cocktail","vin","spritz","boire","verre"],l:"🍷 Bars & apéro",f:x=>x.t&&x.t.includes("drink")},
+ {k:["patisserie","maritozzo","dessert","gateau","tiramisu","sucre"],l:"🥐 Pâtisseries",f:x=>x.t&&x.t.includes("pastry")},
+ {k:["charcuterie","jambon","salumi","prosciutto","saucisson"],l:"🥓 Charcuterie",f:x=>x.t&&x.t.includes("charc")},
+ {k:["burrata","fromage","mozzarella"],l:"🧀 Burrata & fromages",f:x=>x.t&&x.t.includes("burrata")},
+ {k:["restaurant","resto","manger","trattoria","pates","carbonara","diner","dejeuner"],l:"🍝 Restaurants",f:x=>x.t&&x.t.some(t=>["trattoria","pizza","charc","burrata"].includes(t))},
+ {k:["emporter","street","sandwich","panino","suppli","rapide"],l:"🥡 À emporter",f:x=>x.t&&x.t.includes("takeaway")},
+ {k:["romantique","coucher","soleil","vue","panorama","belvedere","amoureux"],l:"♥ Romantique & panoramas",f:x=>x.rom},
+ {k:["eglise","basilique","chiesa","basilica","cathedrale"],l:"⛪ Églises & basiliques",f:x=>x.kind!=="food"&&/(santa |san |saint|sainte|basilique|église|eglise|chiesa|gesù|trinit|pierre)/i.test(x.n+" "+(x.it||""))},
+ {k:["musee","museo","galerie","art","peinture","caravage"],l:"🖼️ Musées & galeries",f:x=>x.kind!=="food"&&/(musée|musei|museo|galerie|galleria|palazzo massimo|altemps|barberini|doria|farnesina|vatican)/i.test(x.n+" "+(x.it||""))},
+ {k:["fontaine","fontana"],l:"⛲ Fontaines",f:x=>x.kind!=="food"&&/(fontaine|fontana|fontanone|trevi|triton|tortues|navona)/i.test(x.n+" "+(x.it||""))},
+ {k:["antique","romain","ruine","antiquite","empereur"],l:"🏛️ Rome antique",f:x=>x.kind!=="food"&&/(forum|fori|colis|palatin|thermes|terme|cirque|circo|arc |théâtre|pyramide|marchés|mausolée|ara pacis|domus|temple|colonne|panthéon|caracalla|aqueduc)/i.test(x.n)},
+ {k:["parc","jardin","villa","nature","balade"],l:"🌳 Parcs & jardins",f:x=>x.kind!=="food"&&/(villa|jardin|giardino|parc|orto|pincio|borgh)/i.test(x.n+" "+(x.it||""))},
+ {k:["metro","station"],l:"🚇 Stations de métro",f:x=>x.kind==="sta"}
+];
+function searchItems(){return[...POIS(),...Object.entries(ST).map(([k,s])=>({id:"st_"+k,kind:"sta",n:"Métro "+s.n,it:"Stazione "+s.n,addr:"Ligne "+s.l,ll:s.ll,d:"Station de métro, ligne "+s.l,sk:k})),{id:"hotel",kind:"hotel",n:HOTEL.name+" (hôtel)",addr:HOTEL.addr,ll:HOTEL.ll,d:"Votre hôtel"}]}
+function doSearch(q){
+ const box=$("#mRes"),n=deacc(q.trim());if(n.length<2){box.innerHTML="";box.style.display="none";return}
+ const items=searchItems(),th=THEMES.filter(t=>t.k.some(k=>k.startsWith(n)||(n.length>=4&&n.startsWith(k))));
+ const sc=x=>{const a=deacc(x.n),b=deacc(x.it||""),c=deacc((x.q||"")+" "+(x.addr||"")),d=deacc(x.d||"");return a.startsWith(n)||b.startsWith(n)?100:a.includes(n)||b.includes(n)?80:a.split(/\s+/).some(w=>w.startsWith(n))?70:c.includes(n)?40:d.includes(n)?20:0};
+ const res=items.map(x=>({x,s:sc(x)})).filter(o=>o.s>0).sort((a,b)=>b.s-a.s||hav(myPos||HOTEL.ll,a.x.ll)-hav(myPos||HOTEL.ll,b.x.ll)).slice(0,10);
+ let h=th.map((t,i)=>{const c=items.filter(t.f).length;return `<div class="mr th" onclick="showTheme(${THEMES.indexOf(t)})"><span class="ic">🔎</span><div><b>${t.l}</b><div class="sm mut">Afficher les ${c} lieux sur la carte</div></div></div>`}).join("");
+ h+=res.map(({x})=>`<div class="mr" onclick="goPoi('${x.id}')"><span class="ic" style="background:${x.kind==="sta"?"#7c3aed":x.kind==="hotel"?"#111":poiCol(x)}">${x.kind==="sta"?"M":x.kind==="hotel"?"H":poiIc(x)}</span><div style="min-width:0"><b>${esc(x.n)}</b><div class="sm mut" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(x.q||x.it||"")} · ${fmtD(hav(myPos||HOTEL.ll,x.ll))}</div></div></div>`).join("");
+ box.innerHTML=h||'<div class="mr"><span class="mut sm">Recherche dans Rome…</span></div>';box.style.display="block";
+ clearTimeout(doSearch._t);if(n.length>=3&&res.length<4&&navigator.onLine)doSearch._t=setTimeout(()=>geoSearch(q,box),600);
+}
+async function geoSearch(q,box){
+ try{const j=await(await fetch("https://nominatim.openstreetmap.org/search?format=json&limit=5&accept-language=fr&bounded=1&viewbox=12.33,41.99,12.63,41.79&q="+encodeURIComponent(q))).json();
+  if($("#mSearch").value!==q||!j.length)return;
+  box.insertAdjacentHTML("beforeend",j.map(r=>`<div class="mr" onclick="goGeo(${+r.lat},${+r.lon},'${esc(r.display_name.split(",").slice(0,2).join(",")).replace(/'/g,"&#39;")}')"><span class="ic" style="background:#64748b">🌍</span><div style="min-width:0"><b>${esc(r.display_name.split(",")[0])}</b><div class="sm mut" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(r.display_name.split(",").slice(1,3).join(","))}</div></div></div>`).join(""))}catch(e){}
+}
+function closeSearch(){$("#mRes").style.display="none";$("#mSearch").blur()}
+window.goPoi=function(id){
+ closeSearch();if(location.hash!=="#map")location.hash="map";initMap();if(!map)return;
+ const m=MKR[id];const x=searchItems().find(o=>o.id===id);if(!x)return;
+ if(m&&!map.hasLayer(m)){curF="all";document.querySelectorAll("#mfilters button").forEach(b=>b.classList.toggle("on",b.dataset.f==="all"));QSET=null;applyF(false)}
+ map.flyTo(x.ll,17,{duration:.8});map.once("moveend",()=>{if(m)m.openPopup()});
+};
+window.goGeo=function(lat,lng,name){
+ closeSearch();if(!map)return;if(qTmp)map.removeLayer(qTmp);
+ qTmp=L.marker([lat,lng],{icon:icon("📍","","#64748b"),zIndexOffset:2500}).addTo(map).bindPopup(`<div class="pp"><div class="b"><h4>${name}</h4><div class="btns"><button class="btn" style="background:#2563eb;color:#fff" onclick="navTo('geo',{tg:{id:'geo',n:'${name.replace(/'/g,"\\'")}',ll:[${lat},${lng}]}})">🧭 Naviguer</button><a class="btn lt" target="_blank" rel="noopener" href="${gmDir(lat+","+lng,myPos?llS(myPos):null,"walking")}">Google</a></div></div></div>`);
+ map.flyTo([lat,lng],17,{duration:.8});map.once("moveend",()=>qTmp&&qTmp.openPopup());
+};
+window.showTheme=function(i){
+ closeSearch();const t=THEMES[i];QSET=new Set(searchItems().filter(t.f).map(x=>x.id));curF="__q";
+ document.querySelectorAll("#mfilters button").forEach(b=>b.classList.remove("on"));
+ $("#mSearch").value=t.l;$("#mClear").style.display="block";applyF(true);toast(t.l+" : "+QSET.size+" lieux");
+};
+window.clearSearch=function(){$("#mSearch").value="";$("#mClear").style.display="none";closeSearch();if(qTmp&&map){map.removeLayer(qTmp);qTmp=null}
+ if(curF==="__q"){QSET=null;curF="all";document.querySelectorAll("#mfilters button").forEach(b=>b.classList.toggle("on",b.dataset.f==="all"));applyF(false)}};
+$("#mSearch").addEventListener("input",e=>{$("#mClear").style.display=e.target.value?"block":"none";doSearch(e.target.value)});
+$("#mSearch").addEventListener("focus",e=>{if(e.target.value)doSearch(e.target.value)});
+$("#mSearch").addEventListener("keydown",e=>{if(e.key==="Enter"){const f=$("#mRes .mr");if(f)f.click()}if(e.key==="Escape")closeSearch()});
+document.addEventListener("click",e=>{if(!e.target.closest("#mSearchW"))$("#mRes").style.display="none"});
+/* fiche « aperçu » quand on zoome sur un lieu */
+let peekId=null;
+function peek(){
+ const el=$("#peek");if(!map||NAV||map.getZoom()<16.5){el.classList.remove("on");$("#mapWrap").classList.remove("peeking");peekId=null;return}
+ const c=map.getCenter(),cp=map.latLngToContainerPoint(c);let best=null,bd=1e9;
+ POIS().forEach(x=>{const m=MKR[x.id];if(!m||!map.hasLayer(m))return;const p=map.latLngToContainerPoint(x.ll),d=Math.hypot(p.x-cp.x,p.y-cp.y);if(d<bd){bd=d;best=x}});
+ if(!best||bd>160){el.classList.remove("on");$("#mapWrap").classList.remove("peeking");peekId=null;return}
+ if(peekId===best.id&&el.classList.contains("on"))return;peekId=best.id;const x=best;
+ el.innerHTML=`<div class="pk-img" data-img="${x.wiki||""}"${x.kind==="food"?` data-rid="${x.id}"`:""}></div><div class="pk-b" onclick="openPoi('${x.id}')"><div class="sm" style="font-weight:800;color:${poiCol(x)}">${poiIc(x)} ${x.kind==="food"?esc(x.q||""):x.stop?"Étape du programme":x.big?"Monument":x.rom?"Romantique":"À voir"}</div><b>${esc(x.n)}</b><div class="sm mut" style="display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden">${esc(x.d)}</div><div class="sm" style="margin-top:2px">📏 ${distTxt(x.ll)}</div></div><button class="pk-go" onclick="navTo('${x.id}')">🧭</button><button class="pk-x" onclick="event.stopPropagation();this.parentNode.classList.remove('on');document.getElementById('mapWrap').classList.remove('peeking')">✕</button>`;
+ el.classList.add("on");$("#mapWrap").classList.add("peeking");lazyImgs(el);
+}
+
 /* ============ SCAN & TRADUCTION DE CARTE ============ */
 const OCR_LANGS=[["ita+eng","🇮🇹 Italien (+ anglais)","it"],["eng","🇬🇧 Anglais","en"],["spa","🇪🇸 Espagnol","es"],["deu","🇩🇪 Allemand","de"],["por","🇵🇹 Portugais","pt"],["ita+eng+spa+deu+por","🌍 Langues latines (auto, plus lent)","auto"],["jpn","🇯🇵 Japonais","ja"],["chi_sim","🇨🇳 Chinois","zh"],["ara","🇸🇦 Arabe","ar"],["rus","🇷🇺 Russe","ru"]];
 let ocrWorker=null,ocrLang=null,scanImg=null;
@@ -1689,6 +1884,8 @@ $("#aRadius").value=S.radius||600;$("#aRadius").onchange=e=>{S.radius=+e.target.
 $("#aFood").checked=!!S.alertFood;$("#aFood").onchange=e=>{S.alertFood=e.target.checked;save()};
 $("#aNotif").onclick=async()=>{if(!("Notification" in window))return toast("Notifications non supportées ici");const r=await Notification.requestPermission();toast(r==="granted"?"Notifications activées ✓":"Notifications refusées")};
 
+$("#mfA").innerHTML=STA_OPTS();$("#mfB").innerHTML=STA_OPTS();$("#mfA").value="tib";$("#mfB").value="ter";
+window.metroFrom=k=>{location.hash="transports";setTimeout(()=>{$("#mfA").value=k;$("#metroFree").scrollIntoView({behavior:"smooth"})},300)};
 net();renderTrips();renderAir("FCO");renderAll();route();
 photos("Rome").then(p=>p.main&&setImg($("#heroImg"),p.main.replace(/\/\d+px-/,"/1280px-")));
 photos(D[1].wiki).then(p=>setImg($("#hc1"),p.main));
