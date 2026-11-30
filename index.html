@@ -642,58 +642,79 @@ const D={
   ],
   metro:[["tib","bol","pol","cas","ter","cav","col"],["cav","ter","cas","pol","bol","tib"]],
   walk:[["col","c1","c2","c3","c4","c5","cav"]]},
- 2:{title:"VATICAN ET CENTRE HISTORIQUE",date:"Lundi 30 novembre",short:"Lun. 30",color:"#1d4ed8",cls:"d2",wiki:"St._Peter's_Basilica",
+ 2:{title:"VATICAN, VILLA BORGHÈSE & LUMIÈRES DE NOËL",date:"Lundi 30 novembre",short:"Lun. 30",color:"#1d4ed8",cls:"d2",wiki:"St._Peter's_Basilica",
   stops:[
    {id:"v1",name:"Musées du Vatican",it:"Musei Vaticani",addr:"Viale Vaticano 100, 00165 Roma",ll:[41.9065,12.4536],time:"09:00 – 12:00",mode:"transit",wiki:"Vatican_Museums",gal2:"Sistine_Chapel",
     desc:"Collections réunies par les papes depuis le XVI<sup>e</sup> siècle : Galerie des cartes géographiques, Chambres de Raphaël, et la chapelle Sixtine peinte par Michel-Ange (plafond et Jugement dernier).",
     interest:"Un des plus grands musées au monde ; la chapelle Sixtine est l'aboutissement du parcours.",dur:"≈ 3 h",
-    hours:"Lundi–samedi 8h–20h, dernier accès 18h (site officiel). Fermé le dimanche sauf le dernier du mois.",
-    price:"20 € + 5 € de frais de réservation en ligne (tarifs 2026 relevés, à confirmer sur tickets.museivaticani.va). Billet nominatif.",
-    tips:"Seul site officiel : tickets.museivaticani.va. Épaules et genoux couverts. Photos interdites dans la chapelle Sixtine. Le passage direct Sixtine → Saint-Pierre n'est pas toujours ouvert aux visiteurs individuels.",
+    hours:"Lundi–samedi 8h–20h, dernier accès 18h (site officiel).",
+    price:"20 € + 5 € de frais de réservation en ligne (à confirmer sur tickets.museivaticani.va). Billet nominatif.",
+    tips:"Seul site officiel : tickets.museivaticani.va. Épaules et genoux couverts. Photos interdites dans la chapelle Sixtine.",
     site:"https://www.museivaticani.va",book:"https://tickets.museivaticani.va"},
-   {id:"v2",name:"Basilique Saint-Pierre",it:"Basilica di San Pietro",addr:"Piazza San Pietro, 00120 Città del Vaticano",ll:[41.9022,12.4568],time:"13:00 – 14:30",mode:"walking",wiki:"St._Peter's_Basilica",
+   {id:"v2",name:"Basilique Saint-Pierre",it:"Basilica di San Pietro",addr:"Piazza San Pietro, 00120 Città del Vaticano",ll:[41.9022,12.4568],time:"13:00 – 14:15",mode:"walking",wiki:"St._Peter's_Basilica",
     desc:"Plus grande église du monde, reconstruite entre 1506 et 1626 (Bramante, Michel-Ange, Maderno, Bernin). Place à colonnade du Bernin, Pietà de Michel-Ange, baldaquin en bronze.",
-    interest:"Intérieur grandiose ; montée au dôme pour la vue sur Rome.",dur:"≈ 1 h 30 (+ 1 h avec le dôme)",
-    hours:"Horaires d'ouverture de la basilique et du dôme : à vérifier (fermetures ponctuelles pour cérémonies).",
-    price:"Entrée basilique gratuite. Montée au dôme payante (tarif à vérifier sur place).",
-    tips:"File de contrôle de sécurité sous la colonnade. Tenue correcte exigée. Toilettes gratuites sous la colonnade.",site:"https://www.basilicasanpietro.va"},
-   {id:"v3",name:"Château Saint-Ange",it:"Castel Sant'Angelo",addr:"Lungotevere Castello 50, 00193 Roma",ll:[41.9031,12.4663],time:"14:45 – 15:15",mode:"walking",wiki:"Castel_Sant'Angelo",
+    interest:"Intérieur grandiose ; montée au dôme pour la vue sur Rome.",dur:"≈ 1 h 15",
+    hours:"Horaires de la basilique et du dôme : à vérifier (fermetures ponctuelles pour cérémonies).",
+    price:"Entrée gratuite. Dôme payant (tarif à vérifier sur place).",
+    tips:"Contrôle de sécurité sous la colonnade. Tenue correcte exigée. Toilettes gratuites sous la colonnade.",site:"https://www.basilicasanpietro.va"},
+   {id:"v3",name:"Château Saint-Ange (extérieur)",it:"Castel Sant'Angelo",addr:"Lungotevere Castello 50, 00193 Roma",ll:[41.9031,12.4663],time:"14:30 – 14:45",mode:"walking",wiki:"Castel_Sant'Angelo",
     desc:"Mausolée de l'empereur Hadrien (IIe siècle), transformé en forteresse puis en résidence papale, relié au Vatican par le Passetto di Borgo.",
-    interest:"Silhouette emblématique et pont Saint-Ange orné des anges du Bernin.",dur:"30 min (extérieur)",
-    hours:"⚠️ FERMÉ LE LUNDI (ouvert mar.–dim. 9h–19h30). Visite extérieure uniquement ce jour-là.",
-    price:"Intérieur : 18 € (depuis le 1/07/2026) — non utilisable lundi 30.",
-    tips:"Traverser le Ponte Sant'Angelo pour les photos, puis rejoindre Navona par Via dei Coronari.",site:"https://cultura.gov.it/luogo/castel-santangelo",closed:true},
-   {id:"v4",name:"Piazza Navona",it:"Piazza Navona",addr:"Piazza Navona, 00186 Roma",ll:[41.8992,12.4731],time:"15:30 – 16:00",mode:"walking",wiki:"Piazza_Navona",
-    desc:"Place baroque bâtie sur le stade de Domitien (Ier siècle), d'où sa forme allongée. Fontaine des Quatre-Fleuves du Bernin (1651) face à Sant'Agnese in Agone de Borromini.",
-    interest:"Trois fontaines, architecture baroque, artistes de rue.",dur:"30 min",hours:"Accès libre.",price:"Gratuit.",
-    tips:"Éviter les terrasses de la place (chères) ; mieux vaut les ruelles autour.",site:""},
-   {id:"v5",name:"Panthéon",it:"Pantheon",addr:"Piazza della Rotonda, 00186 Roma",ll:[41.8986,12.4769],time:"16:10 – 16:50",mode:"walking",wiki:"Pantheon,_Rome",
-    desc:"Temple reconstruit sous Hadrien vers 125 ap. J.-C., devenu église au VIIe siècle. Sa coupole de 43 m avec oculus reste la plus grande en béton non armé au monde. Tombe de Raphaël.",
-    interest:"Intérieur spectaculaire, lumière de l'oculus ; façade à colonnes sur la piazza della Rotonda.",dur:"40 min",
-    hours:"Généralement 9h–19h, dernier accès 18h30 (à vérifier ; variations lors des offices).",
-    price:"7 € plein tarif depuis le 1/07/2026 (2 € pour les 18–25 ans UE). Réservation via le portail Musei Italiani conseillée.",
-    tips:"Créneau horaire à respecter. Gelato chez Giolitti à 3 min.",site:"https://cultura.gov.it/luogo/pantheon"},
-   {id:"v6",name:"Fontaine de Trevi",it:"Fontana di Trevi",addr:"Piazza di Trevi, 00187 Roma",ll:[41.9009,12.4833],time:"17:15 – 17:45",mode:"walking",wiki:"Trevi_Fountain",
+    interest:"Photo depuis le pont Saint-Ange et ses anges du Bernin.",dur:"15 min (extérieur)",
+    hours:"⚠️ FERMÉ LE LUNDI : vue extérieure uniquement.",price:"—",
+    tips:"Ensuite : 12 min à pied jusqu'au métro Lepanto (ligne A).",site:"https://cultura.gov.it/luogo/castel-santangelo",closed:true},
+   {id:"v7",name:"Villa Borghèse & terrasse du Pincio",it:"Villa Borghese",addr:"Viale del Galoppatoio, 00197 Roma",ll:[41.9097,12.4858],time:"15:15 – 16:45",mode:"transit",wiki:"Villa_Borghese_gardens",
+    desc:"Le grand parc romantique de Rome (≈ 80 ha), aménagé au XVIIe siècle pour le cardinal Scipion Borghèse : allées de pins parasols, lac et temple d'Esculape, villas-musées.",
+    interest:"Balade au calme puis coucher du soleil (≈ 16h40) depuis la terrasse du Pincio, au-dessus de la Piazza del Popolo.",dur:"≈ 1 h 30",
+    hours:"Parc en accès libre (éclairage limité à la nuit tombée). Galerie Borghèse fermée le lundi.",price:"Gratuit.",
+    tips:"Métro A Lepanto → Spagna (2 arrêts), puis le couloir piéton de la station rejoint le parking Villa Borghese, Viale del Galoppatoio. Finir au Pincio pour le coucher du soleil, puis descendre vers la Trinité-des-Monts.",site:""},
+   {id:"v8",name:"Place d'Espagne",it:"Piazza di Spagna",addr:"Piazza di Spagna, 00187 Roma",ll:[41.9058,12.4823],time:"16:55 – 17:10",mode:"walking",wiki:"Spanish_Steps",
+    desc:"L'escalier de la Trinité-des-Monts (1723–1725) et la fontaine de la Barcaccia des Bernin (1629).",
+    interest:"Descente de l'escalier illuminé au crépuscule, vue sur la Via dei Condotti.",dur:"15 min",
+    hours:"Accès libre.",price:"Gratuit.",tips:"Interdit de s'asseoir sur les marches (amende).",site:""},
+   {id:"v6",name:"Fontaine de Trevi",it:"Fontana di Trevi",addr:"Piazza di Trevi, 00187 Roma",ll:[41.9009,12.4833],time:"17:20 – 17:40",mode:"walking",wiki:"Trevi_Fountain",
     desc:"Chef-d'œuvre baroque de Nicola Salvi (achevé en 1762), adossé au Palazzo Poli : Océan sur son char tiré par des chevaux marins.",
-    interest:"Lancer une pièce pour revenir à Rome ; illuminée en soirée.",dur:"30 min",
-    hours:"Accès au bord du bassin payant le lundi 11h30–22h (dernier accès 21h). Place visible librement.",
-    price:"2 € pour accéder à la zone du bassin (touristes non-résidents, depuis le 2/02/2026).",
-    tips:"Zone très dense : vigilance pickpockets. Plus calme après 21h30.",site:"https://www.turismoroma.it"}
+    interest:"Illuminée à la nuit tombée ; lancer une pièce pour revenir à Rome.",dur:"20 min",
+    hours:"Accès au bord du bassin payant le lundi 11h30–22h (dernier accès 21h).",price:"2 € pour la zone du bassin (touristes).",
+    tips:"Zone très dense : vigilance pickpockets.",site:"https://www.turismoroma.it"},
+   {id:"v5",name:"Panthéon",it:"Pantheon",addr:"Piazza della Rotonda, 00186 Roma",ll:[41.8986,12.4769],time:"17:50 – 18:20",mode:"walking",wiki:"Pantheon,_Rome",
+    desc:"Temple reconstruit sous Hadrien vers 125 apr. J.-C., devenu église au VIIe siècle. Coupole de 43 m avec oculus. Tombe de Raphaël.",
+    interest:"Intérieur spectaculaire ; place animée le soir.",dur:"30 min",
+    hours:"Généralement 9h–19h, dernier accès 18h30 (à vérifier).",price:"7 € (depuis le 1/07/2026).",
+    tips:"Arriver avant 18h30. Café Sant'Eustachio et Tazza d'Oro à 2 min.",site:"https://cultura.gov.it/luogo/pantheon"},
+   {id:"v9",name:"Caffetteria du Chiostro del Bramante",it:"Chiostro del Bramante",addr:"Via Arco della Pace 5, 00186 Roma",ll:[41.89975,12.47145],time:"18:30 – 19:00",mode:"walking",wiki:"Santa_Maria_della_Pace",
+    desc:"Cloître Renaissance construit vers 1500 par Bramante pour le cardinal Oliviero Carafa, accolé à l'église Santa Maria della Pace (Sibylles de Raphaël). La caffetteria occupe la loggia de l'étage.",
+    interest:"Pause café ou apéritif dans un cloître Renaissance, à deux pas de Navona.",dur:"30 min",
+    hours:"Horaires indiqués : lun–ven 10h–20h, sam–dim 10h–21h. Un ancien article signale une fermeture le lundi : vérifier avant d'y aller.",price:"Carte café / apéritif : prix à vérifier.",
+    tips:"Entrée libre par la Via Arco della Pace, indépendamment des expositions.",site:"https://www.chiostrodelbramante.it"},
+   {id:"v4",name:"Piazza Navona by night",it:"Piazza Navona",addr:"Piazza Navona, 00186 Roma",ll:[41.8992,12.4731],time:"19:05 – 19:20",mode:"walking",wiki:"Piazza_Navona",
+    desc:"Place baroque bâtie sur le stade de Domitien (Ier siècle). Fontaine des Quatre-Fleuves du Bernin (1651) face à Sant'Agnese in Agone de Borromini.",
+    interest:"Fontaines illuminées ; marché de Noël parfois installé en décembre (à vérifier).",dur:"15 min",hours:"Accès libre.",price:"Gratuit.",
+    tips:"Éviter les terrasses de la place (chères).",site:""},
+   {id:"v10",name:"Campo de' Fiori & promenade vers le Tibre",it:"Campo de' Fiori",addr:"Campo de' Fiori, 00186 Roma",ll:[41.8956,12.4722],time:"19:30 – 19:55",mode:"walking",wiki:"Campo_de'_Fiori",
+    desc:"Place populaire dominée par la statue de Giordano Bruno, brûlé ici en 1600. Par la Via dei Pettinari, on rejoint le Ponte Sisto et les quais du Tibre.",
+    interest:"Ambiance du soir, puis traversée du Ponte Sisto avec la coupole de Saint-Pierre au loin.",dur:"25 min",hours:"Accès libre.",price:"Gratuit.",
+    tips:"Le marché n'a lieu que le matin. Charcuterie chez Antica Norcineria Viola (Campo de' Fiori 43).",site:""},
+   {id:"v11",name:"Christmas Garden — Orto Botanico",it:"Orto Botanico di Roma",addr:"Largo Cristina di Svezia 23A, 00165 Roma",ll:[41.892225,12.466001],time:"20:05 – 21:15",mode:"walking",wiki:"Botanical_Garden_of_Rome",
+    desc:"Pour Noël, le jardin botanique du Trastevere devient un parcours de lumières et de musique (Christmas Garden Roma), du 20 novembre 2026 au 10 janvier 2027.",
+    interest:"Balade féerique de nuit au milieu des installations lumineuses.",dur:"≈ 1 h",
+    hours:"En soirée — horaires du jour et dernière entrée à vérifier sur la billetterie.",price:"Billet en ligne (Vivaticket) — prix à vérifier.",
+    tips:"Acheter le billet à l'avance avec un créneau horaire. Ensuite : dîner au Trastevere (Da Enzo al 29 est ouvert le lundi).",site:"https://www.turismoroma.it/it/eventi/christmas-garden",book:"https://www.vivaticket.com/it/ticket/christmas-garden/320189"}
   ],
   tl:[
-   {t:"07:45",k:"move",h:"Départ hôtel → Roma Tiburtina",s:"À pied.",from:"hotel",to:"tib",mode:"walking"},
-   {t:"08:00",k:"move",h:"Métro B direction Laurentina → Termini",s:"Tiburtina → <b>Termini</b> · 4 arrêts · ≈ 8 min.",from:"tib",to:"ter",mode:"transit"},
-   {t:"08:12",k:"move",h:"Correspondance Métro A direction Battistini",s:"Termini → <b>Ottaviano</b> · 6 arrêts · ≈ 12 min. Même BIT (sans sortir des tourniquets).",from:"ter",to:"ott",mode:"transit"},
-   {t:"08:35",k:"move",h:"Ottaviano → entrée des Musées",s:"≈ 10 min à pied par Via Ottaviano / Viale Vaticano.",from:"ott",to:"v1",mode:"walking"},
+   {t:"08:00",k:"move",h:"Départ hôtel → Roma Tiburtina",s:"À pied.",from:"hotel",to:"tib",mode:"walking"},
+   {t:"08:10",k:"move",h:"Métro B direction Laurentina → Termini",s:"Tiburtina → <b>Termini</b> · 4 arrêts · ≈ 8 min.",from:"tib",to:"ter",mode:"transit"},
+   {t:"08:20",k:"move",h:"Correspondance Métro A direction Battistini",s:"Termini → <b>Ottaviano</b> · 6 arrêts · ≈ 12 min. Même BIT.",from:"ter",to:"ott",mode:"transit"},
+   {t:"08:45",k:"move",h:"Ottaviano → entrée des Musées",s:"≈ 10 min à pied.",from:"ott",to:"v1",mode:"walking"},
    {k:"stop",i:0},
-   {t:"12:00",k:"pause",h:"🍽️ Pause déjeuner",s:"Quartiers Prati / Borgo, entre les Musées et Saint-Pierre."},
-   {k:"stop",i:1},{k:"stop",i:2},{k:"stop",i:3},{k:"stop",i:4},{k:"stop",i:5},
-   {t:"18:00",k:"pause",h:"🍷 Temps libre & dîner",s:"Secteur Trevi / Barberini / Panthéon."},
-   {t:"20:30",k:"move",h:"Retour : Barberini → Métro A direction Anagnina",s:"Barberini → <b>Termini</b> · 2 arrêts, puis Métro B <b>direction Rebibbia</b> → Tiburtina · 4 arrêts · ≈ 25 min au total · 1 BIT/pers.",from:"bar",to:"tib",mode:"transit"},
-   {t:"21:00",k:"move",h:"Tiburtina → hôtel",s:"À pied.",from:"tib",to:"hotel",mode:"walking"}
+   {t:"12:00",k:"pause",h:"🍽️ Pause déjeuner",s:"Prati : Il Sorpasso (charcuterie, burrata) ou Pizzarium Bonci."},
+   {k:"stop",i:1},{k:"stop",i:2},
+   {t:"14:45",k:"move",h:"Saint-Ange → Lepanto → Métro A direction Anagnina → Spagna",s:"≈ 12 min à pied jusqu'à Lepanto · Lepanto → <b>Spagna</b> · 2 arrêts · 1 BIT. Sortie vers le parking Villa Borghese.",from:"v3",to:"spa",mode:"transit"},
+   {k:"stop",i:3},{k:"stop",i:4},{k:"stop",i:5},{k:"stop",i:6},{k:"stop",i:7},{k:"stop",i:8},{k:"stop",i:9},{k:"stop",i:10},
+   {t:"21:20",k:"pause",h:"🍷 Dîner au Trastevere",s:"Da Enzo al 29 (ouvert le lundi, sans réservation), Tonnarello ou Seu Pizza."},
+   {t:"22:30",k:"move",h:"Retour à l'hôtel",s:"Taxi conseillé (compteur). Sinon transports : itinéraire en direct via Google Maps. Métro jusqu'à 23h30.",from:"v11",to:"hotel",mode:"transit"}
   ],
-  metro:[["tib","bol","pol","cas","ter"],["ter","rep","bar","spa","fla","lep","ott"],["bar","rep","ter"],["ter","cas","pol","bol","tib"]],
-  walk:[["ott","v1","v2","v3","v4","v5","v6","bar"]]}
+  metro:[["tib","bol","pol","cas","ter"],["ter","rep","bar","spa","fla","lep","ott"],["lep","fla","spa"]],
+  walk:[["ott","v1","v2","v3","lep"],["spa","v7","v8","v6","v5","v9","v4","v10","v11"]]}
 };
 const RT={trattoria:"🍝 Trattoria",pizza:"🍕 Pizza",takeaway:"🥡 À emporter",charc:"🥓 Charcuterie",burrata:"🧀 Burrata & fromages",pastry:"🥐 Pâtisseries",gelato:"🍦 Glaces",cafe:"☕ Cafés",drink:"🍷 Bars & apéro"};
 const MENU={
@@ -1476,7 +1497,7 @@ async function navRoute(p){
  navLine=L.polyline(rt.co,{color:"#2563eb",weight:8,opacity:.85,dashArray:NAV.compass?"10 10":null}).addTo(map);
  navDone=L.polyline([],{color:"#94a3b8",weight:8,opacity:.9}).addTo(map);
  if(!NAV.follow)map.fitBounds(navLine.getBounds(),{padding:[80,40]});
- renderSteps();set3dRoute();if(S.nav3d!==0&&!NAV.view3d)open3d();navUpdate(true);
+ renderSteps();set3dRoute();if(!NAV.no3d&&!NAV.view3d)open3d();navUpdate(true);
  say((NAV.compass?"Mode boussole. ":"")+"Itinéraire vers "+NAV.tg.n+", "+fmtD(rt.dist)+". "+(rt.steps[0]?rt.steps[0].t:""));
 }
 function navUpdate(force){
@@ -1540,7 +1561,7 @@ function startCompass(){
 }
 $("#navSt").onclick=()=>$("#navSteps").classList.toggle("on");
 $("#navRe").onclick=()=>{if(!NAV)return;NAV.follow=true;if(myPos){if(NAV.view3d)update3d(myPos,NAV.head||m3bear,null);else map.setView(myPos,18)}};
-$("#navV3").onclick=()=>{if(!NAV)return;if(NAV.view3d){close3d();S.nav3d=0;save();if(myPos)map.setView(myPos,18)}else open3d()};
+$("#navV3").onclick=()=>{if(!NAV)return;if(NAV.view3d){close3d();NAV.no3d=true;if(myPos)map.setView(myPos,18)}else open3d()};
 $("#navVoice").onclick=()=>{if(!NAV)return;NAV.voice=!NAV.voice;S.navVoice=NAV.voice?1:0;save();$("#navVoice").textContent=NAV.voice?"🔊":"🔇";if(NAV.voice)say("Guidage vocal activé")};
 $("#navEnd").onclick=()=>navStop();
 $("#navSkip").onclick=()=>navSkip();
