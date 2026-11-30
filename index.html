@@ -116,6 +116,7 @@ nav.bnav a.on svg{color:var(--red)}
 .dayhead{border-radius:0 0 28px 28px;color:#fff;padding:22px 16px 20px}
 .dayhead.d1{background:linear-gradient(135deg,#7a0c1f,var(--red))}
 .dayhead.d2{background:linear-gradient(135deg,#0f2a6e,var(--blue))}
+.dayhead.d3{background:linear-gradient(135deg,#064e3b,#15803d)}
 .dayhead .in{max-width:1100px;margin:0 auto}
 .dayhead h1{font-size:30px;line-height:1.1}
 .nextbox{background:#fff;color:#111;border-radius:16px;padding:14px;margin-top:14px}
@@ -300,6 +301,7 @@ nav.bnav a{font-size:9.5px}nav.bnav a svg{width:21px;height:21px}
     <div class="grid g2">
       <a class="daycard" href="#j1"><img id="hc1" alt="" onerror="this.remove()"><div class="tx"><span class="tag r">Dim. 29 nov.</span><h3>Rome antique &amp; Monti</h3><div class="sm" id="hp1">0/5</div><div class="prog"><i id="hb1"></i></div></div></a>
       <a class="daycard" href="#j2"><img id="hc2" alt="" onerror="this.remove()"><div class="tx"><span class="tag b">Lun. 30 nov.</span><h3>Vatican &amp; centre historique</h3><div class="sm" id="hp2">0/6</div><div class="prog"><i id="hb2"></i></div></div></a>
+      <a class="daycard" href="#j3"><img id="hc3" alt="" onerror="this.remove()"><div class="tx"><span class="tag" style="background:#dcfce7;color:#15803d">Mar. 1er déc.</span><h3>Ostia Antica &amp; aéroport</h3><div class="sm" id="hp3">0/5</div><div class="prog"><i id="hb3"></i></div></div></a>
     </div>
     <div class="card" style="margin-top:14px" id="homeNext"></div>
     <div class="card" style="margin-top:14px">
@@ -384,6 +386,7 @@ nav.bnav a{font-size:9.5px}nav.bnav a svg{width:21px;height:21px}
 <!-- JOUR 1 / 2 -->
 <section class="page" id="p-j1"></section>
 <section class="page" id="p-j2"></section>
+<section class="page" id="p-j3"></section>
 
 <!-- TRANSPORTS -->
 <section class="page" id="p-transports"><div class="wrap">
@@ -769,6 +772,48 @@ const D={
   ],
   metro:[["tib","bol","pol","cas","ter"],["ter","rep","bar","spa","fla","lep","ott"],["lep","fla","spa"]],
   walk:[["ott","v1","v12","v2","v3","lep"],["spa","v7","v8","v6","v5","v13","v9","v4","v10","v11"]]}
+ ,3:{title:"CAP SUR FIUMICINO : OSTIA ANTICA & PORT DE ROME",date:"Mardi 1er décembre",short:"Mar. 1er",color:"#15803d",cls:"d3",wiki:"Ostia_Antica",
+  stops:[
+   {id:"t1",name:"Consigne à bagages — Aéroport Fiumicino (T3)",it:"Deposito bagagli Aeroporto di Fiumicino",addr:"Aeroporto di Fiumicino, Terminal 3 Arrivi internazionali, 00054 Fiumicino",ll:[41.7994,12.2466],time:"11:10 – 11:25",mode:"transit",wiki:"Leonardo_da_Vinci–Fiumicino_Airport",
+    desc:"La consigne officielle de l'aéroport se trouve au Terminal 3, hall des arrivées internationales, près de la gare routière.",
+    interest:"Se libérer des valises pour profiter de la journée, puis les récupérer juste avant l'enregistrement.",dur:"15 min",
+    hours:"Tous les jours 7h–23h.",price:"10 € par bagage pour 24 h, payé au retrait. Sans réservation.",
+    tips:"Le train FL1 depuis Tiburtina arrive directement à la gare de l'aéroport, reliée aux terminaux.",site:"https://www.adr.it/web/aeroporti-di-roma-en/pax-fco-baggage-services"},
+   {id:"t2",name:"Ostia Antica",it:"Parco archeologico di Ostia Antica",addr:"Viale dei Romagnoli 717, 00119 Roma",ll:[41.7556,12.2913],time:"11:45 – 13:50",mode:"driving",wiki:"Ostia_Antica",
+    desc:"Le port de la Rome antique, à l'embouchure du Tibre : une ville entière conservée sous les pins — rues pavées, théâtre, thermes, entrepôts, maisons à étages, mosaïques de la Place des Corporations et le Musée Ostiense.",
+    interest:"Une « Pompéi » à 10 km de l'aéroport, souvent peu fréquentée en hiver.",dur:"≈ 2 h",
+    hours:"Mardi–dimanche ; horaire d'hiver (25 octobre – 28 février) 8h30–16h30. Fermé le lundi.",
+    price:"18 € plein tarif — billet valable 8 jours qui donne accès à tous les sites du Parc (dont le Musée des Navires et les Ports impériaux).",
+    tips:"Taxi depuis l'aéroport ≈ 10 km. Déjeuner : petite restauration près de l'entrée ou le bourg médiéval d'Ostia Antica (château de Jules II), à vérifier sur place. Chaussures confortables.",site:"https://ostiaantica.cultura.gov.it",book:"https://www.coopculture.it/en/products/ticket-for-archaeological-area-of-ostia-antica/"},
+   {id:"t4",name:"Musée des Navires romains",it:"Museo delle Navi di Fiumicino",addr:"Via Alessandro Guidoni, 00054 Fiumicino",ll:[41.7871,12.2542],time:"14:05 – 14:35",mode:"driving",wiki:"Portus",
+    desc:"Cinq épaves romaines découvertes lors de la construction de l'aéroport (1958–1965), à l'emplacement même de l'ancien port de Claude et Trajan : barges fluviales et bateau de pêche.",
+    interest:"Juste à côté de l'aéroport : idéal pour finir sans stress.",dur:"30 min",
+    hours:"Mardi 10h–15h30.",price:"Inclus dans le billet d'Ostia Antica (18 €).",
+    tips:"Taxi depuis Ostia Antica ≈ 10 min.",site:"https://ostiaantica.cultura.gov.it/en/info/fiumicino-roman-ships-museum/"},
+   {id:"t3",name:"Ports impériaux de Claude et Trajan (option)",it:"Porti Imperiali di Claudio e Traiano",addr:"Via Portuense 2329, 00054 Fiumicino",ll:[41.7747,12.2544],time:"14:40 – 15:05",mode:"driving",wiki:"Portus",
+    desc:"Le plus grand port de l'Empire : bassin hexagonal de Trajan (33 ha) dans une pinède, entrepôts, « Capitainerie » et thermes du IIe siècle.",
+    interest:"Balade nature et archéologie, à 2 km des terminaux. À sauter si l'heure tourne.",dur:"25 min",
+    hours:"Mardi–dimanche ; en hiver ouverture 10h, dernière entrée 15h30.",price:"Inclus dans le billet d'Ostia Antica (18 €).",
+    tips:"Facultatif : priorité au vol.",site:"https://ostiaantica.cultura.gov.it"},
+   {id:"t5",name:"Retour aéroport : bagages & enregistrement",it:"Aeroporto di Fiumicino",addr:"Aeroporto di Fiumicino, Terminal 3, 00054 Fiumicino",ll:[41.7994,12.2466],time:"15:15",mode:"driving",wiki:"Leonardo_da_Vinci–Fiumicino_Airport",
+    desc:"Récupérer les valises à la consigne (T3 arrivées), puis enregistrement et contrôle de sécurité pour le vol de 17h00.",
+    interest:"Arriver ≈ 2 h avant le vol.",dur:"—",hours:"Consigne 7h–23h.",price:"Consigne : 10 € par bagage (payé au retrait).",
+    tips:"Vérifier le terminal de départ de votre compagnie sur la carte d'embarquement.",site:"https://www.adr.it"}
+  ],
+  tl:[
+   {t:"10:00",k:"pause",h:"🔑 Rendre l'appartement",s:"Vérifier qu'on n'oublie rien (chargeurs !)."},
+   {t:"10:10",k:"move",h:"Hôtel → gare Roma Tiburtina",s:"≈ 10 min à pied avec les valises.",from:"hotel",to:"tib",mode:"walking"},
+   {t:"10:25",k:"move",h:"🚆 Train FL1 Tiburtina → Fiumicino Aeroporto",s:"Direct, sans changement · ≈ 45–50 min · ≈ 8 € par personne (billet Trenitalia, pas un BIT — à valider). Horaires en direct via le bouton.",from:"tib",to:"t1",mode:"transit"},
+   {k:"stop",i:0},
+   {t:"11:30",k:"move",h:"🚕 Taxi aéroport → Ostia Antica",s:"≈ 10 km · ≈ 15 min · au compteur (file officielle des taxis blancs).",from:"t1",to:"t2",mode:"driving"},
+   {k:"stop",i:1},
+   {t:"13:50",k:"move",h:"🚕 Taxi Ostia Antica → Musée des Navires",s:"≈ 10 min. Demandez au guichet d'appeler un taxi si besoin.",from:"t2",to:"t4",mode:"driving"},
+   {k:"stop",i:2},{k:"stop",i:3},
+   {t:"15:05",k:"move",h:"🚕 → Terminal 3",s:"≈ 5 min.",from:"t3",to:"t5",mode:"driving"},
+   {k:"stop",i:4},
+   {t:"17:00",k:"pause",h:"✈️ Vol retour vers Bordeaux",s:"Bon retour !"}
+  ],
+  metro:[],walk:[["t1","t2","t4","t3","t5"]]}
 };
 const RT={trattoria:"🍝 Trattoria",pizza:"🍕 Pizza",takeaway:"🥡 À emporter",charc:"🥓 Charcuterie",burrata:"🧀 Burrata & fromages",pastry:"🥐 Pâtisseries",gelato:"🍦 Glaces",cafe:"☕ Cafés",drink:"🍷 Bars & apéro"};
 const MENU={
@@ -958,7 +1003,7 @@ function hav(a,b){const R=6371e3,r=Math.PI/180,dl=(b[0]-a[0])*r,dn=(b[1]-a[1])*r
 const fmtD=m=>m<1000?Math.round(m/10)*10+" m":(m/1000).toFixed(1).replace(".",",")+" km";
 const walkMin=m=>Math.max(1,Math.round(m*1.3/75));
 const eur=n=>(Math.round(n*100)/100).toLocaleString("fr-FR",{minimumFractionDigits:2,maximumFractionDigits:2})+" €";
-function allStops(){return [...D[1].stops.map(s=>({...s,day:1})),...D[2].stops.map(s=>({...s,day:2}))]}
+function allStops(){return Object.keys(D).flatMap(d=>D[d].stops.map(s=>({...s,day:+d})))}
 function byId(id){if(id==="hotel")return HOTEL;const r=RESTOS.find(x=>x.id===id);if(r)return{name:r.n,it:r.n,addr:r.addr,ll:r.ll};const sp=SPOTS.find(x=>x.id===id);if(sp)return{name:sp.n,it:sp.it,addr:sp.addr,ll:sp.ll};if(ST[id])return{name:"Station "+ST[id].n+" (métro "+ST[id].l+")",addr:"Stazione metro "+ST[id].n+", Roma",ll:ST[id].ll};return allStops().find(s=>s.id===id)}
 const place=p=>p.it&&p.it!==p.name?`${p.it}, ${p.addr}`:(p===HOTEL?`${HOTEL.addr}, Italia`:p.addr||p.name);
 const llS=ll=>ll[0].toFixed(6)+","+ll[1].toFixed(6);
@@ -1000,9 +1045,9 @@ function setImg(el,url,bg){
 }
 
 /* ============ ROUTER ============ */
-const PAGES=[["home","Accueil",'<path d="M3 11l9-8 9 8v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/>'],["map","Carte",'<path d="M9 4L3 6v14l6-2 6 2 6-2V4l-6 2-6-2zM9 4v14M15 6v14"/>'],["around","Autour",'<circle cx="12" cy="12" r="3"/><circle cx="12" cy="12" r="8" stroke-dasharray="3 3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/>'],["j1","Jour 1",'<circle cx="12" cy="12" r="9"/><path d="M12 8v8"/>'],["j2","Jour 2",'<circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.5 2.5 0 1 1 4 2L9.5 16h5"/>'],["scan","Scan",'<path d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3"/><path d="M8 10h8M8 14h5"/>'],["transports","Transp.",'<rect x="5" y="3" width="14" height="14" rx="3"/><path d="M5 11h14M8 21l2-4M16 21l-2-4"/><circle cx="9" cy="14" r=".8"/><circle cx="15" cy="14" r=".8"/>']];
+const PAGES=[["home","Accueil",'<path d="M3 11l9-8 9 8v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/>'],["map","Carte",'<path d="M9 4L3 6v14l6-2 6 2 6-2V4l-6 2-6-2zM9 4v14M15 6v14"/>'],["around","Autour",'<circle cx="12" cy="12" r="3"/><circle cx="12" cy="12" r="8" stroke-dasharray="3 3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/>'],["j2","Jour 2",'<circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.5 2.5 0 1 1 4 2L9.5 16h5"/>'],["j3","Jour 3",'<circle cx="12" cy="12" r="9"/><path d="M9.5 8.5h5l-3 3.2a2.6 2.6 0 1 1-2.4 3.8"/>'],["scan","Scan",'<path d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3"/><path d="M8 10h8M8 14h5"/>'],["transports","Transp.",'<rect x="5" y="3" width="14" height="14" rx="3"/><path d="M5 11h14M8 21l2-4M16 21l-2-4"/><circle cx="9" cy="14" r=".8"/><circle cx="15" cy="14" r=".8"/>']];
 $("#bnav").innerHTML=PAGES.map(([id,l,ic])=>`<a href="#${id}" data-p="${id}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${ic}</svg>${l}</a>`).join("");
-$("#dnav").innerHTML=[...PAGES.map(p=>[p[0],p[1]]),["explore","Adresses"],["budget","Budget"],["infos","Infos"]].map(([id,l])=>`<a href="#${id}" data-p="${id}">${l}</a>`).join("");
+$("#dnav").innerHTML=[["j1","Jour 1"],...PAGES.map(p=>[p[0],p[1]]),["explore","Adresses"],["budget","Budget"],["infos","Infos"]].map(([id,l])=>`<a href="#${id}" data-p="${id}">${l}</a>`).join("");
 function route(){
  const id=(location.hash||"#home").slice(1);const pg=document.getElementById("p-"+id)?id:"home";
  document.querySelectorAll(".page").forEach(p=>p.classList.toggle("on",p.id==="p-"+pg));
@@ -1021,7 +1066,7 @@ function nextStop(d){return D[d].stops.find(s=>!S.done[s.id])}
 function lastDone(d){const id=S.last[d];return id?D[d].stops.find(s=>s.id===id):[...D[d].stops].reverse().find(s=>S.done[s.id])}
 function cnt(d){return D[d].stops.filter(s=>S.done[s.id]).length}
 function setDone(id,v){
- S.done[id]=v;const d=id[0]==="c"?1:2;
+ S.done[id]=v;const d=id[0]==="c"?1:id[0]==="v"?2:3;
  if(v)S.last[d]=id;else if(S.last[d]===id){const l=[...D[d].stops].reverse().find(s=>S.done[s.id]);S.last[d]=l?l.id:null}
  save();renderAll();
 }
@@ -1096,7 +1141,7 @@ function renderDay(d){
   h+=`<div class="tli"><div class="time">${it.t}</div><div class="move"><b>${it.mode==="transit"?"🚇":"🚶"} ${it.h}</b><div>${it.s}</div>
   ${isSta(it.mf||it.from)&&isSta(it.mt||it.to)?`<button class="btn blk" style="margin-top:8px;background:#7c3aed" onclick="metroStart('${it.mf||it.from}','${it.mt||it.to}')">🚇 DÉCOMPTE DES ARRÊTS (MODE MÉTRO)</button>`:""}<div class="btns" style="margin-top:8px"><a class="btn lt" style="min-height:38px" target="_blank" rel="noopener" href="${gmDir(place(b),place(a),it.mode)}">Itinéraire Google Maps</a><span class="mut sm" style="align-self:center">≈ ${fmtD(hav(a.ll,b.ll))} à vol d'oiseau</span></div></div></div>`;
  });
- h+=`</div><div class="card"><h3>Liste de contrôle</h3>${ds.stops.map((s,i)=>`<label class="chk"><input type="checkbox" ${S.done[s.id]?"checked":""} onchange="setDone('${s.id}',this.checked)"> ${i+1}. ${s.name} <span class="mut sm">· ${s.time}</span></label>`).join("")}</div>${varsHtml(d)}${d===2?`<div class="sec"><h2>Mardi 1<sup>er</sup> décembre</h2><div class="bar"></div></div><p class="mut sm">Matinée libre avant le retour (17h30). Hôtel → aéroport : voir Transports.</p>${varsHtml(3,true)}`:""}</div>`;
+ h+=`</div><div class="card"><h3>Liste de contrôle</h3>${ds.stops.map((s,i)=>`<label class="chk"><input type="checkbox" ${S.done[s.id]?"checked":""} onchange="setDone('${s.id}',this.checked)"> ${i+1}. ${s.name} <span class="mut sm">· ${s.time}</span></label>`).join("")}</div>${varsHtml(d)}</div>`;
  const el=$("#p-j"+d);const y=el.classList.contains("on")?scrollY:null;el.innerHTML=h;if(y!==null)scrollTo(0,y);
  el.querySelectorAll("[data-img]").forEach(ph=>photos(ph.dataset.img).then(p=>setImg(ph,p.main,true)));
 }
@@ -1131,7 +1176,7 @@ addEventListener("keydown",e=>{if(e.key==="Escape")closeFiche()});
 
 /* ============ CARTE ============ */
 let map,items=[],meMk=null,curF="all",mapOk=false;
-const FILTERS=[["all","Tout"],["d1","Jour 1"],["d2","Jour 2"],["metro","Métro"],["tram","Tramway"],["mon","Monuments"],["resto","Restaurants"],["voir","★ À voir"],["romance","♥ Romantique"],["douceur","🥐 Pâtisseries & boissons"]];
+const FILTERS=[["all","Tout"],["d1","Jour 1"],["d2","Jour 2"],["d3","Jour 3"],["metro","Métro"],["tram","Tramway"],["mon","Monuments"],["resto","Restaurants"],["voir","★ À voir"],["romance","♥ Romantique"],["douceur","🥐 Pâtisseries & boissons"]];
 $("#mfilters").innerHTML=FILTERS.map(([k,l])=>`<button data-f="${k}" class="${k==="all"?"on":""}">${l}</button>`).join("");
 $("#mfilters").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;curF=b.dataset.f;document.querySelectorAll("#mfilters button").forEach(x=>x.classList.toggle("on",x===b));applyF(true)});
 function icon(html,cls,bg){return L.divIcon({className:"",html:`<div class="mk ${cls||""}" style="background:${bg}">${html}</div>`,iconSize:[30,30],iconAnchor:[15,15],popupAnchor:[0,-14]})}
@@ -1163,7 +1208,7 @@ function initMap(){
    {const l=add(L.marker(x.ll,{icon:icon(poiIc(x),x.kind==="food"?"":"",poiCol(x))}).bindPopup(()=>popPoi(x),{maxWidth:280}),tags);l.__id=x.id;MKR[x.id]=l}});
   QUARTIERS.forEach(q=>add(L.marker(q.ll,{icon:icon("◎","","#6b645c")}).bindPopup(()=>popSimple("Quartier "+q.n,null,q.d,q.ll,q.n+", Roma")),["all","resto"]));
   // parcours
-  [1,2].forEach(d=>{
+  [1,2,3].forEach(d=>{
    const ds=D[d],tg=["all","d"+d];
    ds.metro.forEach(seq=>add(L.polyline(seq.map(k=>ST[k].ll),{color:"#7c3aed",weight:5,dashArray:"8 8",opacity:.85}),[...tg,"metro"]));
    add(L.polyline([HOTEL.ll,ST.tib.ll],{color:"#111",weight:3,dashArray:"2 6"}),tg);
@@ -1192,7 +1237,7 @@ function showMe(ll,acc){if(!map)return;if(!meMk){meMk=L.marker(ll,{icon:L.divIco
 $("#bLoc").onclick=()=>toggleGeo();
 $("#bMe").onclick=async()=>{if(myPos){map.setView(myPos,17);return}toast("Recherche de votre position…");const p=await getPos(8000);if(p){showMe(p);map.setView(p,17);renderLegs();startGeo(true)}else toast("Position indisponible")};
 function renderLegs(){
- let h="";[1,2].forEach(d=>{const ds=D[d];const pts=[HOTEL,...ds.stops,HOTEL];let tot=0,rows="";
+ let h="";[1,2,3].forEach(d=>{const ds=D[d];const pts=[HOTEL,...ds.stops,HOTEL];let tot=0,rows="";
   ds.stops.forEach((s,i)=>{if(i===0)return;const a=ds.stops[i-1],m=hav(a.ll,s.ll);tot+=m;rows+=`<tr><td>${i}→${i+1}</td><td>${a.name} → ${s.name}</td><td>${fmtD(m)}</td><td>≈ ${walkMin(m)} min</td></tr>`});
   h+=`<div class="card"><span class="tag ${d===1?"r":"b"}">Jour ${d}</span><div class="tbl"><table><tr><th>#</th><th>Trajet à pied</th><th>Dist.</th><th>Marche</th></tr>${rows}</table></div><p class="sm mut" style="margin-top:6px">Total entre monuments ≈ ${fmtD(tot)} (≈ ${fmtD(tot*1.3)} réels). Aller/retour hôtel en métro.</p>${myPos?`<p class="sm" style="margin-top:4px">📍 Prochaine visite (${(nextStop(d)||{name:"—"}).name}) : ${nextStop(d)?fmtD(hav(myPos,nextStop(d).ll))+" de vous":"journée terminée"}</p>`:""}</div>`});
  $("#legs").innerHTML=h;
@@ -1245,14 +1290,14 @@ window.loadWx=loadWx;
 
 /* ============ ACCUEIL ============ */
 function renderHome(){
- [1,2].forEach(d=>{const n=cnt(d),t=D[d].stops.length;$("#hp"+d).textContent=`${n}/${t} visites`;$("#hb"+d).style.width=(n/t*100)+"%"});
+ [1,2,3].forEach(d=>{const n=cnt(d),t=D[d].stops.length;$("#hp"+d).textContent=`${n}/${t} visites`;$("#hb"+d).style.width=(n/t*100)+"%"});
  const now=new Date(),dep=new Date("2026-11-28T20:00:00+01:00"),ret=new Date("2026-12-01T17:30:00+01:00");
  const diff=dep-now;$("#countdown").textContent=diff>0?`⏳ Départ dans ${Math.floor(diff/864e5)} j ${Math.floor(diff%864e5/36e5)} h`:now<ret?"🇮🇹 Voyage en cours":"✓ Voyage terminé";
- const td=now.toISOString().slice(0,10);const d=td==="2026-11-30"?2:(nextStop(1)?1:2);const nx=nextStop(d);
+ const td=now.toISOString().slice(0,10);const d=td>="2026-12-01"?3:td==="2026-11-30"?2:(nextStop(1)?1:2);const nx=nextStop(d);
  $("#homeNext").innerHTML=`<span class="tag ${d===1?"r":"b"}">Étape suivante · Jour ${d}</span><h3 style="margin-top:6px">${nx?nx.name:"Journée terminée"}</h3><div class="mut sm">${nx?nx.time+" · "+esc(nx.addr):"Retour à l'hôtel"}</div><div class="btns"><button class="btn red" onclick="goNext(${d})">${nx?"PROCHAINE VISITE →":"RETOUR HÔTEL →"}</button><a class="btn" href="#j${d}">Voir le jour ${d}</a></div>`;
  $("#hotelGo").href=gmDir(place(HOTEL),null,"transit");$("#goFCO").href=gmDir(place(HOTEL),AIR.FCO.q,"transit");$("#goCIA").href=gmDir(place(HOTEL),AIR.CIA.q,"transit");
 }
-function renderAll(){renderExplore();renderHome();renderDay(1);renderDay(2);renderBudget();renderLegs();refreshMarkers()}
+function renderAll(){renderExplore();renderHome();renderDay(1);renderDay(2);renderDay(3);renderBudget();renderLegs();refreshMarkers()}
 
 /* ============ RÉSEAU / INIT ============ */
 function net(){$("#net").classList.toggle("off",!navigator.onLine)}
@@ -1900,6 +1945,7 @@ net();renderTrips();renderAir("FCO");renderAll();route();
 photos("Rome").then(p=>p.main&&setImg($("#heroImg"),p.main.replace(/\/\d+px-/,"/1280px-")));
 photos(D[1].wiki).then(p=>setImg($("#hc1"),p.main));
 photos(D[2].wiki).then(p=>setImg($("#hc2"),p.main));
+photos(D[3].wiki).then(p=>setImg($("#hc3"),p.main));
 geocodeHotel();
 if(S.geo)startGeo(true);
 setInterval(renderHome,60000);
