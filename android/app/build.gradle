@@ -1,0 +1,28 @@
+plugins { id 'com.android.application' }
+
+def numero = (System.getenv("GITHUB_RUN_NUMBER") ?: "1") as Integer
+
+android {
+    namespace = "fr.rwood.pleintravers"
+    compileSdk = 36
+    defaultConfig {
+        applicationId "fr.rwood.pleintravers"
+        minSdkVersion 24
+        targetSdkVersion 35
+        versionCode numero
+        versionName "1.0." + numero
+    }
+    // La clé n'est pas dans ce dépôt public : le workflow la fournit (voir LISEZMOI.md).
+    signingConfigs {
+        release {
+            storeFile file(System.getenv("PT_CLE") ?: "absente.jks")
+            storePassword System.getenv("PT_MDP")
+            keyAlias "pleintravers"
+            keyPassword System.getenv("PT_MDP")
+        }
+    }
+    buildTypes { release { signingConfig signingConfigs.release; minifyEnabled false } }
+    compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }
+    androidResources { noCompress 'webp', 'mp3', 'jpg' }
+    lint { checkReleaseBuilds false }
+}
