@@ -1,0 +1,9 @@
+Plein travers : crédits
+
+Audi R8 LMS : "Audi R8 LMS" (https://sketchfab.com/3d-models/audi-r8-lms-1d28b69978d245edb96fd48df7c2d866)
+ par Dave Love (https://sketchfab.com/Tyler_Dave), licence CC-BY-4.0
+ (http://creativecommons.org/licenses/by/4.0/). Modifiée : pièces triées, textures réduites, couleur réglable.
+Subaru : modèle fourni par le propriétaire du jeu. Licence à vérifier avant diffusion.
+Tracés Spa et Brands Hatch : TUMFTM/racetrack-database (LGPL-3.0). Mugello et Zandvoort : bacinger/f1-circuits (MIT).
+Arbres, sols, ciels : Poly Haven et ambientCG (CC0). Sons de gravier et de neige : OpenGameArt (CC0).
+three.js r128 (MIT).

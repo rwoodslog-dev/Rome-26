@@ -1,0 +1,76 @@
+name: Construire l'APK Plein travers
+
+on:
+  push:
+    branches: [ main, essai-apk ]
+    paths-ignore: [ '**.md' ]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency: apk-${{ github.ref }}
+
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: 21 }
+
+      - name: Copier le jeu dans l'app
+        run: |
+          W=android/app/src/main/assets/www; mkdir -p $W
+          cp -r index.html a lib CREDITS.txt $W/
+
+      # La clé de signature vit dans une Release brouillon, visible seulement par le propriétaire du dépôt.
+      # Créée une seule fois : sans la même clé, Android refuse les mises à jour.
+      - name: Clé de signature
+        run: |
+          set -euo pipefail
+          C="$RUNNER_TEMP/cle"; mkdir -p "$C"
+          MDP=plein-travers
+          if [ "$GITHUB_REF_NAME" = main ]; then
+            ID=$(gh api "repos/$GITHUB_REPOSITORY/releases?per_page=100" --paginate --jq '.[]|select(.name=="CLE DE SIGNATURE - NE PAS PUBLIER NI SUPPRIMER")|.assets[]|select(.name=="pleintravers.jks")|.id' | head -1)
+          else ID=""; fi
+          if [ -n "$ID" ]; then
+            gh api -H 'Accept: application/octet-stream' "repos/$GITHUB_REPOSITORY/releases/assets/$ID" > "$C/pleintravers.jks"
+          else
+            keytool -genkeypair -keystore "$C/pleintravers.jks" -storetype PKCS12 -storepass $MDP -keypass $MDP -alias pleintravers -keyalg RSA -keysize 2048 -validity 20000 -dname "CN=Plein travers" 2>/dev/null
+            if [ "$GITHUB_REF_NAME" = main ]; then
+              gh release create cle-signature "$C/pleintravers.jks" --draft --title "CLE DE SIGNATURE - NE PAS PUBLIER NI SUPPRIMER" --notes "Laisse cette Release en brouillon. Elle sert à signer les mises à jour de l'APK."
+            fi
+          fi
+          echo "PT_CLE=$C/pleintravers.jks" >> $GITHUB_ENV; echo "PT_MDP=$MDP" >> $GITHUB_ENV
+
+      - name: Compiler
+        working-directory: android
+        run: |
+          if ! ./gradlew assembleRelease --no-daemon > ../compil.log 2>&1; then
+            tail -60 ../compil.log
+            grep -E "error:|FAILURE|What went wrong|> " -A2 ../compil.log | head -25 | sed 's/^/::error::/'
+            exit 1
+          fi
+          V="1.0.$GITHUB_RUN_NUMBER"; echo "V=$V" >> $GITHUB_ENV
+          mv app/build/outputs/apk/release/app-release.apk ../Plein-travers-$V.apk
+          ls -la ../*.apk
+
+      - name: Publier l'APK dans Releases
+        if: github.ref_name == 'main'
+        run: |
+          gh release create "v$V" "Plein-travers-$V.apk" --target "$GITHUB_SHA" --title "Plein travers $V" --notes "Télécharge **Plein-travers-$V.apk** sur ton téléphone Android et ouvre-le pour l'installer."
+
+      - name: KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm.rules
+          sudo udevadm control --reload-rules; sudo udevadm trigger --name-match=kvm
+      - uses: reactivecircus/android-emulator-runner@v2
+        with: { api-level: 34, target: google_apis, arch: x86_64, profile: pixel_6, emulator-options: '-no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim', script: bash essai.sh }
+      - name: Images
+        if: always()
+        run: |
+          git config user.name essai; git config user.email essai@users.noreply.github.com
+          mkdir -p /tmp/r; cp -r res/. /tmp/r/; git checkout --orphan essai-images; git rm -rfq --cached .; cp -r /tmp/r essai-res; git add -f essai-res; git commit -qm essai; git push -f origin essai-images
