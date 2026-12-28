@@ -956,5 +956,5 @@ window.PT={get A(){return A},get snd(){return sound},onTilt,onAcc,get tilt(){ret
 setTimeout(()=>{try{boot()}catch(e){console.error(e);$('loadT').textContent='La 3D (WebGL) ne démarre pas sur cet appareil. Essaie dans un navigateur à jour.'}},30);
 }
 </script>
-<script>if(!window.PTapk&&'serviceWorker'in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{})</script>
+<script>addEventListener('error',e=>console.info('ERR '+e.message));addEventListener('unhandledrejection',e=>console.info('REJ '+e.reason));for(const t of['pointerdown','pointerup','pointercancel','click'])addEventListener(t,e=>console.info(t+' '+(e.target.id||e.target.tagName)+' '+Math.round(e.clientX)+','+Math.round(e.clientY)),true);let nf=0;(function f(){nf++;requestAnimationFrame(f)})();setInterval(()=>{console.info('etat '+PT.mode+' u='+(PT.I.u||0).toFixed(2)+' tilt='+PT.tilt+' v='+(PT.c?PT.c.u.toFixed(1):'')+' img='+nf);nf=0},5000)</script><script>if(!window.PTapk&&'serviceWorker'in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{})</script>
 </body></html>
