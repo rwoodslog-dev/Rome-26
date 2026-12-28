@@ -7,7 +7,7 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: write
+  contents: write   # pour créer la Release
 
 concurrency: apk-${{ github.ref }}
 
